@@ -2595,9 +2595,18 @@ async function syncAllDevicesDataForAdmin(showAlertOnComplete) {
                     date: new Date(r.created_at).toLocaleString('en-BD') };
             });
             const localEx = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            const exKey = function(i) {
+                const tp = String(i.timeTaken || '').split(':');
+                const secs = tp.length === 2 ? (parseInt(tp[0]) || 0) * 60 + (parseInt(tp[1]) || 0) : 0;
+                const sp = String(i.score || '').split('/');
+                const sc = (parseFloat(sp[0]) || 0).toFixed(2) + '/' + (parseFloat(sp[1]) || 0);
+                return [i.name || '', i.session || '', i.examTitle || '', sc, secs].join('_');
+            };
             const seenEx = {};
-            backendEx.forEach(function(i) { seenEx[i.id] = true; });
-            const mergedEx = backendEx.concat(localEx.filter(function(i) { return !seenEx[i.id]; }));
+            backendEx.forEach(function(i) { seenEx[i.id] = true; seenEx[exKey(i)] = true; });
+            const mergedEx = backendEx.concat(localEx.filter(function(i) {
+                return !seenEx[i.id] && !seenEx[exKey(i)];
+            }));
             localStorage.setItem('nurseHubAdminResults', JSON.stringify(mergedEx));
         }
     } catch (err) {} finally {
