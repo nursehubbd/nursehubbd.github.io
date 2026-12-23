@@ -2451,7 +2451,7 @@ async function nhValidAccessToken() {
     try {
         var r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
             method: 'POST',
-            headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ refresh_token: sess.refresh_token })
         });
         if (!r.ok) { nhClearSession(); return null; }
@@ -3593,11 +3593,11 @@ async function verifyAdmin() {
     try {
         const r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=password', {
             method: 'POST',
-            headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
+            headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + SUPABASE_PUBLISHABLE_KEY, 'Content-Type': 'application/json' },
             body: JSON.stringify({ email: emailIn, password: passIn })
         });
-        if (!r.ok) throw new Error('login failed');
-        const data = await r.json();
+        const data = await r.json().catch(function() { return {}; });
+        if (!r.ok) throw new Error(data.error_description || data.msg || data.message || ('Login failed (' + r.status + ')'));
         nhSaveSession(data);
         if (!(await nhCheckIsAdmin())) {
             nhClearSession();
@@ -3609,7 +3609,7 @@ async function verifyAdmin() {
     } catch (e) {
         if (errBox) {
             errBox.classList.remove('hidden');
-            errBox.innerText = '❌ ইমেইল বা পাসওয়ার্ড ভুল হয়েছে, অথবা এই account admin নয়।';
+            errBox.innerText = '❌ Login হয়নি: ' + (e && e.message ? e.message : 'ইমেইল বা পাসওয়ার্ড ভুল হয়েছে, অথবা এই account admin নয়।');
         }
     }
 }
