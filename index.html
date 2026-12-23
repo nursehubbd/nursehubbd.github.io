@@ -139,6 +139,8 @@
 #home-core-tools-grid .text-xl{font-size:15px;color:#fff;margin:0;line-height:1.35}
 #home-core-tools-grid h3{display:none}
 #home-core-tools-grid p{display:none}
+#home-core-tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:768px){#home-core-tools-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
@@ -389,28 +391,28 @@
             <!-- Core Feature Cards -->
             <div id="home-core-tools-grid" class="grid md:grid-cols-4 gap-4">
                 
-                <div id="home-card-exam" onclick="showTab('exam')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 cursor-pointer hover:border-teal-500 hover:shadow-md transition">
-                    <div class="text-xl mb-1.5 font-en font-extrabold text-teal-700">01. Exam Engine</div>
-                    <h3 class="text-base font-bold text-slate-800">স্ট্যান্ডার্ড মডেল টেস্ট</h3>
-                    <p class="text-slate-600 mt-1 text-sm leading-relaxed"> এডমিশন, একাডেমিক, লাইসেন্সিং ও নিয়োগ পরীক্ষার পূর্ণাঙ্গ প্রস্তুতি এবং তাৎক্ষণিক ফলাফল ও ব্যাখ্যা।</p>
+                <div id="home-card-exam" onclick="showTab('exam')" style="background:#fff;border:1px solid #dbe7f0;border-radius:16px;padding:16px;cursor:pointer">
+                    <div style="width:38px;height:38px;border-radius:12px;background:#e6f7f5;display:flex;align-items:center;justify-content:center;font-size:19px">📝</div>
+                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Exam Engine</div>
+                    <div style="color:#64748b;font-size:11px;margin-top:2px">Model Tests</div>
                 </div>
 
-                <div id="home-card-clinical" onclick="showTab('clinical')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 cursor-pointer hover:border-teal-500 hover:shadow-md transition">
-                    <div class="text-xl mb-1.5 font-en font-extrabold text-teal-700">02. Smart Calculator</div>
-                    <h3 class="text-base font-bold text-slate-800">ক্লিনিক্যাল ক্যালকুলেটর</h3>
-                    <p class="text-slate-600 mt-1 text-sm leading-relaxed">আন্তর্জাতিক সূত্রে IV Drip Rate, Drug Dose, EDD এবং BMI নির্ণয়ের নির্ভুল টুলস।</p>
+                <div id="home-card-clinical" onclick="showTab('clinical')" style="background:#fff;border:1px solid #dbe7f0;border-radius:16px;padding:16px;cursor:pointer">
+                    <div style="width:38px;height:38px;border-radius:12px;background:#e8efff;display:flex;align-items:center;justify-content:center;font-size:19px">🧮</div>
+                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Smart Calculator</div>
+                    <div style="color:#64748b;font-size:11px;margin-top:2px">Clinical Tools</div>
                 </div>
 
-                <div id="home-card-notes" onclick="showTab('notes')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 cursor-pointer hover:border-teal-500 hover:shadow-md transition">
-                    <div class="text-xl mb-1.5 font-en font-extrabold text-teal-700">03. Pocket Guide</div>
-                    <h3 class="text-base font-bold text-slate-800">ফ্ল্যাশকার্ড ও ল্যাব চার্ট</h3>
-                    <p class="text-slate-600 mt-1 text-sm leading-relaxed">১০টি গুরুত্বপূর্ণ ফ্ল্যাশকার্ড, Vital Signs, Lab Values, Antidotes ও জরুরি মেডিকেল রেফারেন্স।</p>
+                <div id="home-card-notes" onclick="showTab('notes')" style="background:#fff;border:1px solid #dbe7f0;border-radius:16px;padding:16px;cursor:pointer">
+                    <div style="width:38px;height:38px;border-radius:12px;background:#e7f8ef;display:flex;align-items:center;justify-content:center;font-size:19px">📖</div>
+                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Pocket Guide</div>
+                    <div style="color:#64748b;font-size:11px;margin-top:2px">Flashcards & Charts</div>
                 </div>
 
-                <div id="home-card-results" onclick="showTab('results')" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 cursor-pointer hover:border-teal-500 hover:shadow-md transition">
-                    <div class="text-xl mb-1.5 font-en font-extrabold text-teal-700">04. Result Portal</div>
-                    <h3 class="text-base font-bold text-slate-800">অনলাইন রেজাল্ট পোর্টাল</h3>
-                    <p class="text-slate-600 mt-1 text-sm leading-relaxed">ক্যাটাগরি, কোর্স এবং রোল নম্বর বা নাম দিয়ে দ্রুত পরীক্ষার মার্কশিট ও ফলাফল যাচাই।</p>
+                <div id="home-card-results" onclick="showTab('results')" style="background:#fff;border:1px solid #dbe7f0;border-radius:16px;padding:16px;cursor:pointer">
+                    <div style="width:38px;height:38px;border-radius:12px;background:#fff1e6;display:flex;align-items:center;justify-content:center;font-size:19px">🏆</div>
+                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Result Portal</div>
+                    <div style="color:#64748b;font-size:11px;margin-top:2px">Online Results</div>
                 </div>
 
             </div>
