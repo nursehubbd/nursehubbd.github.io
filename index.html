@@ -120,9 +120,12 @@
     body{background:#f2f6fa}.active-nav{background:#14b8a6!important;color:#04211d!important;font-weight:800}
     #home-exam-playlist-container{gap:10px}
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
-#home-core-tools-grid{gap:10px}
-#home-core-tools-grid>div{padding:16px!important;border-radius:16px}
-#home-core-tools-grid .text-xl{font-size:17px}
+#home-core-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(min-width:768px){#home-core-tools-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#home-core-tools-grid>div{padding:13px 14px!important;border-radius:16px}
+#home-core-tools-grid .text-xl{font-size:13.5px;line-height:1.3;margin-bottom:3px}
+#home-core-tools-grid h3{font-size:13.5px;line-height:1.35}
+#home-core-tools-grid p{font-size:11.5px;line-height:1.45;margin-top:4px}
 #home{--x:1}
 </style>
 </head>
@@ -707,10 +710,13 @@
                             <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200"><p class="text-xs text-rose-700">ভুল উত্তর</p><p class="text-2xl font-extrabold text-rose-700 font-en" id="res-wrong">0</p></div>
                             <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200"><p class="text-xs text-amber-800">নেগেটিভ কর্তন</p><p class="text-2xl font-extrabold text-amber-800 font-en" id="res-neg">0</p></div>
                         </div>
+                        <div id="nh-attempt-notice" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold text-center"></div>
                         <div class="flex flex-wrap justify-center gap-3 mb-1 no-print">
                             <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
                             <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition"><span>🖨️ সম্পূর্ণ শিট ডাউনলোড করুন</span></button>
+                            <button type="button" onclick="downloadCompleteAnswers()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition"><span>⬇️ সম্পূর্ণ উত্তর ডাউনলোড</span></button>
                         </div>
+                        <div id="nh-answer-review" class="hidden mt-5 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
                         <p class="text-center text-[11px] text-slate-400 mt-3">NurseHub BD • Learn • Share • Grow</p>
                     </div>
                 </div>
@@ -2539,7 +2545,7 @@ async function nhInsertExamAttempt(record) {
     if (score > total) score = total;
     var tp = String(record.timeTaken || '').split(':');
     var secs = tp.length === 2 ? (parseInt(tp[0]) || 0) * 60 + (parseInt(tp[1]) || 0) : null;
-    await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: {
+    var attemptBody = {
         exam_title: String(record.examTitle || 'Model Test').slice(0, 250),
         candidate_name: String(record.name || '').trim().slice(0, 100),
         session: String(record.session || '').slice(0, 100) || null,
@@ -2547,7 +2553,14 @@ async function nhInsertExamAttempt(record) {
         score: score,
         total: total,
         time_seconds: secs
-    }});
+    };
+    if (record.details) {
+        try {
+            await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: Object.assign({}, attemptBody, { details: record.details }) });
+            return;
+        } catch (e) { console.warn('exam_attempts details insert failed, retrying without details', e); }
+    }
+    await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: attemptBody });
 }
 
 async function nhBackendDelete(table, key) {
@@ -3264,6 +3277,153 @@ function toggleExamVisibility(examId) {
             });
         }
 
+        // ===== One-attempt lock: same student + same exam = result only =====
+        function nhNormIdentity(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+        function nhIdentityKey(examId, examTitle, name, session, course) {
+            return [examId, examTitle, name, session, course].map(nhNormIdentity).join('|');
+        }
+        function nhReadLocks() {
+            try { const o = JSON.parse(localStorage.getItem('nh_one_attempt_locks_v1')); return (o && typeof o === 'object') ? o : {}; }
+            catch (e) { return {}; }
+        }
+        function nhSaveLock(snapshot) {
+            try {
+                const locks = nhReadLocks();
+                locks[snapshot.identity] = snapshot;
+                localStorage.setItem('nh_one_attempt_locks_v1', JSON.stringify(locks));
+            } catch (e) { console.warn('One-attempt lock save failed', e); }
+        }
+        function nhEsc(v) {
+            return String(v == null ? '' : v).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
+        }
+        function nhAnswerText(item, value, isCorrect) {
+            const isTF = item.type === 'tf' || Array.isArray(item.correct);
+            if (isTF) {
+                if (!Array.isArray(value)) return 'উত্তর দেননি';
+                return item.options.map((opt, i) => {
+                    const v = value[i];
+                    const shown = (v === true || v === 'T') ? 'T' : (v === false || v === 'F') ? 'F' : '—';
+                    return String.fromCharCode(97 + i) + '-' + shown;
+                }).join(', ');
+            }
+            if (value === null || value === undefined || value === '') return 'উত্তর দেননি';
+            const idx = Number(value);
+            return (item.options && item.options[idx] !== undefined) ? item.options[idx] : String(value);
+        }
+        function nhRenderAnswerReview(snapshot) {
+            const box = document.getElementById('nh-answer-review');
+            if (!box) return;
+            if (!snapshot.answers || !snapshot.answers.length) {
+                box.innerHTML = '<p class="text-sm text-slate-600">এই পুরনো result-এর সম্পূর্ণ উত্তর সংরক্ষিত নেই; শুধু score দেখানো হচ্ছে।</p>';
+                box.classList.remove('hidden');
+                return;
+            }
+            box.innerHTML = snapshot.answers.map((item, i) => `
+                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-left">
+                    <p class="font-bold text-sm text-slate-800 leading-snug">${i + 1}. ${nhEsc(item.q)}</p>
+                    ${item.options && item.options.length ? `<ol class="list-[lower-alpha] ml-5 mt-1.5 text-[13px] text-slate-600 space-y-0.5">${item.options.map(o => `<li>${nhEsc(o)}</li>`).join('')}</ol>` : ''}
+                    <p class="text-[13px] mt-2">আপনার উত্তর: <b>${nhEsc(nhAnswerText(item, item.student, false))}</b></p>
+                    <p class="text-[13px] text-emerald-800">সঠিক উত্তর: <b>${nhEsc(nhAnswerText(item, item.correct, true))}</b></p>
+                    ${item.exp ? `<p class="text-[13px] text-slate-600 mt-1">ব্যাখ্যা: ${nhEsc(item.exp)}</p>` : ''}
+                </div>`).join('');
+            box.classList.remove('hidden');
+        }
+        function nhShowSavedResult(snapshot) {
+            window._nhCurrentSnapshot = snapshot;
+            candidateInfo = { name: snapshot.name || '', session: snapshot.session || '', course: snapshot.course || '' };
+            activeExamId = snapshot.examId || activeExamId;
+            activeExamTitle = snapshot.title || activeExamTitle;
+            activeExamCat = snapshot.cat || activeExamCat;
+            examSubmitted = true;
+            clearInterval(examTimerInterval);
+            const total = Number(snapshot.total) || (snapshot.answers ? snapshot.answers.length : 0);
+            const score = Number(snapshot.score) || 0;
+            const percent = snapshot.percent != null ? Number(snapshot.percent) : (total ? Math.round(score / total * 100) : 0);
+            document.getElementById('exam-registration').classList.add('hidden');
+            document.getElementById('active-exam-area').classList.remove('hidden');
+            document.getElementById('live-exam-paper-wrapper').classList.add('hidden');
+            document.getElementById('top-submit-btn').classList.add('hidden');
+            document.getElementById('bottom-submit-area').classList.add('hidden');
+            document.getElementById('result-box').classList.remove('hidden');
+            const notice = document.getElementById('nh-attempt-notice');
+            if (notice) { notice.innerText = '⚠️ আপনি ইতিমধ্যে এই পরীক্ষা দিয়েছেন। একই পরীক্ষা দ্বিতীয়বার দেওয়া যাবে না — আপনার আগের result দেখানো হচ্ছে।'; notice.classList.remove('hidden'); }
+            document.getElementById('res-exam-title-banner').innerText = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
+            document.getElementById('res-std-name').innerText = snapshot.name || '-';
+            document.getElementById('res-std-session').innerText = snapshot.session || '-';
+            document.getElementById('res-std-course').innerText = snapshot.course || '-';
+            document.getElementById('res-time-taken').innerText = snapshot.timeTaken || snapshot.date || '-';
+            const statusEl = document.getElementById('res-status');
+            statusEl.innerText = percent >= 60 ? `PASSED (${percent}%)` : `NEEDS REVIEW (${percent}%)`;
+            statusEl.className = percent >= 60 ? 'font-bold text-emerald-700 font-en' : 'font-bold text-rose-600 font-en';
+            document.getElementById('res-total').innerText = total;
+            document.getElementById('res-correct').innerText = snapshot.correct != null ? Number(snapshot.correct).toFixed(2) : score.toFixed(2);
+            document.getElementById('res-wrong').innerText = snapshot.wrong != null ? snapshot.wrong : '-';
+            document.getElementById('res-neg').innerText = snapshot.negative != null ? '-' + Number(snapshot.negative).toFixed(2) : '-';
+            document.getElementById('score-text').innerText = `প্রাপ্ত নম্বর: ${score.toFixed(2)} / ${total}`;
+            const pb = document.getElementById('res-progress-bar'); if (pb) pb.style.width = percent + '%';
+            const gl = document.getElementById('res-grade-line'); if (gl) gl.innerText = 'Score: ' + percent + '% • ' + (percent >= 80 ? 'Excellent' : percent >= 60 ? 'Good' : percent >= 40 ? 'Keep Practising' : 'Needs More Practice');
+            nhRenderAnswerReview(snapshot);
+            window.scrollTo(0, 0);
+        }
+        async function nhCheckPreviousAttempt(chosenExam, name, session, course) {
+            const identity = nhIdentityKey(chosenExam.id, chosenExam.title, name, session, course);
+            const local = nhReadLocks()[identity];
+            if (local) return local;
+            try {
+                const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
+                const rpc = nhRest('rpc/check_attempt', { method: 'POST', body: { p_exam_title: examTitle, p_name: name, p_session: session } });
+                const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000));
+                const res = await Promise.race([rpc, timeout]);
+                const row = Array.isArray(res) ? res[0] : res;
+                if (!row) return null;
+                // Identity also includes college/course; RPC matches title+name+session.
+                if (row.course && nhNormIdentity(row.course) !== nhNormIdentity(course)) return null;
+                let snapshot;
+                if (row.details && typeof row.details === 'object' && Array.isArray(row.details.answers)) {
+                    snapshot = row.details;
+                    snapshot.identity = identity;
+                    snapshot.examId = snapshot.examId || chosenExam.id;
+                    snapshot.title = snapshot.title || chosenExam.title;
+                    snapshot.cat = snapshot.cat || chosenExam.cat;
+                } else {
+                    snapshot = {
+                        identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat,
+                        examTitle, name, session: row.session || session, course: row.course || course,
+                        score: Number(row.score) || 0, total: Number(row.total) || 0,
+                        correct: null, wrong: null, negative: null, percent: null,
+                        timeTaken: '', date: row.created_at ? new Date(row.created_at).toLocaleString('en-BD') : '',
+                        answers: []
+                    };
+                }
+                nhSaveLock(snapshot);
+                return snapshot;
+            } catch (e) {
+                console.warn('Previous-attempt check unavailable; allowing attempt', e);
+                return null;
+            }
+        }
+        function downloadCompleteAnswers() {
+            const s = window._nhCurrentSnapshot;
+            if (!s || !s.answers || !s.answers.length) { alert('সম্পূর্ণ উত্তর পাওয়া যাচ্ছে না।'); return; }
+            const rows = s.answers.map((item, i) => `
+                <section><h3>${i + 1}. ${nhEsc(item.q)}</h3>
+                ${item.options && item.options.length ? `<ol type="a">${item.options.map(o => `<li>${nhEsc(o)}</li>`).join('')}</ol>` : ''}
+                <p>আপনার উত্তর: <b>${nhEsc(nhAnswerText(item, item.student, false))}</b></p>
+                <p class="correct">সঠিক উত্তর: <b>${nhEsc(nhAnswerText(item, item.correct, true))}</b></p>
+                ${item.exp ? `<p>ব্যাখ্যা: ${nhEsc(item.exp)}</p>` : ''}</section>`).join('');
+            const html = `<!DOCTYPE html><html lang="bn"><head><meta charset="UTF-8"><title>${nhEsc(s.examTitle || s.title || 'Result')} - সম্পূর্ণ উত্তর</title>
+                <style>body{font-family:sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#0f172a;line-height:1.55}section{border:1px solid #cbd5e1;border-radius:12px;padding:14px 16px;margin:12px 0;break-inside:avoid}h3{margin:0 0 8px;font-size:16px}.correct{color:#047857}@media print{body{margin:0}}</style></head>
+                <body><h1>NurseHub BD — সম্পূর্ণ উত্তর</h1>
+                <p><b>পরীক্ষা:</b> ${nhEsc(s.examTitle || s.title || '')}<br><b>নাম:</b> ${nhEsc(s.name || '')}<br><b>Session/District:</b> ${nhEsc(s.session || '')}<br><b>Course/College:</b> ${nhEsc(s.course || '')}<br><b>Score:</b> ${Number(s.score || 0).toFixed(2)} / ${s.total || ''} (${s.percent != null ? s.percent : ''}%)</p>
+                ${rows}<p>NurseHub BD • Learn • Share • Grow</p></body></html>`;
+            const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'NurseHubBD-Complete-Answers.html';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+        }
+
         async function startRegisteredExam() {
     const nameInput = document.getElementById('std-name') ? document.getElementById('std-name').value.trim() : '';
     
@@ -3308,8 +3468,13 @@ function toggleExamVisibility(examId) {
                 return;
             }
 
-            activeExamId = chosenExam.id;
             const startBtn = document.getElementById('nh-start-exam-btn');
+            if (startBtn) { startBtn.disabled = true; startBtn.innerText = '⏳ যাচাই হচ্ছে...'; }
+            const previousAttempt = await nhCheckPreviousAttempt(chosenExam, nameInput, sessionInput, courseInput);
+            if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; }
+            if (previousAttempt) { nhShowSavedResult(previousAttempt); return; }
+
+            activeExamId = chosenExam.id;
             if (startBtn) { startBtn.disabled = true; startBtn.innerText = '⏳ প্রশ্ন লোড হচ্ছে...'; }
             const backendQuestions = await nhFetchBackendQuestions(chosenExam.id, chosenExam.questions.length);
             if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; }
@@ -3324,6 +3489,10 @@ function toggleExamVisibility(examId) {
             document.getElementById('exam-registration').classList.add('hidden');
             document.getElementById('active-exam-area').classList.remove('hidden');
             document.getElementById('result-box').classList.add('hidden');
+            document.getElementById('live-exam-paper-wrapper').classList.remove('hidden');
+            document.getElementById('nh-attempt-notice').classList.add('hidden');
+            document.getElementById('nh-answer-review').classList.add('hidden');
+            window._nhCurrentSnapshot = null;
             document.getElementById('top-submit-btn').classList.remove('hidden');
             document.getElementById('bottom-submit-area').classList.remove('hidden');
 
@@ -3581,6 +3750,29 @@ function toggleExamVisibility(examId) {
             document.getElementById('bottom-submit-area').classList.add('hidden');
             document.getElementById('result-box').classList.remove('hidden');
 
+            const submittedAnswers = nhCollectSubmittedAnswers();
+            const snapshot = {
+                identity: nhIdentityKey(activeExamId, activeExamTitle, candidateInfo.name, candidateInfo.session, candidateInfo.course),
+                examId: activeExamId, title: activeExamTitle, cat: activeExamCat,
+                examTitle: `${activeExamTitle} (${activeExamCat})`,
+                name: candidateInfo.name, session: candidateInfo.session, course: candidateInfo.course,
+                score: Number(finalScore.toFixed(2)), total: activeQuestions.length,
+                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay,
+                negative: Number(totalNegDeduction.toFixed(2)), percent: percentage,
+                timeTaken: formattedTimeTaken, date: new Date().toLocaleString('en-BD'),
+                answers: activeQuestions.map((item, qIndex) => {
+                    const isTF = item.type === 'tf' || Array.isArray(item.tfAns);
+                    return {
+                        q: item.q, options: item.options || [], type: isTF ? 'tf' : 'mcq',
+                        student: isTF ? (submittedAnswers[qIndex] || []).map(v => v === null ? null : (v ? 'T' : 'F')) : submittedAnswers[qIndex],
+                        correct: isTF ? (item.tfAns || []) : item.ans,
+                        exp: item.exp || ''
+                    };
+                })
+            };
+            window._nhCurrentSnapshot = snapshot;
+            nhSaveLock(snapshot);
+
             const nowTs = Date.now();
             if (typeof saveStudentResultToAdmin === 'function') {
                 saveStudentResultToAdmin({
@@ -3592,7 +3784,8 @@ function toggleExamVisibility(examId) {
                     examTitle: `${activeExamTitle} (${activeExamCat})`,
                     score: `${finalScore.toFixed(2)} / ${activeQuestions.length}`,
                     timeTaken: `${takenMin}:${takenSec}`,
-                    date: new Date().toLocaleString('en-BD')
+                    date: new Date().toLocaleString('en-BD'),
+                    details: snapshot
                 });
             }
 
