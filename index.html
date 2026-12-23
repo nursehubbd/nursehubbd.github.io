@@ -388,34 +388,6 @@
                 <div id="home-custom-tools-list" class="grid md:grid-cols-2 gap-6"></div>
             </div>
 
-            <!-- Core Feature Cards -->
-            <div id="home-core-tools-grid" class="grid md:grid-cols-4 gap-4">
-                
-                <div id="home-card-exam" onclick="showTab('exam')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
-                    <div style="width:38px;height:38px;border-radius:12px;background:#e6f7f5;display:flex;align-items:center;justify-content:center;font-size:19px">📝</div>
-                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Exam Engine</div>
-                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Model Tests</div>
-                </div>
-
-                <div id="home-card-clinical" onclick="showTab('clinical')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
-                    <div style="width:38px;height:38px;border-radius:12px;background:#e8efff;display:flex;align-items:center;justify-content:center;font-size:19px">🧮</div>
-                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Smart Calculator</div>
-                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Clinical Tools</div>
-                </div>
-
-                <div id="home-card-notes" onclick="showTab('notes')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
-                    <div style="width:38px;height:38px;border-radius:12px;background:#e7f8ef;display:flex;align-items:center;justify-content:center;font-size:19px">📖</div>
-                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Pocket Guide</div>
-                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Flashcards & Charts</div>
-                </div>
-
-                <div id="home-card-results" onclick="showTab('results')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
-                    <div style="width:38px;height:38px;border-radius:12px;background:#fff1e6;display:flex;align-items:center;justify-content:center;font-size:19px">🏆</div>
-                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Result Portal</div>
-                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Online Results</div>
-                </div>
-
-            </div>
         </div>
 
         <!-- ================= 2. NATIVE BUILT-IN RESULT PORTAL (ULTRA-FAST) ================= -->
@@ -2394,7 +2366,7 @@ box.value = `100001, 100002, 100003`;
                 if (typeof renderPublishedResultNotices === 'function') renderPublishedResultNotices();
                 const admResPanel = document.getElementById('nh-admin-result-panel');
                 if (admResPanel) {
-                    if (window.isAdminLoggedIn) admResPanel.classList.remove('hidden');
+                    if (window.isAdminLoggedIn && window.nhAdminPanelUnlocked) admResPanel.classList.remove('hidden');
                     else admResPanel.classList.add('hidden');
                 }
             } else if (tabId === 'admin' && window.isAdminLoggedIn) {
@@ -3963,7 +3935,6 @@ function nhEnterAdminDashboard() {
     document.body.classList.add('admin-unlocked');
     document.getElementById('admin-login-box').classList.add('hidden');
     document.getElementById('admin-dashboard').classList.remove('hidden');
-    document.getElementById('nh-admin-result-panel')?.classList.remove('hidden');
     updateAdminUI();
 }
 
@@ -3990,6 +3961,7 @@ async function verifyAdmin() {
         }
         errBox?.classList.add('hidden');
         document.getElementById('admin-pass-input').value = '';
+        window.nhAdminPanelUnlocked = true;
         nhEnterAdminDashboard();
     } catch (e) {
         if (errBox) {
