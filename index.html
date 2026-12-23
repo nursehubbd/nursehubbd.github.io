@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preconnect" href="https://hcquvvpqskgvhjbubqaw.supabase.co">
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&amp;family=Inter:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&amp;family=Inter:wght@600;700;800&amp;display=swap" rel="stylesheet">
     <style id="nh-core-styles">
         html { scroll-behavior: auto !important; }
         body {
@@ -121,26 +121,6 @@
     #home-exam-playlist-container{gap:10px}
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
-#home-core-tools-grid{gap:10px}#home-core-tools-grid>div{padding:14px 16px!important}#home-core-tools-grid p{display:none}#home-core-tools-grid .text-xl{font-size:18px;margin-bottom:2px}
-#home-core-tools-grid{display:grid;grid-template-columns:1fr;gap:10px}
-@media(min-width:768px){#home-core-tools-grid{grid-template-columns:repeat(2,1fr)}}
-#home-core-tools-grid>div{display:flex;align-items:center;gap:14px;padding:14px 16px!important;border-radius:16px;border:1px solid #dbe7f0;box-shadow:0 1px 3px rgba(8,20,38,.05);position:relative}
-#home-core-tools-grid>div::after{content:'›';margin-left:auto;font-size:22px;color:#0d9488;font-weight:700}
-#home-core-tools-grid .text-xl{font-size:16px;margin:0;color:#0b2748}
-#home-core-tools-grid h3{font-size:13px;color:#0d9488;font-weight:700;margin-top:1px}
-#home-core-tools-grid p{display:none}
-#home-core-tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-#home-core-tools-grid>div{display:block;padding:18px 14px!important;border-radius:20px;border:none;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 20px rgba(8,20,38,.18)}
-#home-core-tools-grid>div::after{content:'→';position:absolute;right:14px;bottom:12px;font-size:18px;color:rgba(255,255,255,.85);font-weight:700}
-#home-card-exam{background:linear-gradient(135deg,#0b2748,#0d9488)}
-#home-card-clinical{background:linear-gradient(135deg,#312e81,#2563eb)}
-#home-card-notes{background:linear-gradient(135deg,#065f46,#10b981)}
-#home-card-results{background:linear-gradient(135deg,#7c2d12,#ea580c)}
-#home-core-tools-grid .text-xl{font-size:15px;color:#fff;margin:0;line-height:1.35}
-#home-core-tools-grid h3{display:none}
-#home-core-tools-grid p{display:none}
-#home-core-tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-@media(min-width:768px){#home-core-tools-grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
@@ -3274,8 +3254,17 @@ function toggleExamVisibility(examId) {
         function nhSaveLock(snapshot) {
             try {
                 const locks = nhReadLocks();
+                delete locks[snapshot.identity];
                 locks[snapshot.identity] = snapshot;
-                localStorage.setItem('nh_one_attempt_locks_v1', JSON.stringify(locks));
+                const keys = Object.keys(locks);
+                while (keys.length > 20) delete locks[keys.shift()];
+                try {
+                    localStorage.setItem('nh_one_attempt_locks_v1', JSON.stringify(locks));
+                } catch (quotaErr) {
+                    const retryKeys = Object.keys(locks);
+                    while (retryKeys.length > 5) delete locks[retryKeys.shift()];
+                    localStorage.setItem('nh_one_attempt_locks_v1', JSON.stringify(locks));
+                }
             } catch (e) { console.warn('One-attempt lock save failed', e); }
         }
         function nhEsc(v) {
@@ -3491,7 +3480,7 @@ function toggleExamVisibility(examId) {
 
             const timerBadge = document.getElementById('timer-badge');
             timerBadge.className = "bg-rose-600 text-white font-bold px-2.5 py-1 rounded-lg text-xs font-en";
-            timerBadge.innerHTML = `⏳ <span id="exam-timer">00:00</span>`;
+            timerBadge.innerHTML = `⏳ <span id="exam-timer-live">00:00</span>`;
 
             loadQuiz();
             startExamTimer();
@@ -3587,7 +3576,7 @@ function toggleExamVisibility(examId) {
         function updateTimerUI() {
             let m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
             let s = (timeLeft % 60).toString().padStart(2, '0');
-            const timerSpan = document.getElementById('exam-timer');
+            const timerSpan = document.getElementById('exam-timer-live') || document.getElementById('exam-timer');
             if (timerSpan) timerSpan.innerText = `${m}:${s}`;
         }
 
