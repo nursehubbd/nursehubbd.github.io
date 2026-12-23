@@ -636,6 +636,8 @@
 
                 <div class="p-5 space-y-3.5">
                     <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">Category নির্বাচন করুন <span class="text-rose-600">*</span></label>
+                        <select id="exam-category-selector" onchange="nhOnCategoryChange(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-white focus:border-teal-600 focus:outline-none text-sm font-bold mb-3"></select>
                         <label class="block text-sm font-bold text-slate-700 mb-1">পরীক্ষা নির্বাচন করুন <span class="text-rose-600">*</span></label>
                         <select id="exam-selector" onchange="openExamFromHome(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-teal-50 focus:border-teal-600 focus:outline-none text-sm font-bold"></select>
                     </div>
@@ -657,11 +659,11 @@
     </div>
 </div>
 
-                        <div style="display: none;">
-                            <label class="block text-sm font-bold text-slate-700 mb-1 font-en">Session <span class="text-rose-600">*</span></label>
+                        <div id="session-field">
+                            <label class="block text-sm font-bold text-slate-700 mb-1 font-en">Session / Academic Year <span class="text-rose-600">*</span></label>
                             <input type="text" id="std-session" placeholder="Example: 2021-22 or 2022-23" class="w-full p-3 rounded-xl border border-slate-300 focus:border-teal-600 focus:outline-none text-sm font-en">
                         </div>
-                        <div style="display: none;">
+                        <div id="course-field">
                             <label class="block text-sm font-bold text-slate-700 mb-1 font-en">Course</label>
                             <select id="std-course" class="w-full p-3 rounded-xl border border-slate-300 bg-white text-sm font-en">
                                 <option value="Diploma in Nursing Science &amp; Midwifery">Diploma in Nursing Science &amp; Midwifery</option>
@@ -2366,6 +2368,7 @@ box.value = `100001, 100002, 100003`;
             
             document.getElementById('logo-dropdown-menu')?.classList.add('hidden');
             window.scrollTo(0, 0);
+            if (tabId === 'exam' && typeof nhPopulateExamSelector === 'function') nhPopulateExamSelector();
 
             if (tabId === 'results') {
                 if (typeof renderPublishedResultNotices === 'function') renderPublishedResultNotices();
@@ -3130,6 +3133,27 @@ function toggleExamVisibility(examId) {
             }
         }
 
+        function nhPopulateExamSelector() {
+            const catEl = document.getElementById('exam-category-selector');
+            const selEl = document.getElementById('exam-selector');
+            if (!catEl || !selEl || !Array.isArray(publishedExams) || !publishedExams.length) return;
+            const cats = [...new Set(publishedExams.filter(e=>e.is_hidden!==1).map(e=>e.cat))];
+            const curExam = publishedExams.find(e=>e.id===selectedExamIdForSession) || publishedExams[0];
+            if (!catEl.options.length) catEl.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+            catEl.value = curExam.cat;
+            nhFillExamOptions(curExam.cat, curExam.id);
+        }
+        function nhFillExamOptions(cat, examId) {
+            const selEl = document.getElementById('exam-selector');
+            const list = publishedExams.filter(e=>e.is_hidden!==1 && e.cat===cat);
+            selEl.innerHTML = list.map(e=>`<option value="${e.id}">${e.title} (${e.questions?e.questions.length:0} Qs)</option>`).join('');
+            if (examId) selEl.value = examId;
+        }
+        function nhOnCategoryChange(cat) {
+            const first = publishedExams.find(e=>e.is_hidden!==1 && e.cat===cat);
+            nhFillExamOptions(cat, first ? first.id : null);
+            if (first) openExamFromHome(first.id);
+        }
         function openExamFromHome(examId) {
             selectedExamIdForSession = examId;
             const found = publishedExams.find(e => e.id === examId);
@@ -3141,6 +3165,7 @@ function toggleExamVisibility(examId) {
             const admBox = document.getElementById('admission-extra-fields');
             const isAdm = found && /admission/i.test(found.cat || '');
             if (admBox) { admBox.style.display = isAdm ? 'grid' : 'none'; admBox.classList.toggle('hidden', !isAdm); }
+            ['session-field','course-field'].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = isAdm ? 'none' : ''; });
             if (found) {
                 document.getElementById('custom-exam-title').innerText = found.title;
                 const banner = document.getElementById('special-link-banner');
