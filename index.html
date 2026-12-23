@@ -3198,7 +3198,6 @@ function toggleExamVisibility(examId) {
             const token = await nhValidAccessToken();
             if (!token) { alert('⚠️ আগে Admin login করুন।'); return; }
             if (!Array.isArray(publishedExams) || publishedExams.length === 0) { alert('⚠️ কোনো exam পাওয়া যায়নি।'); return; }
-            if (!confirm(publishedExams.length + 'টি exam-এর সব প্রশ্ন backend-এ upload হবে। আগের backend প্রশ্ন মুছে নতুন করে বসবে। চালিয়ে যাবেন?')) return;
             if (btn) btn.disabled = true;
             let totalQ = 0;
             try {
