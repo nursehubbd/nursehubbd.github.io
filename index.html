@@ -675,7 +675,7 @@
                     </div>
 
 
-                    <button type="button" onclick="startRegisteredExam()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3.5 rounded-xl shadow-md transition text-base font-en">
+                    <button type="button" id="nh-start-exam-btn" onclick="startRegisteredExam()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold py-3.5 rounded-xl shadow-md transition text-base font-en">
                         Start Exam ➡️
                     </button>
                 </div>
@@ -1509,6 +1509,7 @@
                         <div class="flex gap-2">
                             <input type="text" id="webhook-url-input" value="✅ Secure Backend Sync Active (Supabase)" readonly="" class="w-full p-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 font-bold text-xs font-en">
                             <button type="button" onclick="saveWebhookUrl()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-en font-bold shrink-0">🔄 Sync Now</button>
+                            <button type="button" id="nh-upload-questions-btn" onclick="nhUploadQuestionsToBackend()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-xs font-en font-bold shrink-0">☁️ Upload Questions to Backend</button>
                         </div>
                     </div>
 
@@ -2848,6 +2849,8 @@ localStorage.setItem('nurseHubPublishedExams_v6', JSON.stringify(publishedExams)
         var activeExamTitle = "";
         var activeExamCat = "";
         var activeExamNegMark = 0;
+        var activeExamId = null;
+        var nhBackendScoring = false;
         var candidateInfo = { name: "", session: "", course: "" };
         var examTimerInterval;
         var totalAllocatedTime = 360;
@@ -3186,7 +3189,83 @@ function toggleExamVisibility(examId) {
             }
         }
 
-        function startRegisteredExam() {
+
+        // ================= SERVER-SIDE SCORING (Phase 3) =================
+        // Upload all published exams to backend: questions WITHOUT answers go to
+        // exam_questions (public read), answers+explanations to exam_answers (admin/RPC only).
+        async function nhUploadQuestionsToBackend() {
+            const btn = document.getElementById('nh-upload-questions-btn');
+            const token = await nhValidAccessToken();
+            if (!token) { alert('⚠️ আগে Admin login করুন।'); return; }
+            if (!Array.isArray(publishedExams) || publishedExams.length === 0) { alert('⚠️ কোনো exam পাওয়া যায়নি।'); return; }
+            if (!confirm(publishedExams.length + 'টি exam-এর সব প্রশ্ন backend-এ upload হবে। আগের backend প্রশ্ন মুছে নতুন করে বসবে। চালিয়ে যাবেন?')) return;
+            if (btn) btn.disabled = true;
+            let totalQ = 0;
+            try {
+                for (const exam of publishedExams) {
+                    const key = String(exam.id);
+                    if (btn) btn.innerText = '⏳ Uploading: ' + exam.cat + '...';
+                    await nhRest('exam_questions?exam_key=eq.' + encodeURIComponent(key), { method: 'DELETE', admin: true, prefer: 'return=minimal' });
+                    await nhRest('exam_answers?exam_key=eq.' + encodeURIComponent(key), { method: 'DELETE', admin: true, prefer: 'return=minimal' });
+                    const qRows = [], aRows = [];
+                    (exam.questions || []).forEach((item, qIndex) => {
+                        const payload = Object.assign({}, item);
+                        delete payload.ans; delete payload.tfAns; delete payload.exp;
+                        qRows.push({ exam_key: key, q_index: qIndex, payload: payload });
+                        const isTF = item.type === 'tf' || Array.isArray(item.tfAns);
+                        aRows.push({ exam_key: key, q_index: qIndex, answer: isTF
+                            ? { type: 'tf', tfAns: item.tfAns || [], stems: (item.options || []).length || 5, exp: item.exp || '' }
+                            : { type: 'mcq', ans: item.ans, exp: item.exp || '' } });
+                    });
+                    for (let i = 0; i < qRows.length; i += 50) {
+                        await nhRest('exam_questions', { method: 'POST', admin: true, prefer: 'return=minimal', body: qRows.slice(i, i + 50) });
+                        await nhRest('exam_answers', { method: 'POST', admin: true, prefer: 'return=minimal', body: aRows.slice(i, i + 50) });
+                    }
+                    totalQ += qRows.length;
+                }
+                alert('✅ Upload সম্পন্ন: ' + publishedExams.length + 'টি exam, মোট ' + totalQ + 'টি প্রশ্ন backend-এ গেছে।');
+            } catch (e) {
+                console.warn('Question upload failed', e);
+                alert('❌ Upload ব্যর্থ হয়েছে (' + totalQ + 'টি প্রশ্ন পর্যন্ত গেছে)। আবার চেষ্টা করুন।');
+            } finally {
+                if (btn) { btn.disabled = false; btn.innerText = '☁️ Upload Questions to Backend'; }
+            }
+        }
+
+        // Try loading answer-free questions from backend; null => caller falls back to baked bank.
+        async function nhFetchBackendQuestions(examId, expectedCount) {
+            try {
+                const rows = await Promise.race([
+                    nhRest('exam_questions?exam_key=eq.' + encodeURIComponent(examId) + '&select=q_index,payload&order=q_index.asc'),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
+                ]);
+                if (!Array.isArray(rows) || rows.length !== expectedCount) return null;
+                const questions = rows.map(r => r.payload);
+                if (!questions.every(q => q && q.q && Array.isArray(q.options))) return null;
+                return questions;
+            } catch (e) {
+                console.warn('Backend questions unavailable, using baked bank', e);
+                return null;
+            }
+        }
+
+        // Collect submitted answers aligned by q_index:
+        // MCQ = option index or null; TF = array of true(T)/false(F)/null per stem.
+        function nhCollectSubmittedAnswers() {
+            return activeQuestions.map((item, qIndex) => {
+                const isTF = item.type === 'tf' || Array.isArray(item.tfAns);
+                if (isTF) {
+                    return item.options.map((_, sIndex) => {
+                        const selected = document.querySelector(`input[name="q${qIndex}_s${sIndex}"]:checked`);
+                        return selected ? selected.value === 'T' : null;
+                    });
+                }
+                const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
+                return selected ? parseInt(selected.value) : null;
+            });
+        }
+
+        async function startRegisteredExam() {
     const nameInput = document.getElementById('std-name') ? document.getElementById('std-name').value.trim() : '';
     
     // সঠিক ভিজিবিলিটি চেকিং: ফর্মটিতে 'hidden' ক্লাস আছে কি না তা চেক করা হচ্ছে
@@ -3230,7 +3309,13 @@ function toggleExamVisibility(examId) {
                 return;
             }
 
-            activeQuestions = [...chosenExam.questions];
+            activeExamId = chosenExam.id;
+            const startBtn = document.getElementById('nh-start-exam-btn');
+            if (startBtn) { startBtn.disabled = true; startBtn.innerText = '⏳ প্রশ্ন লোড হচ্ছে...'; }
+            const backendQuestions = await nhFetchBackendQuestions(chosenExam.id, chosenExam.questions.length);
+            if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; }
+            nhBackendScoring = !!backendQuestions;
+            activeQuestions = backendQuestions || [...chosenExam.questions];
             activeExamTitle = chosenExam.title;
             activeExamCat = chosenExam.cat;
             activeExamNegMark = parseFloat(chosenExam.negMark) || 0;
@@ -3353,10 +3438,37 @@ function toggleExamVisibility(examId) {
             if (timerSpan) timerSpan.innerText = `${m}:${s}`;
         }
 
-        function submitExam() {
+        async function submitExam() {
             if (examSubmitted) return;
             clearInterval(examTimerInterval);
             examSubmitted = true;
+
+            if (nhBackendScoring && activeExamId) {
+                try {
+                    const result = await nhRest('rpc/score_exam', { method: 'POST', body: { p_exam_key: String(activeExamId), p_answers: nhCollectSubmittedAnswers() } });
+                    if (!result || !Array.isArray(result.details) || result.details.length !== activeQuestions.length) throw new Error('Bad scoring response');
+                    // Inject server-returned correct answers/explanations, then the
+                    // existing rendering below displays them and applies negMark as today.
+                    result.details.forEach(d => {
+                        const item = activeQuestions[d.q_index];
+                        if (!item) return;
+                        if (Array.isArray(d.correct_answer)) item.tfAns = d.correct_answer;
+                        else item.ans = d.correct_answer;
+                        item.exp = d.explanation || '';
+                    });
+                    window._nhServerScore = result.score;
+                } catch (e) {
+                    console.warn('Server scoring failed, falling back to baked answers', e);
+                    const baked = publishedExams.find(ex => ex.id === activeExamId);
+                    if (baked && baked.questions.length === activeQuestions.length) {
+                        baked.questions.forEach((bq, i) => {
+                            activeQuestions[i].ans = bq.ans;
+                            activeQuestions[i].tfAns = bq.tfAns;
+                            activeQuestions[i].exp = bq.exp;
+                        });
+                    }
+                }
+            }
 
             let elapsedSeconds = Math.round((Date.now() - examStartTime) / 1000);
             if (elapsedSeconds < 1) elapsedSeconds = 1;
