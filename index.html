@@ -3468,6 +3468,7 @@ function toggleExamVisibility(examId) {
             activeExamTitle = chosenExam.title;
             activeExamCat = chosenExam.cat;
             activeExamNegMark = parseFloat(chosenExam.negMark) || 0;
+            window._nhActiveExamDuration = parseInt(chosenExam.duration) || 0;
 
             candidateInfo = { name: nameInput, session: sessionInput, course: courseInput };
 
@@ -3485,7 +3486,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('live-neg-badge').innerText = activeExamNegMark > 0 ? `Neg: -${activeExamNegMark}` : `No Neg Marking`;
 
             examSubmitted = false;
-            totalAllocatedTime = activeQuestions.length * 60;
+            totalAllocatedTime = (window._nhActiveExamDuration || activeQuestions.length) * 60;
             timeLeft = totalAllocatedTime;
             examStartTime = Date.now();
 
