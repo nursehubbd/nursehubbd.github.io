@@ -674,65 +674,34 @@
             <div id="active-exam-area" class="hidden">
                 
                 <!-- RESULT TRANSCRIPT (WITH 1-PAGE RESULT CARD / MARKSHEET DOWNLOADER) -->
-                <div id="result-box" class="hidden mb-6 bg-white rounded-2xl shadow-xl border-2 border-teal-600 overflow-hidden">
-                    <div class="bg-teal-800 text-white p-5 text-center">
-                        <span class="bg-white/20 text-white px-3 py-0.5 rounded-full text-xs font-en uppercase tracking-wider">NurseHub BD Result Transcript</span>
-                        <h3 class="text-2xl font-extrabold mt-2" id="score-text"></h3>
-                        <p class="text-xs text-teal-200 mt-1 font-en" id="res-exam-title-banner"></p>
+                <div id="result-box" class="hidden mb-6 bg-white rounded-3xl shadow-2xl border border-teal-100 overflow-hidden">
+                    <div class="bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 text-white p-6 text-center relative">
+                        <span class="bg-white/15 text-teal-50 px-3 py-1 rounded-full text-[11px] font-en uppercase tracking-widest">NurseHub BD • Result Sheet</span>
+                        <h3 class="text-3xl md:text-4xl font-extrabold mt-3" id="score-text"></h3>
+                        <p class="text-xs text-teal-100 mt-1 font-en" id="res-exam-title-banner"></p>
+                        <div class="max-w-md mx-auto mt-4 bg-white/20 rounded-full h-2.5 overflow-hidden"><div id="res-progress-bar" class="bg-amber-300 h-full rounded-full transition-all duration-700" style="width:0%"></div></div>
+                        <p class="text-[11px] text-teal-100 mt-2 font-en" id="res-grade-line"></p>
                     </div>
-                  
-                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 mb-5 grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-                            <div>
-                                <span class="text-xs text-slate-500 block font-en">Candidate Name:</span>
-                                <span class="font-bold text-slate-800 font-en" id="res-std-name"></span>
-                            </div>
-                            <div>
-                                <span class="text-xs text-slate-500 block font-en">Session:</span>
-                                <span class="font-bold text-teal-700 font-en" id="res-std-session"></span>
-                            </div>
-                            <div>
-                                <span class="text-xs text-slate-500 block font-en">Course:</span>
-                                <span class="font-bold text-slate-800 font-en" id="res-std-course"></span>
-                            </div>
-                            <div>
-                                <span class="text-xs text-slate-500 block font-en">Time Taken:</span>
-                                <span class="font-bold text-indigo-700 font-en" id="res-time-taken"></span>
-                            </div>
-                            <div>
-                                <span class="text-xs text-slate-500 block font-en">Result Status:</span>
-                                <span class="font-bold" id="res-status"></span>
-                            </div>
+                    <div class="p-5 md:p-6">
+                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Candidate</span><span class="font-bold text-slate-800 font-en" id="res-std-name"></span></div>
+                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Session</span><span class="font-bold text-teal-700 font-en" id="res-std-session"></span></div>
+                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Course</span><span class="font-bold text-slate-800 font-en" id="res-std-course"></span></div>
+                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Time Taken</span><span class="font-bold text-indigo-700 font-en" id="res-time-taken"></span></div>
+                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Status</span><span class="font-bold" id="res-status"></span></div>
                         </div>
-
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center mb-6">
-                            <div class="bg-slate-50 p-3 rounded-xl border">
-                                <p class="text-xs text-slate-500">মোট প্রশ্ন</p>
-                                <p class="text-xl font-bold text-slate-800 font-en" id="res-total">0</p>
-                            </div>
-                            <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200">
-                                <p class="text-xs text-emerald-700">সঠিক পয়েন্ট</p>
-                                <p class="text-xl font-bold text-emerald-700 font-en" id="res-correct">0</p>
-                            </div>
-                            <div class="bg-rose-50 p-3 rounded-xl border border-rose-200">
-                                <p class="text-xs text-rose-700">ভুল উত্তর</p>
-                                <p class="text-xl font-bold text-rose-700 font-en" id="res-wrong">0</p>
-                            </div>
-                            <div class="bg-amber-50 p-3 rounded-xl border border-amber-200">
-                                <p class="text-xs text-amber-800">নেগেটিভ কর্তন</p>
-                                <p class="text-xl font-bold text-amber-800 font-en" id="res-neg">0</p>
-                            </div>
+                            <div class="bg-slate-50 p-4 rounded-2xl border"><p class="text-xs text-slate-500">মোট প্রশ্ন</p><p class="text-2xl font-extrabold text-slate-800 font-en" id="res-total">0</p></div>
+                            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200"><p class="text-xs text-emerald-700">সঠিক পয়েন্ট</p><p class="text-2xl font-extrabold text-emerald-700 font-en" id="res-correct">0</p></div>
+                            <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200"><p class="text-xs text-rose-700">ভুল উত্তর</p><p class="text-2xl font-extrabold text-rose-700 font-en" id="res-wrong">0</p></div>
+                            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200"><p class="text-xs text-amber-800">নেগেটিভ কর্তন</p><p class="text-2xl font-extrabold text-amber-800 font-en" id="res-neg">0</p></div>
                         </div>
-
-                                                <!-- ONE-PAGE RESULT CARD & FULL QUESTION SHEET DOWNLOAD BUTTONS -->
-                        <div class="flex flex-wrap justify-center gap-3 mb-3 no-print">
-                            <button type="button" onclick="document.getElementById('result-box').classList.add('font-extrabold'); downloadOnePageExamResultCard(); setTimeout(() =&gt; document.getElementById('result-box').classList.remove('font-extrabold'), 2000);" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-md transition flex items-center gap-1.5">
-                                <span>📄 Download Result/Marksheet</span>
-                            </button>
-                            <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition flex items-center gap-1.5">
-                                <span>🖨️ সম্পূর্ণ শিট ডাউনলোড করুন</span>
-                            </button>
+                        <div class="flex flex-wrap justify-center gap-3 mb-1 no-print">
+                            <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
+                            <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition"><span>🖨️ সম্পূর্ণ শিট ডাউনলোড করুন</span></button>
                         </div>
-
+                        <p class="text-center text-[11px] text-slate-400 mt-3">NurseHub BD • Learn • Share • Grow</p>
+                    </div>
                 </div>
 
                 <!-- LIVE EXAM PAPER -->
@@ -3412,6 +3381,8 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-wrong').innerText = wrongCountDisplay;
             document.getElementById('res-neg').innerText = `-${totalNegDeduction.toFixed(2)}`;
             document.getElementById('score-text').innerText = `প্রাপ্ত নম্বর: ${finalScore.toFixed(2)} / ${activeQuestions.length}`;
+            const _pb=document.getElementById('res-progress-bar'); if(_pb) _pb.style.width=percentage+'%';
+            const _gl=document.getElementById('res-grade-line'); if(_gl) _gl.innerText='Score: '+percentage+'% • '+(percentage>=80?'Excellent':percentage>=60?'Good':percentage>=40?'Keep Practising':'Needs More Practice');
 
             document.getElementById('top-submit-btn').classList.add('hidden');
             document.getElementById('bottom-submit-area').classList.add('hidden');
