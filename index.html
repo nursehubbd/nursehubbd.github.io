@@ -281,7 +281,7 @@
                 <div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-4 mb-5">
                     <div>
                         <span class="text-xs font-en font-bold uppercase text-teal-700 bg-teal-50 px-3 py-1 rounded-md border border-teal-200">Live Exam Portal</span>
-                        <h3 class="text-xl md:text-2xl font-bold text-slate-800 mt-2">📝 অনলাইন মডেল টেস্ট</h3>
+                        <h3 class="text-xl md:text-2xl font-bold text-slate-800 mt-2">Online Model Test</h3>
                         <p class="text-sm text-slate-600 font-medium mt-0.5">পছন্দের বিষয় নির্বাচন করে নির্ধারিত সময়ের মধ্যে নিজের প্রস্তুতি যাচাই করুন</p>
                     </div>
                     <span id="home-exam-count" class="bg-slate-800 text-white text-xs font-en font-bold px-3.5 py-1.5 rounded-xl">Active Exams: 4</span>
@@ -391,28 +391,28 @@
             <!-- Core Feature Cards -->
             <div id="home-core-tools-grid" class="grid md:grid-cols-4 gap-4">
                 
-                <div id="home-card-exam" onclick="showTab('exam')" style="background:#e6f7f5;border-radius:16px;padding:16px;cursor:pointer">
+                <div id="home-card-exam" onclick="showTab('exam')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
                     <div style="width:38px;height:38px;border-radius:12px;background:#e6f7f5;display:flex;align-items:center;justify-content:center;font-size:19px">📝</div>
-                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Exam Engine</div>
-                    <div style="color:#64748b;font-size:11px;margin-top:2px">Model Tests</div>
+                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Exam Engine</div>
+                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Model Tests</div>
                 </div>
 
-                <div id="home-card-clinical" onclick="showTab('clinical')" style="background:#e8efff;border-radius:16px;padding:16px;cursor:pointer">
+                <div id="home-card-clinical" onclick="showTab('clinical')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
                     <div style="width:38px;height:38px;border-radius:12px;background:#e8efff;display:flex;align-items:center;justify-content:center;font-size:19px">🧮</div>
-                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Smart Calculator</div>
-                    <div style="color:#64748b;font-size:11px;margin-top:2px">Clinical Tools</div>
+                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Smart Calculator</div>
+                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Clinical Tools</div>
                 </div>
 
-                <div id="home-card-notes" onclick="showTab('notes')" style="background:#e7f8ef;border-radius:16px;padding:16px;cursor:pointer">
+                <div id="home-card-notes" onclick="showTab('notes')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
                     <div style="width:38px;height:38px;border-radius:12px;background:#e7f8ef;display:flex;align-items:center;justify-content:center;font-size:19px">📖</div>
-                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Pocket Guide</div>
-                    <div style="color:#64748b;font-size:11px;margin-top:2px">Flashcards & Charts</div>
+                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Pocket Guide</div>
+                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Flashcards & Charts</div>
                 </div>
 
-                <div id="home-card-results" onclick="showTab('results')" style="background:#fff1e6;border-radius:16px;padding:16px;cursor:pointer">
+                <div id="home-card-results" onclick="showTab('results')" style="background:linear-gradient(135deg,#081426,#0b2748);color:#fff;border-radius:16px;padding:16px;cursor:pointer">
                     <div style="width:38px;height:38px;border-radius:12px;background:#fff1e6;display:flex;align-items:center;justify-content:center;font-size:19px">🏆</div>
-                    <div style="font-weight:800;color:#0b2748;margin-top:10px;font-size:14px">Result Portal</div>
-                    <div style="color:#64748b;font-size:11px;margin-top:2px">Online Results</div>
+                    <div style="font-weight:800;color:#fff;margin-top:10px;font-size:14px">Result Portal</div>
+                    <div style="color:#5eead4;font-size:11px;margin-top:2px">Online Results</div>
                 </div>
 
             </div>
@@ -728,7 +728,6 @@
                         <div class="flex flex-wrap justify-center gap-3 mb-1 no-print">
                             <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
                             <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition"><span>🖨️ সম্পূর্ণ শিট ডাউনলোড করুন</span></button>
-                            <button type="button" onclick="downloadCompleteAnswers()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition"><span>⬇️ সম্পূর্ণ উত্তর ডাউনলোড</span></button>
                         </div>
                         <div id="nh-answer-review" class="hidden mt-5 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
                         <p class="text-center text-[11px] text-slate-400 mt-3">NurseHub BD • Learn • Share • Grow</p>
@@ -2961,7 +2960,7 @@ function toggleExamVisibility(examId) {
             countBadge.innerText = 'Active Exams: ' + visibleExams.length;
 
             if (visibleExams.length === 0) {
-                playlistContainer.innerHTML = '<div class="col-span-full p-8 bg-teal-50/40 rounded-2xl text-center border border-teal-200"><p class="text-lg font-bold text-teal-900">🎓 নতুন অনলাইন মডেল টেস্ট শীঘ্রই শুরু হবে</p></div>';
+                playlistContainer.innerHTML = '<div class="col-span-full p-8 bg-teal-50/40 rounded-2xl text-center border border-teal-200"><p class="text-lg font-bold text-teal-900">🎓 নতুন Online Model Test শীঘ্রই শুরু হবে</p></div>';
                 return;
             }
 
