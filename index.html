@@ -624,7 +624,7 @@
             
             <!-- STEP A: STUDENT GATE -->
             <div id="exam-registration" class="max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
-                <div class="bg-teal-800 text-white p-6 text-center">
+                <div class="text-white p-5 text-center" style="background:linear-gradient(135deg,#081426,#0b2748 60%,#0a3d3a)">
                     <span class="bg-teal-600 text-teal-100 text-xs font-en font-bold px-3 py-1 rounded-full uppercase">Candidate Portal</span>
                     <h2 class="text-2xl font-bold mt-2" id="custom-exam-title">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭</h2>
                     <p class="text-teal-100 text-xs mt-1">পরীক্ষা শুরু করার আগে নিচের তথ্যগুলো পূরণ করুন</p>
@@ -634,7 +634,11 @@
                     <p class="text-xs font-bold text-amber-900 font-en" id="special-link-text">📌 Admission Test • 100 Questions • No Negative Marking</p>
                 </div>
 
-                <div class="p-6 space-y-4">
+                <div class="p-5 space-y-3.5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1">পরীক্ষা নির্বাচন করুন <span class="text-rose-600">*</span></label>
+                        <select id="exam-selector" onchange="openExamFromHome(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-teal-50 focus:border-teal-600 focus:outline-none text-sm font-bold"></select>
+                    </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 font-en">Candidate Name <span class="text-rose-600">*</span></label>
                         <input type="text" id="std-name" placeholder="Example: Ashraful / Farzana Afrin" class="w-full p-3 rounded-xl border border-slate-300 focus:border-teal-600 focus:outline-none text-sm font-en">
@@ -3129,6 +3133,14 @@ function toggleExamVisibility(examId) {
         function openExamFromHome(examId) {
             selectedExamIdForSession = examId;
             const found = publishedExams.find(e => e.id === examId);
+            const selEl = document.getElementById('exam-selector');
+            if (selEl && Array.isArray(publishedExams)) {
+                selEl.innerHTML = publishedExams.filter(e => e.is_hidden !== 1).map(e => `<option value="${e.id}">${e.cat} — ${e.title} (${e.questions ? e.questions.length : 0} Qs)</option>`).join('');
+                selEl.value = examId;
+            }
+            const admBox = document.getElementById('admission-extra-fields');
+            const isAdm = found && /admission/i.test(found.cat || '');
+            if (admBox) { admBox.style.display = isAdm ? 'grid' : 'none'; admBox.classList.toggle('hidden', !isAdm); }
             if (found) {
                 document.getElementById('custom-exam-title').innerText = found.title;
                 const banner = document.getElementById('special-link-banner');
