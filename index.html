@@ -151,7 +151,7 @@
             <div class="flex items-center justify-center gap-2">
                 <div class="flex flex-wrap justify-center gap-1.5 font-en text-xs md:text-sm">
                     <button id="nav-home" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg transition active-nav">Home</button>
-                    <button id="nav-exam" onclick="showTab('exam')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
+                    <button id="nav-exam" onclick="showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
                     <button id="nav-clinical" onclick="showTab('clinical')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Smart Calculator</button>
                     <button id="nav-notes" onclick="showTab('notes')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Pocket Guide</button>
                     <button id="nav-results" onclick="showTab('results')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Results</button>
@@ -635,7 +635,7 @@
                 </div>
 
                 <div class="p-5 space-y-3.5">
-                    <div>
+                    <div id="exam-selectors">
                         <label class="block text-sm font-bold text-slate-700 mb-1">Category নির্বাচন করুন <span class="text-rose-600">*</span></label>
                         <select id="exam-category-selector" onchange="nhOnCategoryChange(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-white focus:border-teal-600 focus:outline-none text-sm font-bold mb-3"></select>
                         <label class="block text-sm font-bold text-slate-700 mb-1">পরীক্ষা নির্বাচন করুন <span class="text-rose-600">*</span></label>
@@ -3173,6 +3173,7 @@ function toggleExamVisibility(examId) {
                 const negVal = parseFloat(found.negMark) || 0;
                 document.getElementById('special-link-text').innerText = `📌 ${found.cat} • ${found.questions.length} Questions • ${negVal > 0 ? 'Negative Marking: -' + negVal : 'No Negative Marking'}`;
             }
+            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display='none';
             showTab('exam');
         }
 
