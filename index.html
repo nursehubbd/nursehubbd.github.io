@@ -122,6 +122,13 @@
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
 #home-core-tools-grid{gap:10px}#home-core-tools-grid>div{padding:14px 16px!important}#home-core-tools-grid p{display:none}#home-core-tools-grid .text-xl{font-size:18px;margin-bottom:2px}
+#home-core-tools-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:768px){#home-core-tools-grid{grid-template-columns:repeat(2,1fr)}}
+#home-core-tools-grid>div{display:flex;align-items:center;gap:14px;padding:14px 16px!important;border-radius:16px;border:1px solid #dbe7f0;box-shadow:0 1px 3px rgba(8,20,38,.05);position:relative}
+#home-core-tools-grid>div::after{content:'›';margin-left:auto;font-size:22px;color:#0d9488;font-weight:700}
+#home-core-tools-grid .text-xl{font-size:16px;margin:0;color:#0b2748}
+#home-core-tools-grid h3{font-size:13px;color:#0d9488;font-weight:700;margin-top:1px}
+#home-core-tools-grid p{display:none}
 </style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
