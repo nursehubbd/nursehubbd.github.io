@@ -1401,61 +1401,11 @@
                     </div>
                 </div>
 
-                <!-- SECTION B: ADDED NEW TOOLS (CUSTOM TOOL BUILDER) -->
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-indigo-200">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-5">
-                        <div>
-                            <h3 class="text-xl font-bold text-indigo-900 font-en">🛠️ Added New Tools</h3>
-                        </div>
-                        <span class="bg-indigo-100 text-indigo-800 text-xs font-en font-bold px-3 py-1 rounded-full" id="total-tools-badge">Added Tools: 0</span>
-                    </div>
-
-                    <div class="grid md:grid-cols-3 gap-4 bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 mb-4">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1 font-en">Tool Title / Name *</label>
-                            <input type="text" id="tool-title-input" placeholder="Example: Pediatric Dose Calculator" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-sm font-en">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1 font-en">Tool Icon (Emoji)</label>
-                            <input type="text" id="tool-icon-input" value="🧮" placeholder="Example: ⚖️ or 🧠" class="w-full p-2.5 rounded-lg border border-slate-300 bg-white text-sm">
-                        </div>
-                        <div class="flex items-center pt-5">
-                            <label class="flex items-center gap-2 cursor-pointer text-sm font-bold text-indigo-950 font-en">
-                                <input type="checkbox" id="tool-show-home" checked="" class="w-4 h-4 accent-indigo-600">
-                                <span>Visible on Homepage</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div class="bg-white p-4 rounded-xl border border-slate-200 mb-4">
-                        <div class="flex flex-wrap justify-between items-center gap-2 mb-2">
-                            <label class="text-xs font-bold text-slate-700 font-en">Paste Tool Code Here (HTML, CSS &amp; JavaScript):</label>
-                            <div class="flex gap-1.5 font-en">
-                                <button type="button" onclick="loadSampleToolCode('bmi')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded text-[11px] font-bold border border-indigo-200">📋 Sample 1: Parkland Burn Fluid</button>
-                                <button type="button" onclick="loadSampleToolCode('gcs')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-2.5 py-1 rounded text-[11px] font-bold border border-indigo-200">📋 Sample 2: GCS Scale</button>
-                            </div>
-                        </div>
-
-                        <textarea id="tool-code-input" rows="5" placeholder="এখানে আপনার নতুন টুলের কোড (HTML/JS) পেস্ট করুন..." class="w-full p-3 rounded-xl border border-slate-300 focus:border-indigo-600 focus:outline-none text-xs md:text-sm font-mono leading-relaxed" style="height: 27px;"></textarea>
-
-                        <div class="mt-3 font-en">
-                            <button type="button" onclick="addNewCustomTool()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-3 rounded-xl text-xs md:text-sm shadow transition">
-                                ➕ Save &amp; Add Tool to Homepage
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
-                        <h4 class="font-bold text-slate-800 text-sm font-en mb-1">⚙️ Manage Added Tools</h4>
-                        <div id="admin-tools-list" class="space-y-2.5 mt-2">
-<p class="text-xs text-slate-400 p-3 text-center bg-white rounded-lg border">কোনো অতিরিক্ত tool যোগ করা হয়নি।</p>
-</div>
-</div>
-<!-- SECTION C: VISITOR REVIEWS & PROBLEM REPORTS (PERMANENT DELETE ENABLED) -->
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-amber-200">
+                <!-- SECTION C: VISITOR REVIEWS & PROBLEM REPORTS (PERMANENT DELETE ENABLED) -->
+                <div class="bg-white p-4 rounded-2xl shadow-md border border-amber-200">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4">
                         <div>
-                            <h3 class="text-xl font-bold text-amber-900 font-en">💬 Feedback Inbox (Reviews &amp; Reports)</h3>
+                            <h3 class="text-base font-bold text-amber-900 font-en">💬 Feedback Inbox</h3>
                         </div>
                         <div class="flex items-center gap-2 font-en">
                             <span id="admin-feedback-count" class="bg-amber-100 text-amber-900 text-xs font-bold px-3 py-1 rounded-full">Messages: 0</span>
@@ -1467,25 +1417,25 @@
                 </div>
 
                 <!-- SECTION D: STUDENT RESULTS, EXAM-WISE FILTER & PERMANENT-DELETE CLOUD SYNC -->
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-slate-200">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-4">
+                <div class="bg-white p-4 rounded-2xl shadow-md border border-slate-200">
+                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-3">
                         <div>
-                            <h3 class="text-xl font-bold text-teal-800 font-en">📊 Student Exam Results</h3>
+                            <h3 class="text-base font-bold text-teal-800 font-en">📊 Student Exam Results</h3>
                             <p class="text-xs text-slate-600"> </p>
                         </div>
                     </div>
 
-                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 mb-4">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3">
                         <label class="block text-xs font-bold text-slate-700 mb-1 font-en">☁️ Live Cloud Sync Status:</label>
-                        <div class="flex gap-2">
-                            <input type="text" id="webhook-url-input" value="✅ Secure Backend Sync Active (Supabase)" readonly="" class="w-full p-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 font-bold text-xs font-en">
+                        <div class="flex flex-wrap gap-2">
+                            <input type="text" id="webhook-url-input" value="✅ Secure Backend Sync Active (Supabase)" readonly="" class="flex-1 min-w-[180px] p-2 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-900 font-bold text-xs font-en">
                             <button type="button" onclick="saveWebhookUrl()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-2 rounded-lg text-xs font-en font-bold shrink-0">🔄 Sync Now</button>
-                            <button type="button" id="nh-upload-questions-btn" onclick="nhUploadQuestionsToBackend()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-xs font-en font-bold shrink-0">☁️ Upload Questions to Backend</button>
+                            <button type="button" id="nh-upload-questions-btn" onclick="nhUploadQuestionsToBackend()" class="bg-teal-700 hover:bg-teal-800 text-white px-4 py-2 rounded-lg text-xs font-en font-bold shrink-0">☁️ Upload Questions</button>
                         </div>
                     </div>
 
                     <!-- Built-in Exam-Wise Filter, Merit Sort & Clean Exporter Bar -->
-                    <div id="nh-exam-result-filter-bar" class="bg-teal-50/70 p-4 rounded-xl border border-teal-200 mb-4 space-y-3 font-en">
+                    <div id="nh-exam-result-filter-bar" class="bg-teal-50/70 p-3 rounded-xl border border-teal-200 mb-3 space-y-2 font-en">
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                             <div>
                                 <label class="block font-extrabold text-teal-950 mb-1">📚 Select Exam:</label>
@@ -1523,25 +1473,23 @@
                     </div>
 
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse rounded-xl overflow-hidden border border-slate-200">
+                        <table class="w-full min-w-[660px] text-left border-collapse rounded-xl overflow-hidden border border-slate-200 text-[11px]">
                             <thead>
-                                <tr class="bg-slate-800 text-white text-xs font-en">
-                                    <th class="p-3">#</th>
-                                    <th class="p-3">Candidate Name</th>
-                                    <th class="p-3">Session</th>
-                                    <th class="p-3">Course</th>
-                                    <th class="p-3">Exam Title</th>
-                                    <th class="p-3">Score</th>
-                                    <th class="p-3">Time Taken</th>
-                                    <th class="p-3">Submitted At</th>
-                                    <th class="p-3 text-center">Action</th>
+                                <tr class="bg-slate-800 text-white text-[11px] font-en">
+                                    <th class="p-2">#</th>
+                                    <th class="p-2">Candidate</th>
+                                    <th class="p-2">Session / College</th>
+                                    <th class="p-2">Exam</th>
+                                    <th class="p-2">Score</th>
+                                    <th class="p-2">Time</th>
+                                    <th class="p-2">Date</th>
+                                    <th class="p-2 text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-results-tbody" class="divide-y divide-slate-200 text-xs font-en bg-white"><tr class="hover:bg-slate-50 text-xs font-en">
             <td class="p-3"><span class="text-slate-400 font-bold">1</span></td>
             <td class="p-3 font-bold text-slate-800">Sonali</td>
-            <td class="p-3 text-teal-700 font-bold">Pabna</td>
-            <td class="p-3">Gvt Haji Jamal Uddin Degree collage</td>
+            <td class="p-2 text-teal-700 font-bold break-words">Pabna • Gvt Haji Jamal Uddin Degree collage</td>
             <td class="p-3 font-semibold text-slate-700">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test)</td>
             <td class="p-3 font-extrabold text-emerald-700">89.00 / 100</td>
             <td class="p-3 font-bold text-indigo-700">27:25</td>
@@ -1552,8 +1500,7 @@
         </tr><tr class="hover:bg-slate-50 text-xs font-en">
             <td class="p-3"><span class="text-slate-400 font-bold">2</span></td>
             <td class="p-3 font-bold text-slate-800">Rakib</td>
-            <td class="p-3 text-teal-700 font-bold">2020-21</td>
-            <td class="p-3">Diploma in Nursing Science &amp; Midwifery</td>
+            <td class="p-2 text-teal-700 font-bold break-words">2020-21 • Diploma in Nursing Science &amp; Midwifery</td>
             <td class="p-3 font-semibold text-slate-700">Psychiatric Nursing (3rd Year) (Academic)</td>
             <td class="p-3 font-extrabold text-emerald-700">16.20 / 20</td>
             <td class="p-3 font-bold text-indigo-700">01:50</td>
@@ -3963,7 +3910,7 @@ async function verifyAdmin() {
 
 function updateAdminUI() {
             document.getElementById('total-exams-badge').innerText = `Saved Exams: ${publishedExams.length}`;
-            document.getElementById('total-tools-badge').innerText = `Added Tools: ${customTools.length}`;
+            var _ttb=document.getElementById('total-tools-badge'); if(_ttb) _ttb.innerText = `Added Tools: ${customTools.length}`;
             renderAdminCoreVisibilityList();
             renderAdminSavedExams();
             renderAdminSavedTools();
@@ -4327,6 +4274,7 @@ function toggleAdmissionFields() {
 
         // ================= CUSTOM TOOLS MANAGER =================
         function loadSampleToolCode(type) {
+            if(!document.getElementById('tool-title-input')) return;
             const titleIn = document.getElementById('tool-title-input');
             const iconIn = document.getElementById('tool-icon-input');
             const codeIn = document.getElementById('tool-code-input');
@@ -4343,7 +4291,7 @@ function toggleAdmissionFields() {
         }
 
         function addNewCustomTool() {
-            if (!window.isAdminLoggedIn) return;
+            if (!window.isAdminLoggedIn || !document.getElementById('tool-title-input')) return;
             const title = document.getElementById('tool-title-input').value.trim();
             const icon = document.getElementById('tool-icon-input').value.trim() || "🛠️";
             const showOnHome = document.getElementById('tool-show-home').checked;
@@ -4624,7 +4572,7 @@ function renderAdminResults() {
     }
 
     if (indexedList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="9" class="p-5 text-center text-slate-400">এই পরীক্ষায় এখনো কোনো শিক্ষার্থীর রেজাল্ট পাওয়া যায়নি।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">এই পরীক্ষায় এখনো কোনো শিক্ষার্থীর রেজাল্ট পাওয়া যায়নি।</td></tr>`;
         return;
     }
 
@@ -4633,23 +4581,23 @@ function renderAdminResults() {
     
     indexedList.forEach(({ item: r, origIndex }, i) => {
         const tr = document.createElement('tr');
-        tr.className = 'hover:bg-slate-50 text-xs font-en';
+        tr.className = 'hover:bg-slate-50 text-[11px] font-en align-top';
         
         const rankBadge = sortMode === 'merit'
             ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">#${i + 1}</span>`
             : `<span class="text-slate-400 font-bold">${i + 1}</span>`;
 
-        // Input Sanitization applied using DOM textContent safely or simple encoding
+        const _sess=String(r.session||'').trim(), _course=String(r.course||'').trim();
+        const _sessCollege = (!_sess || _sess.toLowerCase()===_course.toLowerCase()) ? (_course||_sess||'-') : (!_course ? _sess : _sess+' • '+_course);
         tr.innerHTML = `
-            <td class="p-3">${rankBadge}</td>
-            <td class="p-3 font-bold text-slate-800">${sanitizeInput(r.name) || '-'}</td>
-            <td class="p-3 text-teal-700 font-bold">${sanitizeInput(r.session) || '-'}</td>
-            <td class="p-3">${sanitizeInput(r.course) || '-'}</td>
-            <td class="p-3 font-semibold text-slate-700">${sanitizeInput(r.examTitle) || 'Exam'}</td>
-            <td class="p-3 font-extrabold text-emerald-700">${sanitizeInput(r.score ?? '-')}</td>
-            <td class="p-3 font-bold text-indigo-700">${sanitizeInput(r.timeTaken || '-')}</td>
-            <td class="p-3 text-slate-500">${sanitizeInput(r.date || '-')}</td>
-            <td class="p-3 text-center">
+            <td class="p-2">${rankBadge}</td>
+            <td class="p-2 font-bold text-slate-800 break-words">${sanitizeInput(r.name) || '-'}</td>
+            <td class="p-2 text-teal-700 font-bold break-words">${sanitizeInput(_sessCollege)}</td>
+            <td class="p-2 font-semibold text-slate-700 break-words">${sanitizeInput(r.examTitle) || 'Exam'}</td>
+            <td class="p-2 font-extrabold text-emerald-700 whitespace-nowrap">${sanitizeInput(r.score ?? '-')}</td>
+            <td class="p-2 font-bold text-indigo-700 whitespace-nowrap">${sanitizeInput(r.timeTaken || '-')}</td>
+            <td class="p-2 text-slate-500 break-words">${sanitizeInput(r.date || '-')}</td>
+            <td class="p-2 text-center">
                 <button type="button" onclick="deleteAdminResultItem(${origIndex})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-bold text-xs" title="Permanently Delete">✖</button>
             </td>
         `;
