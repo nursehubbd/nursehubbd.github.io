@@ -1007,6 +1007,9 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     <button type="button" data-pg="vital" onclick="nhPgShow('vital')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">❤️</div><div class="text-[13px] font-bold">Vital Signs</div><div class="text-[11px] opacity-70">Normal ranges</div></button>
                     <button type="button" data-pg="electrolytes" onclick="nhPgShow('electrolytes')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">🧪</div><div class="text-[13px] font-bold">Electrolytes</div><div class="text-[11px] opacity-70">Na, K, Ca…</div></button>
                     <button type="button" data-pg="abg" onclick="nhPgShow('abg')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">🫁</div><div class="text-[13px] font-bold">ABG</div><div class="text-[11px] opacity-70">pH, PaCO₂…</div></button>
+                    <button type="button" data-pg="cannula" onclick="nhPgShow('cannula')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">💉</div><div class="text-[13px] font-bold">IV Cannula</div><div class="text-[11px] opacity-70">14G–26G chart</div></button>
+                    <button type="button" data-pg="antidotes" onclick="nhPgShow('antidotes')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">💊</div><div class="text-[13px] font-bold">Antidotes</div><div class="text-[11px] opacity-70">Emergency antidotes</div></button>
+                    <button type="button" data-pg="orders" onclick="nhPgShow('orders')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">📖</div><div class="text-[13px] font-bold">Orders &amp; Scales</div><div class="text-[11px] opacity-70">OD, BD, GCS, APGAR</div></button>
                 </div>
             </div>
             
@@ -1086,10 +1089,8 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     </div>
                 </div></div>
 
-            <!-- Second Row: IV Cannula Color Chart, Emergency Antidotes & Medical Abbreviations -->
-            <div id="nh-pg-extra" class="grid md:grid-cols-2 gap-6">
-
-                <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200">
+            <!-- IV Cannula Color Chart -->
+            <div id="nh-pg-cannula" data-pg-section="cannula" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200" style="display:none">
                     <h4 class="text-base font-extrabold text-slate-800 mb-3 font-en">💉 Standard IV Cannula Chart</h4>
                     <div class="space-y-2 text-xs font-en">
                         <div class="p-2 rounded-lg bg-orange-50 border border-orange-200 flex justify-between">
@@ -1123,7 +1124,8 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     </div>
                 </div>
 
-                <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200">
+            <!-- Emergency Antidotes -->
+            <div id="nh-pg-antidotes" data-pg-section="antidotes" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200" style="display:none">
                     <h4 class="text-base font-extrabold text-slate-800 mb-3 font-en">🧪 Essential Clinical Antidotes</h4>
                     <div class="space-y-2 text-xs">
                         <div class="p-2 bg-slate-50 rounded-lg border flex justify-between font-en">
@@ -1157,7 +1159,8 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     </div>
                 </div>
 
-                <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col justify-between">
+            <!-- Medical Orders & Scales -->
+            <div id="nh-pg-orders" data-pg-section="orders" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200" style="display:none">
                     <div>
                         <h4 class="text-base font-extrabold text-slate-800 mb-3 font-en">📖 Medical Orders &amp; Scales</h4>
                         <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-slate-700 leading-relaxed mb-3">
@@ -1170,8 +1173,6 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                             • <b>APGAR (0–10):</b> 7–10 Normal, 4–6 Moderate depression, 0–3 Severe distress.
                         </div>
                     </div>
-                </div>
-
             </div>
         </div>
 
@@ -5285,7 +5286,6 @@ function renderAdminResults() {
         function nhPgShow(key) {
             document.querySelectorAll('[data-pg-section]').forEach(function(el){ el.style.display = (el.getAttribute('data-pg-section')===key) ? '' : 'none'; });
             document.querySelectorAll('.nh-pg-tile').forEach(function(b){ b.classList.toggle('nh-pg-active', b.getAttribute('data-pg')===key); });
-            var extra=document.getElementById('nh-pg-extra'); if(extra) extra.style.display = (key==='flash') ? '' : 'none';
         }
         document.addEventListener('DOMContentLoaded', function(){ nhPgShow('flash'); });
         // ================= 5. POCKET GUIDE: 10 HIGH-YIELD NURSING FLASHCARDS =================
