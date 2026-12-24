@@ -175,7 +175,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
 </style>
-<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}</style></head>
+<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}[data-pg-section]{scroll-margin-top:132px}@media(min-width:768px){[data-pg-section]{scroll-margin-top:84px}}</style></head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
 
     <!-- ================= TOP NAVIGATION BAR ================= -->
@@ -1002,14 +1002,14 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                 <div class="text-[11px] tracking-[2px] text-teal-700 font-extrabold font-en">POCKET GUIDE</div>
                 <h2 class="text-2xl font-extrabold text-slate-900 font-en mt-1">Pocket Guide</h2>
                 <p class="text-xs text-slate-500 mt-1">সব clinical reference, এক নজরে</p>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-4 font-en" id="nh-pg-tiles">
-                    <button type="button" data-pg="flash" onclick="nhPgShow('flash')" class="nh-pg-tile nh-pg-active text-left border rounded-xl p-3 transition"><div class="text-lg">🃏</div><div class="text-[13px] font-bold">Flashcards</div><div class="text-[11px] opacity-70">10 questions</div></button>
-                    <button type="button" data-pg="vital" onclick="nhPgShow('vital')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">❤️</div><div class="text-[13px] font-bold">Vital Signs</div><div class="text-[11px] opacity-70">Normal ranges</div></button>
-                    <button type="button" data-pg="electrolytes" onclick="nhPgShow('electrolytes')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">🧪</div><div class="text-[13px] font-bold">Electrolytes</div><div class="text-[11px] opacity-70">Na, K, Ca…</div></button>
-                    <button type="button" data-pg="abg" onclick="nhPgShow('abg')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">🫁</div><div class="text-[13px] font-bold">ABG</div><div class="text-[11px] opacity-70">pH, PaCO₂…</div></button>
-                    <button type="button" data-pg="cannula" onclick="nhPgShow('cannula')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">💉</div><div class="text-[13px] font-bold">IV Cannula</div><div class="text-[11px] opacity-70">14G–26G chart</div></button>
-                    <button type="button" data-pg="antidotes" onclick="nhPgShow('antidotes')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">💊</div><div class="text-[13px] font-bold">Antidotes</div><div class="text-[11px] opacity-70">Emergency antidotes</div></button>
-                    <button type="button" data-pg="orders" onclick="nhPgShow('orders')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">📖</div><div class="text-[13px] font-bold">Orders &amp; Scales</div><div class="text-[11px] opacity-70">OD, BD, GCS, APGAR</div></button>
+                <div class="grid grid-cols-3 md:grid-cols-4 gap-2 mt-3 font-en" id="nh-pg-tiles">
+                    <button type="button" data-pg="flash" onclick=\"nhPgShow('flash',true)\" class="nh-pg-tile nh-pg-active text-left border rounded-xl p-2 transition"><div class="text-base leading-none">🃏</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">Flashcards</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">10 questions</div></button>
+                    <button type="button" data-pg="vital" onclick=\"nhPgShow('vital',true)\" class="nh-pg-tile text-left border rounded-xl p-2 transition"><div class="text-base leading-none">❤️</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">Vital Signs</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">Normal ranges</div></button>
+                    <button type="button" data-pg="electrolytes" onclick=\"nhPgShow('electrolytes',true)\" class="nh-pg-tile text-left border rounded-xl p-2 transition"><div class="text-base leading-none">🧪</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">Electrolytes</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">Na, K, Ca…</div></button>
+                    <button type="button" data-pg="abg" onclick=\"nhPgShow('abg',true)\" class="nh-pg-tile text-left border rounded-xl p-2 transition"><div class="text-base leading-none">🫁</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">ABG</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">pH, PaCO₂…</div></button>
+                    <button type="button" data-pg="cannula" onclick=\"nhPgShow('cannula',true)\" class="nh-pg-tile text-left border rounded-xl p-2 transition"><div class="text-base leading-none">💉</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">IV Cannula</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">14G–26G chart</div></button>
+                    <button type="button" data-pg="antidotes" onclick=\"nhPgShow('antidotes',true)\" class="nh-pg-tile text-left border rounded-xl p-2 transition"><div class="text-base leading-none">💊</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">Antidotes</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">Emergency antidotes</div></button>
+                    <button type="button" data-pg="orders" onclick=\"nhPgShow('orders',true)\" class="nh-pg-tile text-left border rounded-xl p-2 transition"><div class="text-base leading-none">📖</div><div class="text-[11px] md:text-[12px] font-bold leading-tight mt-1">Orders &amp; Scales</div><div class="text-[10px] opacity-70 leading-tight hidden sm:block">OD, BD, GCS, APGAR</div></button>
                 </div>
             </div>
             
@@ -5264,9 +5264,11 @@ function renderAdminResults() {
             `;
         }
 
-        function nhPgShow(key) {
-            document.querySelectorAll('[data-pg-section]').forEach(function(el){ el.style.display = (el.getAttribute('data-pg-section')===key) ? '' : 'none'; });
+        function nhPgShow(key, scroll) {
+            var target=null;
+            document.querySelectorAll('[data-pg-section]').forEach(function(el){ var on=el.getAttribute('data-pg-section')===key; el.style.display = on ? '' : 'none'; if(on) target=el; });
             document.querySelectorAll('.nh-pg-tile').forEach(function(b){ b.classList.toggle('nh-pg-active', b.getAttribute('data-pg')===key); });
+            if(scroll && target){ requestAnimationFrame(function(){ target.scrollIntoView({behavior:'smooth',block:'start'}); }); }
         }
         document.addEventListener('DOMContentLoaded', function(){ nhPgShow('flash'); });
         // ================= 5. POCKET GUIDE: 10 HIGH-YIELD NURSING FLASHCARDS =================
