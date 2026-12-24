@@ -2,7 +2,7 @@
 <html lang="bn"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>(function(){try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||sessionStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
+<script>(function(){try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||localStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
 <style>html{background:#f2f6fa}html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}</style>
 
     <title>NurseHub BD - Academic, BNMC Licensing &amp; BPSC Job Prep. Portal</title>
@@ -2299,7 +2299,7 @@ box.value = `100001, 100002, 100003`;
             const navBtn = document.getElementById('nav-' + tabId);
             if (navBtn) navBtn.classList.add('active-nav');
             
-            document.getElementById('logo-dropdown-menu')?.classList.add('hidden'); try{if(!window.__nhInit){sessionStorage.setItem('nhTab',tabId); history.replaceState(null,'','#'+tabId);}}catch(e){}
+            document.getElementById('logo-dropdown-menu')?.classList.add('hidden'); try{if(!window.__nhInit){localStorage.setItem('nhTab',tabId); history.replaceState(null,'','#'+tabId);}}catch(e){}
             window.scrollTo(0, 0);
             if (tabId === 'exam' && typeof nhPopulateExamSelector === 'function') nhPopulateExamSelector();
 
