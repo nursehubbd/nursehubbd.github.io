@@ -2,7 +2,7 @@
 <html lang="bn"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);}catch(e){}try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||localStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
+<script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);}catch(e){}try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||localStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;try{if(localStorage.getItem('nh_supabase_session'))document.documentElement.dataset.nhAdmin='1';}catch(e2){}window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
 <style>html{background:#f2f6fa}html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}
 html{overflow-y:scroll;scrollbar-gutter:stable}body{min-height:100dvh}
 nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
@@ -156,7 +156,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
             <!-- Navigation Buttons + Top-Right Corner Professional Feedback Icon -->
             <div class="flex items-center justify-center gap-2">
                 <div class="flex flex-wrap justify-center gap-1.5 font-en text-xs md:text-sm">
-                    <button id="nav-home" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg transition active-nav">Home</button>
+                    <button id="nav-home" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg transition">Home</button>
                     <button id="nav-exam" onclick="window.__nhOrigin='exam';showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
                     <button id="nav-clinical" onclick="showTab('clinical')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Smart Calculator</button>
                     <button id="nav-notes" onclick="showTab('notes')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Pocket Guide</button>
@@ -273,7 +273,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                         <h3 class="text-xl md:text-2xl font-bold text-slate-800 mt-2">Online Model Test</h3>
                         <p class="text-sm text-slate-600 font-medium mt-0.5">পছন্দের বিষয় নির্বাচন করে নির্ধারিত সময়ের মধ্যে নিজের প্রস্তুতি যাচাই করুন</p>
                     </div>
-                    <span id="home-exam-count" class="bg-slate-800 text-white text-xs font-en font-bold px-3.5 py-1.5 rounded-xl">Active Exams: 4</span>
+                    <span id="home-exam-count" class="bg-slate-800 text-white text-xs font-en font-bold px-3.5 py-1.5 rounded-xl">Active Exams: —</span>
                 </div>
 
                 <!-- NEW: Dynamic Exam Playlists & Items Container -->
@@ -1145,41 +1145,22 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
             </div>
 
             <!-- Main Admin Dashboard -->
-            <div id="admin-dashboard" class="space-y-8 hidden">
+            <div id="admin-dashboard" class="space-y-3 hidden">
 
-                <!-- Global Save / Export & Hide Admin Bar -->
-                <div class="bg-slate-900 text-white p-4 rounded-2xl shadow flex flex-wrap justify-between items-center gap-3">
-                    <div>
-                        <h3 class="font-bold text-sm md:text-base font-en text-teal-300">💾 Master File Exporter &amp; Security Control</h3>
-                        <p class="text-xs text-slate-300">সেটিংস পরিবর্তন শেষে নতুন index.html ডাউনলোড করুন</p>
-                    </div>
-                                        <div class="flex flex-wrap gap-2 font-en shrink-0">
-                        <button type="button" onclick="(() =&gt; { sessionStorage.clear(); alert('Cache Cleared! 🚀 Data is safe.'); location.reload(); })()" class="bg-sky-500 hover:bg-sky-600 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow transition">
-                            🧹 Cleaner
-                        </button>
-                        <button type="button" onclick="hideAdminMenuAndExit()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3.5 py-2.5 rounded-xl text-xs shadow transition">
-                            🙈 Hide Admin
-                        </button>
-                        <button type="button" onclick="downloadUpdatedHtmlFile()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold px-4 py-2.5 rounded-xl text-xs shadow transition">
-                            💾 Download
-                        </button>
-                          
-                    </div>
-
-                </div>
-
-                <!-- HOMEPAGE TOOLS HIDDEN / VISIBLE CONTROL -->
-                <div class="bg-white p-6 rounded-2xl shadow-md border border-emerald-200">
+                <!-- Admin top bar -->
+<div class="flex justify-end"><button type="button" onclick="hideAdminMenuAndExit()" class="bg-rose-600 hover:bg-rose-700 text-white font-bold px-3 py-1.5 rounded-lg text-[11px] font-en">🙈 Hide Admin</button></div>
+<!-- HOMEPAGE TOOLS HIDDEN / VISIBLE CONTROL -->
+                <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-2">
                         <div>
-                            <h3 class="text-xl font-bold text-emerald-900 font-en">👁️ Homepage Tools</h3>
+                            <h3 class="text-[15px] font-bold text-slate-800 font-en">👁️ Homepage Tools</h3>
                         </div>
                         <button type="button" onclick="makeAllHomeToolsVisible()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-lg text-xs font-en font-bold">
                             👁️ Make All Visible
                         </button>
                     </div>
 
-                    <div id="admin-core-visibility-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    <div id="admin-core-visibility-list" class="grid gap-2">
                     <div class="p-3.5 rounded-xl border bg-emerald-50/60 border-emerald-200 flex justify-between items-center gap-2">
                         <div class="flex items-center gap-2">
                             <span class="text-xl">📝</span>
@@ -1192,69 +1173,17 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                             👁️ Visible
                         </button>
                     </div>
-                
-                    <div class="p-3.5 rounded-xl border bg-emerald-50/60 border-emerald-200 flex justify-between items-center gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">🎯</span>
-                            <div>
-                                <p class="text-xs font-bold text-slate-800 font-en">01. Exam Engine Card</p>
-                                <span class="text-[11px] font-en font-semibold text-emerald-700">Visible on Homepage</span>
-                            </div>
-                        </div>
-                        <button type="button" onclick="toggleCoreToolVisibility('examCard')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-en font-bold shadow-sm shrink-0 transition">
-                            👁️ Visible
-                        </button>
-                    </div>
-                
-                    <div class="p-3.5 rounded-xl border bg-emerald-50/60 border-emerald-200 flex justify-between items-center gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">🧮</span>
-                            <div>
-                                <p class="text-xs font-bold text-slate-800 font-en">02. Smart Calculator Card</p>
-                                <span class="text-[11px] font-en font-semibold text-emerald-700">Visible on Homepage</span>
-                            </div>
-                        </div>
-                        <button type="button" onclick="toggleCoreToolVisibility('clinicalCard')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-en font-bold shadow-sm shrink-0 transition">
-                            👁️ Visible
-                        </button>
-                    </div>
-                
-                    <div class="p-3.5 rounded-xl border bg-emerald-50/60 border-emerald-200 flex justify-between items-center gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">🗂️</span>
-                            <div>
-                                <p class="text-xs font-bold text-slate-800 font-en">03. Pocket Guide Card</p>
-                                <span class="text-[11px] font-en font-semibold text-emerald-700">Visible on Homepage</span>
-                            </div>
-                        </div>
-                        <button type="button" onclick="toggleCoreToolVisibility('notesCard')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-en font-bold shadow-sm shrink-0 transition">
-                            👁️ Visible
-                        </button>
-                    </div>
-                
-                    <div class="p-3.5 rounded-xl border bg-emerald-50/60 border-emerald-200 flex justify-between items-center gap-2">
-                        <div class="flex items-center gap-2">
-                            <span class="text-xl">🎓</span>
-                            <div>
-                                <p class="text-xs font-bold text-slate-800 font-en">04. Result Portal Card</p>
-                                <span class="text-[11px] font-en font-semibold text-emerald-700">Visible on Homepage</span>
-                            </div>
-                        </div>
-                        <button type="button" onclick="toggleCoreToolVisibility('resultsCard')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-en font-bold shadow-sm shrink-0 transition">
-                            👁️ Visible
-                        </button>
-                    </div>
                 </div>
                 </div>
                 
                 <!-- SECTION A: CREATE, EDIT & SAVE EXAM TO HOMEPAGE (WITH 'OTHERS' IN TARGET COURSE) -->
-                <div id="admin-exam-editor-card" class="bg-white p-6 rounded-2xl shadow-md border border-teal-200">
+                <div id="admin-exam-editor-card" class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
                     <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-3 mb-5">
                         <div>
-                            <h3 id="adm-exam-form-heading" class="text-xl font-bold text-teal-800 font-en">⚡ Create Exam &amp; Publish to Homepage</h3>
+                            <h3 id="adm-exam-form-heading" class="text-[15px] font-bold text-slate-800 font-en">⚡ Create Exam &amp; Publish to Homepage</h3>
                             <p class="text-xs text-slate-600"> </p>
                         </div>
-                        <span class="bg-teal-100 text-teal-800 text-xs font-en font-bold px-3 py-1 rounded-full" id="total-exams-badge">Saved Exams: 4</span>
+                        <span class="bg-teal-100 text-teal-800 text-xs font-en font-bold px-3 py-1 rounded-full" id="total-exams-badge">Saved Exams: —</span>
                     </div>
 
                     <!-- Active Edit Mode Notice Banner -->
@@ -2359,7 +2288,7 @@ box.value = `100001, 100002, 100003`;
         }
 
         function hideAdminMenuAndExit() {
-    nhClearSession();
+    nhClearSession(); document.documentElement.removeAttribute('data-nh-admin');
     window.isAdminLoggedIn = false; window.nhAdminPanelUnlocked = false;
             document.body.classList.remove('admin-unlocked');
             document.getElementById('admin-pass-input').value = '';
@@ -2816,11 +2745,7 @@ localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams)
 
         var coreHomeItemsMeta = [
             { key: 'liveExamsBox', elId: 'home-exams-section', title: 'Live Exams Section', icon: '📝' },
-            { key: 'examCard', elId: 'home-card-exam', title: '01. Exam Engine Card', icon: '🎯' },
-            { key: 'clinicalCard', elId: 'home-card-clinical', title: '02. Smart Calculator Card', icon: '🧮' },
-            { key: 'notesCard', elId: 'home-card-notes', title: '03. Pocket Guide Card', icon: '🗂️' },
-            { key: 'resultsCard', elId: 'home-card-results', title: '04. Result Portal Card', icon: '🎓' }
-        ];
+                    ];
 
         window.isAdminLoggedIn = false;
         var isAdminLoggedIn = false;
@@ -3323,6 +3248,7 @@ function toggleExamVisibility(examId) {
             box.classList.remove('hidden');
         }
         function nhShowSavedResult(snapshot) {
+            window.__nhOrigin='exam'; showTab('exam');
             window._nhCurrentSnapshot = snapshot;
             candidateInfo = { name: snapshot.name || '', session: snapshot.session || '', course: snapshot.course || '' };
             activeExamId = snapshot.examId || activeExamId;
@@ -3420,9 +3346,6 @@ function toggleExamVisibility(examId) {
         }
 
         async function startRegisteredExam() {
-            var _f=document.getElementById('exam-registration'), _e=document.getElementById('exam');
-            if(_f&&_e&&_f.parentElement!==_e) _e.prepend(_f);
-            window.__nhOrigin='exam'; showTab('exam');
     const nameInput = document.getElementById('std-name') ? document.getElementById('std-name').value.trim() : '';
     
     // সঠিক ভিজিবিলিটি চেকিং: ফর্মটিতে 'hidden' ক্লাস আছে কি না তা চেক করা হচ্ছে
@@ -3488,6 +3411,9 @@ function toggleExamVisibility(examId) {
             window._nhActiveExamDuration = parseInt(chosenExam.duration) || 0;
 
             candidateInfo = { name: nameInput, session: sessionInput, course: courseInput };
+            var _f=document.getElementById('exam-registration'), _e=document.getElementById('exam');
+            if(_f&&_e&&_f.parentElement!==_e) _e.prepend(_f);
+            window.__nhOrigin='exam'; showTab('exam');
 
             document.getElementById('exam-registration').classList.add('hidden');
             document.getElementById('active-exam-area').classList.remove('hidden');
@@ -5467,160 +5393,13 @@ document.addEventListener('contextmenu', event => {
                         document.body.classList.remove('admin-unlocked');
                         document.getElementById('admin-dashboard').classList.add('hidden');
                         document.getElementById('admin-login-box').classList.remove('hidden');
-                        document.getElementById('nav-admin').classList.add('hidden');
+                        document.getElementById('nav-admin').classList.add('hidden'); document.documentElement.removeAttribute('data-nh-admin');
                     }
                 }
             } catch (e) {}
         })();
     </script>
-    <script id="nursehub-dynamic-enhancements">
-    const originalOpenExamFromHome = window.openExamFromHome;
-const originalOpenExamFromHome = window.openExamFromHome;
-window.openExamFromHome = function(examId) {
-    // অরিজিনাল ফাংশনটি কল করা হচ্ছে
-    if(originalOpenExamFromHome) originalOpenExamFromHome(examId);
-    
-    let isAdmission = false;
-    
-    // এক্সামটি Admission Test কি না তা চেক করা হচ্ছে
-    if(typeof publishedExams !== 'undefined') {
-        const exam = publishedExams.find(e => e.id === examId);
-        if(exam && (exam.cat === 'Admission Test' || exam.isAdmissionFields)) {
-            isAdmission = true;
-        }
-    }
-
-    // রেজিস্ট্রেশন ফর্মের ফিল্ডগুলো ধরা হচ্ছে
-    const admissionBox = document.getElementById('admission-extra-fields');
-    const sessionDiv = document.getElementById('std-session') ? document.getElementById('std-session').parentElement : null;
-    const courseDiv = document.getElementById('std-course') ? document.getElementById('std-course').parentElement : null;
-    
-    if (isAdmission) {
-        // এডমিশন হলে District & College দেখাবে, Session & Course লুকাবে
-        if (admissionBox) { admissionBox.classList.remove('hidden'); admissionBox.style.display = 'grid'; }
-        if (sessionDiv) sessionDiv.style.display = 'none';
-        if (courseDiv) courseDiv.style.display = 'none';
-    } else {
-        // সাধারণ এক্সাম হলে Session & Course দেখাবে, District & College লুকাবে
-        if (admissionBox) { admissionBox.classList.add('hidden'); admissionBox.style.display = 'none'; }
-        if (sessionDiv) sessionDiv.style.display = 'block';
-        if (courseDiv) courseDiv.style.display = 'block';
-    }
-};
-
-        // Check if layout was forced by the Tool in Part 1
-        const forcedLayout = localStorage.getItem('nh_exam_reg_layout');
-        if (forcedLayout === 'B') isAdmission = true;
-        else if (forcedLayout === 'A') isAdmission = false;
-
-        const admissionBox = document.getElementById('admission-extra-fields');
-        const sessionDiv = document.getElementById('std-session')?.parentElement;
-        const courseDiv = document.getElementById('std-course')?.parentElement;
-        
-        if (isAdmission) {
-            if (admissionBox) { admissionBox.classList.remove('hidden'); admissionBox.style.display = 'grid'; }
-            if (sessionDiv) sessionDiv.style.display = 'none';
-            if (courseDiv) courseDiv.style.display = 'none';
-        } else {
-            if (admissionBox) { admissionBox.classList.add('hidden'); admissionBox.style.display = 'none'; }
-            if (sessionDiv) sessionDiv.style.display = 'block';
-            if (courseDiv) courseDiv.style.display = 'block';
-        }
-    };
-      
-</script>
-      <script id="nursehub-dynamic-enhancements">
-    (function() {
-        const originalOpenExamFromHome = window.openExamFromHome;
-        window.openExamFromHome = function(examId) {
-            if (typeof originalOpenExamFromHome === 'function') {
-                originalOpenExamFromHome(examId);
-            }
-            
-            let isAdmission = false;
-            if (typeof publishedExams !== 'undefined') {
-                const exam = publishedExams.find(e => e.id === examId);
-                if (exam && (exam.cat === 'Admission Test' || exam.isAdmissionFields === true)) {
-                    isAdmission = true;
-                }
-            }
-
-            const admissionBox = document.getElementById('admission-extra-fields');
-            const sessionInput = document.getElementById('std-session');
-            const courseSelect = document.getElementById('std-course');
-            
-            const sessionDiv = sessionInput ? sessionInput.parentElement : null;
-            const courseDiv = courseSelect ? courseSelect.parentElement : null;
-            
-            if (isAdmission) {
-                if (admissionBox) {
-                    admissionBox.classList.remove('hidden');
-                    admissionBox.style.display = 'grid';
-                }
-                if (sessionDiv) sessionDiv.style.display = 'none';
-                if (courseDiv) courseDiv.style.display = 'none';
-            } else {
-                if (admissionBox) {
-                    admissionBox.classList.add('hidden');
-                    admissionBox.style.display = 'none';
-                }
-                if (sessionDiv) sessionDiv.style.display = 'block';
-                if (courseDiv) courseDiv.style.display = 'block';
-            }
-        };
-    })();
-</script>
-
-<script>
-        // 2. Edit Tools Placeholder in Admin
-        function editCoreTool(id) {
-            alert("✏️ " + id + " এডিট প্যানেল শীঘ্রই যুক্ত করা হবে।");
-        }
-        function editCustomTool(id) {
-            alert("✏️ কাস্টম টুল এডিট মোড চালু হয়েছে: " + id);
-        }
-
-        // Dynamic Candidate Portal Fields (District & College)
-        const originalOpenExamFromHome = window.openExamFromHome;
-        window.openExamFromHome = function(examId) {
-            if(originalOpenExamFromHome) originalOpenExamFromHome(examId);
-            
-            let isAdmission = false;
-            if(typeof publishedExams !== 'undefined') {
-                const exam = publishedExams.find(e => e.id === examId);
-                if(exam && (exam.cat === 'Admission Test' || exam.isAdmissionFields)) isAdmission = true;
-            }
-
-            const lblSession = document.getElementById('lbl-std-session');
-            const lblCourse = document.getElementById('lbl-std-course');
-            const inputSession = document.getElementById('std-session');
-            const selectCourse = document.getElementById('std-course') || document.getElementById('std-college-hidden');
-            const inputCollege = document.getElementById('std-college-hidden') || document.getElementById('std-course');
-
-            if(isAdmission) {
-                if(lblSession) lblSession.innerHTML = 'District <span class="text-rose-600">*</span>';
-                if(inputSession) inputSession.placeholder = 'Example: Dhaka, Sylhet';
-                if(lblCourse) lblCourse.innerText = 'College Name';
-                if(selectCourse && selectCourse.tagName === 'SELECT') {
-                    selectCourse.classList.add('hidden');
-                    selectCourse.removeAttribute('id');
-                    inputCollege.classList.remove('hidden');
-                    inputCollege.setAttribute('id', 'std-course');
-                }
-            } else {
-                if(lblSession) lblSession.innerHTML = 'Session <span class="text-rose-600">*</span>';
-                if(inputSession) inputSession.placeholder = 'Example: 2021-22 or 2022-23';
-                if(lblCourse) lblCourse.innerText = 'Course';
-                if(inputCollege && inputCollege.tagName === 'INPUT') {
-                    inputCollege.classList.add('hidden');
-                    inputCollege.removeAttribute('id');
-                    selectCourse.classList.remove('hidden');
-                    selectCourse.setAttribute('id', 'std-course');
-                }
-    }         
-    </script>
-
-</div>
+    </div>
 <footer class="mt-10 bg-slate-900 text-slate-200 rounded-2xl p-6 md:p-8 no-print">
   <div class="text-sm leading-relaxed">
     <div>
