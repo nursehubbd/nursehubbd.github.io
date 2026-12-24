@@ -2783,7 +2783,7 @@ function saveWebhookUrl() {
         // 3. Baked-in Data Banks (Automatically Encoded on Export)
         /*__EXAM_BANK_START__*/
         // Metadata only: questions/answers live in backend (exam_questions/exam_answers).
-        var defaultExams = [{"id": "exam_1791311276282", "title": "নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭", "topicName": "Mega Model Test-1", "cat": "Admission Test", "negMark": 0, "duration": 60, "is_hidden": 0, "isAdmissionFields": true, "createdAt": "07 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791288766273", "title": "BPSC Senior Staff Nurse Model Test", "topicName": "Model Test", "cat": "BPSC", "negMark": 0.5, "duration": 60, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791287616412", "title": "Psychiatric Nursing (3rd Year)", "topicName": "", "cat": "Academic", "negMark": 0, "duration": 20, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 20, "questions": []}, {"id": "exam_1791287287443", "title": "BNMC Licensing Model Test", "topicName": "Model Test", "cat": "Licensing", "negMark": 0, "duration": 100, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_supp2026_3rd", "title": "Supplementary MCQ 2026 (3rd Year)", "topicName": "D331-D335", "cat": "Academic", "negMark": 0, "duration": 90, "is_hidden": 0, "createdAt": "24 Dec 2026", "qCount": 90, "questions": []}];
+        var defaultExams = [{"id": "exam_1791311276282", "title": "নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭", "topicName": "Mega Model Test-1", "cat": "Admission Test", "negMark": 0, "duration": 60, "is_hidden": 0, "isAdmissionFields": true, "createdAt": "07 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791288766273", "title": "BPSC Senior Staff Nurse Model Test", "topicName": "Model Test", "cat": "BPSC", "negMark": 0.5, "duration": 60, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791287616412", "title": "Psychiatric Nursing (3rd Year)", "topicName": "", "cat": "Academic", "negMark": 0, "duration": 20, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 20, "questions": []}, {"id": "exam_1791287287443", "title": "BNMC Licensing Model Test", "topicName": "Model Test", "cat": "Licensing", "negMark": 0, "duration": 100, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_supp2026_3rd", "title": "Supplementary MCQ 2026 (3rd Year)", "topicName": "D331-D335", "cat": "Academic", "negMark": 0, "duration": 90, "is_hidden": 0, "nameCollegeOnly": true, "createdAt": "24 Dec 2026", "qCount": 90, "questions": []}];
         /*__EXAM_BANK_END__*/
 
         /*__TOOLS_BANK_START__*/
@@ -2814,6 +2814,7 @@ publishedExams = publishedExams.map(function(exam) {
     if (exam.title.indexOf('BNMC Licensing Examination September') !== -1) exam.title = 'BNMC Licensing Model Test';
     return exam;
 });
+defaultExams.forEach(function(d){ var ex=publishedExams.find(function(e){return e.id===d.id;}); if(!ex) publishedExams.push(Object.assign({},d)); else if(d.nameCollegeOnly) ex.nameCollegeOnly=true; });
 localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
         var coreVisibility = JSON.parse(localStorage.getItem('nurseHubCoreVisibility_v1')) || { ...defaultCoreVisibility };
 
@@ -5416,4 +5417,38 @@ window.openExamFromHome = function(examId) {
   <p class="text-xs text-slate-400 mt-6 pt-4 border-t border-slate-700">© NurseHub BD • Learn • Share • Grow</p>
 </footer>
 </div>
+<script id="nh-name-college-only">
+(function(){
+  function isNC(id){ try{ var e=(typeof publishedExams!=='undefined')?publishedExams.find(function(x){return x.id===id;}):null; return id==='exam_supp2026_3rd'||!!(e&&e.nameCollegeOnly); }catch(err){ return id==='exam_supp2026_3rd'; } }
+  function adjust(id){
+    var adm=document.getElementById('admission-extra-fields');
+    var dist=document.getElementById('std-district');
+    var distDiv=dist?dist.parentElement:null;
+    var sess=document.getElementById('session-field');
+    var course=document.getElementById('course-field');
+    var col=document.getElementById('std-college'); var colLbl=col&&col.parentElement?col.parentElement.querySelector('label'):null;
+    if(isNC(id)){ if(colLbl) colLbl.innerHTML='College Name <span class="text-rose-600">*</span>';
+      if(adm){ adm.classList.remove('hidden'); adm.style.display='grid'; }
+      if(distDiv) distDiv.style.display='none';
+      if(sess) sess.style.display='none';
+      if(course) course.style.display='none';
+    } else { if(distDiv) distDiv.style.display=''; if(colLbl) colLbl.innerHTML='College <span class="text-rose-600">*</span>'; }
+  }
+  var prevOpen=window.openExamFromHome;
+  window.openExamFromHome=function(examId){ if(typeof prevOpen==='function') prevOpen(examId); adjust(examId); };
+  var prevStart=window.startRegisteredExam;
+  window.startRegisteredExam=function(){
+    var id=(typeof selectedExamIdForSession!=='undefined')?selectedExamIdForSession:null;
+    if(isNC(id)){
+      var name=document.getElementById('std-name');
+      var college=document.getElementById('std-college');
+      var dist=document.getElementById('std-district');
+      if(!name||!name.value.trim()||!college||!college.value.trim()){ alert('⚠️ পরীক্ষা শুরু করার জন্য Candidate Name এবং College Name পূরণ করতে হবে!'); return; }
+      if(dist) dist.value=college.value.trim();
+    }
+    return prevStart.apply(this,arguments);
+  };
+  if(typeof selectedExamIdForSession!=='undefined'&&selectedExamIdForSession) adjust(selectedExamIdForSession);
+})();
+</script>
 </body></html>
