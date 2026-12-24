@@ -654,35 +654,35 @@
             <div id="active-exam-area" class="hidden">
                 
                 <!-- RESULT TRANSCRIPT (WITH 1-PAGE RESULT CARD / MARKSHEET DOWNLOADER) -->
-                <div id="result-box" class="hidden mb-6 bg-white rounded-3xl shadow-2xl border border-teal-100 overflow-hidden">
-                    <div class="bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 text-white p-6 text-center relative">
-                        <span class="bg-white/15 text-teal-50 px-3 py-1 rounded-full text-[11px] font-en uppercase tracking-widest">NurseHub BD • Result Sheet</span>
-                        <h3 class="text-3xl md:text-4xl font-extrabold mt-3" id="score-text"></h3>
-                        <p class="text-xs text-teal-100 mt-1 font-en" id="res-exam-title-banner"></p>
-                        <div class="max-w-md mx-auto mt-4 bg-white/20 rounded-full h-2.5 overflow-hidden"><div id="res-progress-bar" class="bg-amber-300 h-full rounded-full transition-all duration-700" style="width:0%"></div></div>
-                        <p class="text-[11px] text-teal-100 mt-2 font-en" id="res-grade-line"></p>
+                <div id="result-box" class="hidden mb-3 bg-white rounded-2xl shadow-2xl border border-teal-100 overflow-hidden">
+                    <div class="bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-700 text-white px-4 py-3 text-center relative">
+                        <span class="bg-white/15 text-teal-50 px-2 py-0.5 rounded-full text-[9px] font-en uppercase tracking-widest">NurseHub BD • Result Sheet</span>
+                        <h3 class="text-xl md:text-2xl font-extrabold mt-1.5 leading-tight" id="score-text"></h3>
+                        <p class="text-[11px] text-teal-100 mt-0.5 font-en" id="res-exam-title-banner"></p>
+                        <div class="max-w-md mx-auto mt-2 bg-white/20 rounded-full h-1.5 overflow-hidden"><div id="res-progress-bar" class="bg-amber-300 h-full rounded-full transition-all duration-700" style="width:0%"></div></div>
+                        <p class="text-[10px] text-teal-100 mt-1 font-en" id="res-grade-line"></p>
                     </div>
-                    <div class="p-5 md:p-6">
-                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 mb-5 grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
-                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Candidate</span><span class="font-bold text-slate-800 font-en" id="res-std-name"></span></div>
-                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en" id="res-session-label">Session</span><span class="font-bold text-teal-700 font-en" id="res-std-session"></span></div>
-                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en" id="res-course-label">Course</span><span class="font-bold text-slate-800 font-en" id="res-std-course"></span></div>
-                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Time Taken</span><span class="font-bold text-indigo-700 font-en" id="res-time-taken"></span></div>
-                            <div><span class="text-[11px] uppercase tracking-wide text-slate-400 block font-en">Status</span><span class="font-bold" id="res-status"></span></div>
+                    <div class="p-3 md:p-4">
+                        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 mb-3 grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
+                            <div><span class="text-[9px] uppercase tracking-wide text-slate-400 block font-en">Candidate</span><span class="font-bold text-slate-800 font-en" id="res-std-name"></span></div>
+                            <div><span class="text-[9px] uppercase tracking-wide text-slate-400 block font-en" id="res-session-label">Session</span><span class="font-bold text-teal-700 font-en" id="res-std-session"></span></div>
+                            <div><span class="text-[9px] uppercase tracking-wide text-slate-400 block font-en" id="res-course-label">Course</span><span class="font-bold text-slate-800 font-en" id="res-std-course"></span></div>
+                            <div><span class="text-[9px] uppercase tracking-wide text-slate-400 block font-en">Time Taken</span><span class="font-bold text-indigo-700 font-en" id="res-time-taken"></span></div>
+                            <div><span class="text-[9px] uppercase tracking-wide text-slate-400 block font-en">Status</span><span class="font-bold" id="res-status"></span></div>
                         </div>
-                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-center mb-6">
-                            <div class="bg-slate-50 p-4 rounded-2xl border"><p class="text-xs text-slate-500">মোট প্রশ্ন</p><p class="text-2xl font-extrabold text-slate-800 font-en" id="res-total">0</p></div>
-                            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200"><p class="text-xs text-emerald-700">সঠিক পয়েন্ট</p><p class="text-2xl font-extrabold text-emerald-700 font-en" id="res-correct">0</p></div>
-                            <div class="bg-rose-50 p-4 rounded-2xl border border-rose-200"><p class="text-xs text-rose-700">ভুল উত্তর</p><p class="text-2xl font-extrabold text-rose-700 font-en" id="res-wrong">0</p></div>
-                            <div class="bg-amber-50 p-4 rounded-2xl border border-amber-200"><p class="text-xs text-amber-800">নেগেটিভ কর্তন</p><p class="text-2xl font-extrabold text-amber-800 font-en" id="res-neg">0</p></div>
+                        <div class="grid grid-cols-4 gap-2 text-center mb-3">
+                            <div class="bg-slate-50 p-2 rounded-xl border"><p class="text-[10px] leading-tight text-slate-500">মোট প্রশ্ন</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-total">0</p></div>
+                            <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><p class="text-[10px] leading-tight text-emerald-700">সঠিক পয়েন্ট</p><p class="text-lg font-extrabold leading-tight text-emerald-700 font-en" id="res-correct">0</p></div>
+                            <div class="bg-rose-50 p-2 rounded-xl border border-rose-200"><p class="text-[10px] leading-tight text-rose-700">ভুল উত্তর</p><p class="text-lg font-extrabold leading-tight text-rose-700 font-en" id="res-wrong">0</p></div>
+                            <div class="bg-amber-50 p-2 rounded-xl border border-amber-200"><p class="text-[10px] leading-tight text-amber-800">নেগেটিভ কর্তন</p><p class="text-lg font-extrabold leading-tight text-amber-800 font-en" id="res-neg">0</p></div>
                         </div>
-                        <div id="nh-attempt-notice" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold text-center"></div>
-                        <div class="flex flex-wrap justify-center gap-3 mb-1 no-print">
-                            <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-3 rounded-xl font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
-                            <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-800 hover:bg-slate-900 text-white px-4 py-3 rounded-xl font-bold text-xs shadow transition"><span>🖨️ সম্পূর্ণ শিট ডাউনলোড করুন</span></button>
+                        <div id="nh-attempt-notice" class="hidden mb-3 p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold text-center"></div>
+                        <div class="flex flex-wrap justify-center gap-2 mb-1 no-print">
+                            <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
+                            <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg font-bold text-xs shadow transition"><span>🖨️ সম্পূর্ণ শিট ডাউনলোড করুন</span></button>
                         </div>
-                        <div id="nh-answer-review" class="hidden mt-5 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
-                        <p class="text-center text-[11px] text-slate-400 mt-3">NurseHub BD • Learn • Share • Grow</p>
+                        <div id="nh-answer-review" class="hidden mt-3 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
+                        <p class="text-center text-[10px] text-slate-400 mt-2">NurseHub BD • Learn • Share • Grow</p>
                     </div>
                 </div>
 
@@ -2267,7 +2267,8 @@ box.value = `100001, 100002, 100003`;
                             setTimeout(function() { window.print(); }, 350);
                         };
                     <\/script>
-                </body>
+                <script>window.addEventListener('load',function(){setTimeout(function(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';}},800);});</script>
+</body>
                 </html>
             `);
             printWin.document.close();
@@ -2782,7 +2783,7 @@ function saveWebhookUrl() {
         // 3. Baked-in Data Banks (Automatically Encoded on Export)
         /*__EXAM_BANK_START__*/
         // Metadata only: questions/answers live in backend (exam_questions/exam_answers).
-        var defaultExams = [{"id": "exam_1791311276282", "title": "নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭", "topicName": "Mega Model Test-1", "cat": "Admission Test", "negMark": 0, "duration": 60, "is_hidden": 0, "isAdmissionFields": true, "createdAt": "07 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791288766273", "title": "BPSC Senior Staff Nurse Model Test", "topicName": "Model Test", "cat": "BPSC", "negMark": 0.5, "duration": 60, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791287616412", "title": "Psychiatric Nursing (3rd Year)", "topicName": "", "cat": "Academic", "negMark": 0, "duration": 20, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 20, "questions": []}, {"id": "exam_1791287287443", "title": "BNMC Licensing Model Test", "topicName": "Model Test", "cat": "Licensing", "negMark": 0, "duration": 100, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_supp2026_3rd", "title": "Supplementary MCQ 2026 (3rd Year)", "topicName": "D331-D335", "cat": "Academic", "negMark": 0, "duration": 90, "is_hidden": 0, "createdAt": "24 Dec 2026", "qCount": 90, "nameCollegeOnly": true, "questions": []}];
+        var defaultExams = [{"id": "exam_1791311276282", "title": "নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭", "topicName": "Mega Model Test-1", "cat": "Admission Test", "negMark": 0, "duration": 60, "is_hidden": 0, "isAdmissionFields": true, "createdAt": "07 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791288766273", "title": "BPSC Senior Staff Nurse Model Test", "topicName": "Model Test", "cat": "BPSC", "negMark": 0.5, "duration": 60, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_1791287616412", "title": "Psychiatric Nursing (3rd Year)", "topicName": "", "cat": "Academic", "negMark": 0, "duration": 20, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 20, "questions": []}, {"id": "exam_1791287287443", "title": "BNMC Licensing Model Test", "topicName": "Model Test", "cat": "Licensing", "negMark": 0, "duration": 100, "is_hidden": 0, "createdAt": "06 Oct 2026", "qCount": 100, "questions": []}, {"id": "exam_supp2026_3rd", "title": "Supplementary MCQ 2026 (3rd Year)", "topicName": "D331-D335", "cat": "Academic", "negMark": 0, "duration": 45, "is_hidden": 0, "createdAt": "24 Dec 2026", "qCount": 90, "nameCollegeOnly": true, "questions": []}];
         /*__EXAM_BANK_END__*/
 
         /*__TOOLS_BANK_START__*/
@@ -3332,7 +3333,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-exam-title-banner').innerText = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
             document.getElementById('res-std-name').innerText = snapshot.name || '-';
             document.getElementById('res-std-session').innerText = snapshot.session || '-';
-            { const _adm=/admission/i.test(snapshot.cat||snapshot.examTitle||''); const _sl=document.getElementById('res-session-label'); const _cl=document.getElementById('res-course-label'); if(_sl)_sl.innerText=_adm?'District':'Session'; if(_cl)_cl.innerText=_adm?'College':'Course'; }
+            { const _nc=(typeof publishedExams!=='undefined'&&publishedExams.find(function(e){return e.id===snapshot.examId&&e.nameCollegeOnly;}))||/supplementary mcq 2026/i.test(snapshot.examTitle||snapshot.title||''); const _adm=/admission/i.test(snapshot.cat||snapshot.examTitle||''); const _sl=document.getElementById('res-session-label'); const _cl=document.getElementById('res-course-label'); if(_sl)_sl.innerText=_nc?'College':(_adm?'District':'Session'); if(_cl){_cl.innerText=_adm?'College':'Course'; if(_cl.parentElement)_cl.parentElement.style.display=_nc?'none':'';} }
             document.getElementById('res-std-course').innerText = snapshot.course || '-';
             document.getElementById('res-time-taken').innerText = snapshot.timeTaken || snapshot.date || '-';
             const statusEl = document.getElementById('res-status');
@@ -3709,7 +3710,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-exam-title-banner').innerText = `${activeExamTitle} (${activeExamCat})`;
             document.getElementById('res-std-name').innerText = candidateInfo.name;
             document.getElementById('res-std-session').innerText = candidateInfo.session;
-            { const _adm=/admission/i.test(activeExamCat||''); const _sl=document.getElementById('res-session-label'); const _cl=document.getElementById('res-course-label'); if(_sl)_sl.innerText=_adm?'District':'Session'; if(_cl)_cl.innerText=_adm?'College':'Course'; }
+            { const _nc=(typeof publishedExams!=='undefined'&&publishedExams.find(function(e){return e.id===activeExamId&&e.nameCollegeOnly;})); const _adm=/admission/i.test(activeExamCat||''); const _sl=document.getElementById('res-session-label'); const _cl=document.getElementById('res-course-label'); if(_sl)_sl.innerText=_nc?'College':(_adm?'District':'Session'); if(_cl){_cl.innerText=_adm?'College':'Course'; if(_cl.parentElement)_cl.parentElement.style.display=_nc?'none':'';} }
             document.getElementById('res-std-course').innerText = candidateInfo.course;
             document.getElementById('res-time-taken').innerText = formattedTimeTaken;
 
@@ -3791,6 +3792,16 @@ function toggleExamVisibility(examId) {
             const negDed = sanitizeInput(document.getElementById('res-neg')?.innerText || '0');
             const issueDate = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
+            const _resSlbl = document.getElementById('res-session-label')?.innerText || 'Session';
+            const _resClbl = document.getElementById('res-course-label')?.innerText || 'Course';
+            const _resNc = (_resSlbl === 'College' && session === course);
+            const infoRows = _resNc
+                ? '<tr><td class="lbl">Candidate Name</td><td class="val" style="text-transform:uppercase;">' + name + '</td><td class="lbl">College</td><td class="val" style="color:#0f766e;">' + session + '</td></tr>'
+                + '<tr><td class="lbl">Time Taken</td><td class="val" style="color:#4338ca;">' + timeTaken + '</td><td class="lbl">Result Status</td><td class="val">' + statusText + '</td></tr>'
+                + '<tr><td class="lbl">Issued Date</td><td class="val" colspan="3">' + issueDate + '</td></tr>'
+                : '<tr><td class="lbl">Candidate Name</td><td class="val" style="text-transform:uppercase;">' + name + '</td><td class="lbl">' + _resSlbl + '</td><td class="val" style="color:#0f766e;">' + session + '</td></tr>'
+                + '<tr><td class="lbl">' + _resClbl + '</td><td class="val">' + course + '</td><td class="lbl">Time Taken</td><td class="val" style="color:#4338ca;">' + timeTaken + '</td></tr>'
+                + '<tr><td class="lbl">Result Status</td><td class="val">' + statusText + '</td><td class="lbl">Issued Date</td><td class="val">' + issueDate + '</td></tr>';
             const isPassed = statusText.includes('PASSED');
             const statusColor = isPassed ? '#047857' : '#be123c';
             const statusBg = isPassed ? '#ecfdf5' : '#fff1f2';
@@ -3848,26 +3859,7 @@ function toggleExamVisibility(examId) {
                             <h2>${scoreHeadline}</h2>
                         </div>
                         <div class="body">
-                            <table class="info-table">
-                                <tr>
-                                    <td class="lbl">Candidate Name</td>
-                                    <td class="val" style="text-transform:uppercase;">${name}</td>
-                                    <td class="lbl">Session</td>
-                                    <td class="val" style="color:#0f766e;">${session}</td>
-                                </tr>
-                                <tr>
-                                    <td class="lbl">Course</td>
-                                    <td class="val">${course}</td>
-                                    <td class="lbl">Time Taken</td>
-                                    <td class="val" style="color:#4338ca;">${timeTaken}</td>
-                                </tr>
-                                <tr>
-                                    <td class="lbl">Result Status</td>
-                                    <td class="val"><span style="background:${statusBg};color:${statusColor};padding:3px 10px;border-radius:6px;border:1px solid ${statusColor};font-size:12px;">${statusText}</span></td>
-                                    <td class="lbl">Issued Date</td>
-                                    <td class="val">${issueDate}</td>
-                                </tr>
-                            </table>
+                            <table class="info-table">${infoRows}</table>
 
                             <div class="stats-grid">
                                 <div class="stat-box">
