@@ -104,6 +104,17 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
         .nh-pl-edit{background:#fffbeb;color:#92400e;border-color:#fcd34d}
         .nh-pl-link{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
         .nh-pl-del{background:#fff1f2;color:#be123c;border-color:#fecdd3}
+
+        .nh-folder{border:1px solid #e2e8f0;border-radius:12px;background:#fff;overflow:hidden}
+        .nh-folder+.nh-folder{margin-top:8px}
+        .nh-folder-head{width:100%;display:flex;align-items:center;gap:8px;padding:10px 12px;background:linear-gradient(135deg,#f0fdfa,#f8fafc);border:0;cursor:pointer;text-align:left;font-family:'Inter',sans-serif}
+        .nh-folder-head:active{background:#ccfbf1}
+        .nh-folder-name{flex:1;min-width:0;font-size:13px;font-weight:800;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .nh-folder-count{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#0f766e;background:#ccfbf1;padding:2px 8px;border-radius:999px}
+        .nh-folder-chev{flex:0 0 auto;font-size:12px;color:#64748b;transition:transform .18s}
+        .nh-folder.open .nh-folder-chev{transform:rotate(90deg)}
+        .nh-folder-body{display:none;padding:8px;gap:8px;flex-direction:column;background:#f8fafc;border-top:1px solid #e2e8f0}
+        .nh-folder.open .nh-folder-body{display:flex}
         .transition, .transform { transition-duration: 60ms !important; }
         /* Compact & Sleek True / False Circle Bubbles (T / F) */
         .tf-bubble {
@@ -1313,14 +1324,18 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <h4 class="font-bold text-slate-800 text-sm font-en mb-1">🗂️ Saved Exams on Homepage</h4>
                         <div id="admin-exam-list" class="nh-playlist mt-2">
-            <div class="nh-pl-cat">Academic</div>
+            <div class="nh-folder"><button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">Academic</span><span class="nh-folder-count">1 exam</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">
             <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-title">Psychiatric Nursing (3rd Year)</span></div><div class="nh-pl-sub">20 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791287616412')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791287616412')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791287616412')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791287616412')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
-            <div class="nh-pl-cat">Licensing</div>
+            </div></div>
+            <div class="nh-folder"><button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">Licensing</span><span class="nh-folder-count">1 exam</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">
             <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-title">BNMC Licensing Model Test</span></div><div class="nh-pl-sub">100 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791287287443')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791287287443')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791287287443')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791287287443')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
-            <div class="nh-pl-cat">BPSC</div>
+            </div></div>
+            <div class="nh-folder"><button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">BPSC</span><span class="nh-folder-count">1 exam</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">
             <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-title">BPSC Senior Staff Nurse Model Test</span></div><div class="nh-pl-sub">100 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791288766273')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791288766273')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791288766273')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791288766273')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
-            <div class="nh-pl-cat">Admission Test</div>
+            </div></div>
+            <div class="nh-folder"><button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">Admission Test</span><span class="nh-folder-count">1 exam</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">
             <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-title">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭</span></div><div class="nh-pl-sub">100 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791311276282')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791311276282')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791311276282')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791311276282')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
+            </div></div>
         </div>
                         <input type="text" id="generated-link-box" readonly="" placeholder="Short exam link will appear here..." class="w-full mt-3 p-2.5 bg-white border border-teal-300 rounded-lg text-xs font-en text-slate-700">
                     </div>
@@ -1343,12 +1358,6 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 
                 <!-- SECTION D: STUDENT RESULTS, EXAM-WISE FILTER & PERMANENT-DELETE CLOUD SYNC -->
                 <div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
-                    <div class="flex flex-wrap justify-between items-center gap-2 border-b pb-2 mb-2">
-                        <div>
-                            <h3 class="text-[15px] font-bold text-slate-800 font-en">📊 Student Exam Results</h3>
-                            <p class="text-xs text-slate-600"> </p>
-                        </div>
-                    </div>
                     <div class="grid grid-cols-2 gap-2 mb-2 font-en">
                         <div class="flex items-center gap-2.5 bg-gradient-to-br from-slate-900 to-teal-900 rounded-xl px-3 py-2.5 shadow-sm">
                             <span class="w-8 h-8 shrink-0 flex items-center justify-center rounded-lg bg-white/10 text-base">👥</span>
@@ -1366,6 +1375,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                         </div>
                     </div>
 
+                    <h3 class="text-[13px] font-bold text-slate-800 font-en border-b pb-1.5 mb-2">📊 Exam Results</h3>
                     <div class="bg-slate-50 px-2.5 py-2 rounded-lg border border-slate-200 mb-2">
                         <label class="block text-[11px] font-bold text-slate-600 mb-1 font-en">☁️ Cloud Sync</label>
                         <div class="flex flex-wrap gap-2">
@@ -3988,6 +3998,15 @@ function updateAdminUI() {
             }
         }
 
+        function nhToggleExamFolder(btn) {
+            const f = btn.closest('.nh-folder');
+            if (!f) return;
+            const open = f.classList.toggle('open');
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+            const ic = btn.querySelector('.nh-folder-icon');
+            if (ic) ic.textContent = open ? '📂' : '📁';
+        }
+
         function renderAdminSavedExams() {
     const listEl = document.getElementById('admin-exam-list');
     if (!listEl) return;
@@ -4001,9 +4020,11 @@ function updateAdminUI() {
     const _catOrder = ['Academic','Licensing','BPSC','Admission Test'];
     const _cats = [...new Set(publishedExams.map(e => e.cat || 'Other'))]
         .sort((a,b) => ((_catOrder.indexOf(a)<0?99:_catOrder.indexOf(a)) - (_catOrder.indexOf(b)<0?99:_catOrder.indexOf(b))));
+    let _html = '';
     _cats.forEach((cat) => {
-        listEl.innerHTML += `<div class="nh-pl-cat">${cat}</div>`;
-        publishedExams.filter(e => (e.cat || 'Other') === cat).forEach((ex) => {
+        const _inCat = publishedExams.filter(e => (e.cat || 'Other') === cat);
+        _html += `<div class="nh-folder"><button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">${cat}</span><span class="nh-folder-count">${_inCat.length} exam${_inCat.length===1?'':'s'}</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">`;
+        _inCat.forEach((ex) => {
         const negVal = parseFloat(ex.negMark) || 0;
         const isEditingThis = editingExamId === ex.id;
         const isHidden = ex.is_hidden === 1;
@@ -4011,7 +4032,7 @@ function updateAdminUI() {
             ? `<button type="button" title="Hidden — tap to show" aria-label="Hidden — tap to show" onclick="toggleExamVisibility('${ex.id}')" class="nh-pl-btn nh-pl-hid">🙈</button>`
             : `<button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('${ex.id}')" class="nh-pl-btn nh-pl-vis">👁️</button>`;
 
-        listEl.innerHTML += `
+        _html += `
             <div class="nh-pl-row${isEditingThis ? ' nh-pl-editing' : ''}">
                 <div class="nh-pl-main">
                     <div class="nh-pl-top">
@@ -4028,8 +4049,9 @@ function updateAdminUI() {
             </div>
         `;
     });
+        _html += `</div></div>`;
     });
-
+    listEl.innerHTML = _html;
 }
 
         function loadBulkSample(type) {
