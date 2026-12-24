@@ -3311,7 +3311,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('bottom-submit-area').classList.add('hidden');
             document.getElementById('result-box').classList.remove('hidden');
             const notice = document.getElementById('nh-attempt-notice');
-            if (notice) { notice.innerText = '⚠️ আপনি ইতিমধ্যে এই পরীক্ষা দিয়েছেন। একই পরীক্ষা দ্বিতীয়বার দেওয়া যাবে না — আপনার আগের result দেখানো হচ্ছে।'; notice.classList.remove('hidden'); }
+            if (notice) { notice.innerText = 'আপনি ইতিমধ্যে এই পরীক্ষায় অংশগ্রহণ করেছেন। আপনার পূর্বের ফলাফল প্রদর্শিত হচ্ছে।'; notice.classList.remove('hidden'); }
             document.getElementById('res-exam-title-banner').innerText = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
             document.getElementById('res-std-name').innerText = snapshot.name || '-';
             document.getElementById('res-std-session').innerText = snapshot.session || '-';
