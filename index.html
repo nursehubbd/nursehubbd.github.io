@@ -2414,7 +2414,7 @@ async function nhRest(path, options) {
 // Visitor counter: one page view per browser session, silent on failure.
 async function nhRecordPageView() {
     try {
-        if (sessionStorage.getItem('nh_page_view_sent')) return;
+        if (localStorage.getItem('nh_admin_device') || sessionStorage.getItem('nh_page_view_sent')) return;
         sessionStorage.setItem('nh_page_view_sent', '1');
         await nhRest('page_views', { method: 'POST', prefer: 'return=minimal',
             body: { path: String(location.pathname || '/').slice(0, 200) } });
@@ -3930,7 +3930,7 @@ async function verifyAdmin() {
         }
         errBox?.classList.add('hidden');
         document.getElementById('admin-pass-input').value = '';
-        window.nhAdminPanelUnlocked = true;
+        window.nhAdminPanelUnlocked = true; try{localStorage.setItem('nh_admin_device','1');}catch(e){}
         nhEnterAdminDashboard();
     } catch (e) {
         if (errBox) {
