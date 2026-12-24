@@ -1423,6 +1423,10 @@
                             <h3 class="text-base font-bold text-teal-800 font-en">📊 Student Exam Results</h3>
                             <p class="text-xs text-slate-600"> </p>
                         </div>
+                        <div class="bg-teal-50 border border-teal-200 rounded-xl px-3 py-2 text-center font-en">
+                            <div class="text-[10px] font-extrabold text-teal-800 uppercase tracking-wide">👀 Visitors</div>
+                            <div class="text-xs font-bold text-slate-700">Total: <span id="nh-visitors-total">—</span> • Today: <span id="nh-visitors-today">—</span></div>
+                        </div>
                     </div>
 
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mb-3">
@@ -2407,6 +2411,33 @@ async function nhRest(path, options) {
     return text ? JSON.parse(text) : null;
 }
 
+// Visitor counter: one page view per browser session, silent on failure.
+async function nhRecordPageView() {
+    try {
+        if (sessionStorage.getItem('nh_page_view_sent')) return;
+        sessionStorage.setItem('nh_page_view_sent', '1');
+        await nhRest('page_views', { method: 'POST', prefer: 'return=minimal',
+            body: { path: String(location.pathname || '/').slice(0, 200) } });
+    } catch (e) { /* silent */ }
+}
+async function nhLoadVisitorStats() {
+    var totalEl = document.getElementById('nh-visitors-total');
+    var todayEl = document.getElementById('nh-visitors-today');
+    if (!totalEl || !todayEl) return;
+    try {
+        var rows = await nhRest('page_views?select=created_at&order=created_at.desc&limit=10000', { admin: true });
+        if (!Array.isArray(rows)) return;
+        var todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+        var today = 0;
+        rows.forEach(function(r) {
+            var d = new Date(r.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+            if (d === todayStr) today++;
+        });
+        totalEl.innerText = rows.length >= 10000 ? '10000+' : String(rows.length);
+        todayEl.innerText = String(today);
+    } catch (e) { /* keep placeholders */ }
+}
+
         function getTombstones() {
             try {
                 const raw = JSON.parse(localStorage.getItem('nh_sync_tombstones_v5'));
@@ -2495,6 +2526,7 @@ function processIncomingCloudMessage(data, eventTimeSec) { return; }
 function startLiveStreamForAdmin() { return; }
 
 async function syncAllDevicesDataForAdmin(showAlertOnComplete) {
+    if (typeof nhLoadVisitorStats === 'function') nhLoadVisitorStats();
     const whInput = document.getElementById('webhook-url-input');
     const syncBtn = whInput ? whInput.nextElementSibling : null;
     if (syncBtn && syncBtn.tagName === 'BUTTON') {
@@ -5352,4 +5384,5 @@ window.openExamFromHome = function(examId) {
 })();
 </script>
 <script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
+<script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
 </body></html>
