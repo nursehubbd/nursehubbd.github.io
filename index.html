@@ -998,11 +998,22 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 
         <!-- ================= 5. POCKET GUIDE (10 FLASHCARDS & EXPANDED CLINICAL CHARTS) ================= -->
         <div id="notes" class="tab-content space-y-6 hidden" style="display:none">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 md:p-6">
+                <div class="text-[11px] tracking-[2px] text-teal-700 font-extrabold font-en">POCKET GUIDE</div>
+                <h2 class="text-2xl font-extrabold text-slate-900 font-en mt-1">Pocket Guide</h2>
+                <p class="text-xs text-slate-500 mt-1">সব clinical reference, এক নজরে</p>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-4 font-en">
+                    <button type="button" onclick="document.getElementById('nh-pg-flash').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">🃏</div><div class="text-[13px] font-bold text-slate-800">Flashcards</div><div class="text-[11px] text-slate-500">10 questions</div></button>
+                    <button type="button" onclick="document.getElementById('nh-pg-ref').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">❤️</div><div class="text-[13px] font-bold text-slate-800">Vital Signs</div><div class="text-[11px] text-slate-500">Normal ranges</div></button>
+                    <button type="button" onclick="document.getElementById('nh-pg-ref').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">🧪</div><div class="text-[13px] font-bold text-slate-800">Electrolytes</div><div class="text-[11px] text-slate-500">Na, K, Ca…</div></button>
+                    <button type="button" onclick="document.getElementById('nh-pg-ref').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">🫁</div><div class="text-[13px] font-bold text-slate-800">ABG</div><div class="text-[11px] text-slate-500">pH, PaCO₂…</div></button>
+                </div>
+            </div>
             
             <div class="grid md:grid-cols-2 gap-6">
                 
                 <!-- 10 Interactive Nursing Flashcards -->
-                <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col justify-between">
+                <div id="nh-pg-flash" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col justify-between">
                     <div>
                         <div class="flex justify-between items-center mb-4">
                             <div>
@@ -1012,8 +1023,8 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                             <span id="card-count" class="bg-slate-800 text-white text-xs font-en font-bold px-3 py-1 rounded-xl">1 / 10</span>
                         </div>
 
-                        <div onclick="flipCard()" class="bg-gradient-to-br from-teal-800 via-teal-700 to-emerald-800 text-white min-h-[220px] rounded-2xl flex flex-col justify-center items-center p-5 text-center cursor-pointer shadow-lg select-none transition transform hover:scale-[1.01]">
-                            <span class="text-[11px] uppercase tracking-wider bg-black/30 px-3 py-1 rounded-full mb-3 font-en font-bold" id="card-badge">❓ Clinical Question (Tap to Flip)</span>
+                        <div onclick="flipCard()" class="bg-teal-50 border-l-4 border-teal-500 text-slate-900 min-h-[220px] rounded-2xl flex flex-col justify-center items-center p-5 text-center cursor-pointer select-none transition">
+                            <span class="text-[11px] uppercase tracking-wider text-teal-700 px-3 py-1 rounded-full mb-3 font-en font-extrabold" id="card-badge">❓ Clinical Question (Tap to Flip)</span>
                             <p class="text-base md:text-lg font-bold leading-relaxed" id="card-text">01. Normal Adult Intracranial Pressure (ICP) কত এবং কখন তা বিপজ্জনক?</p>
                         </div>
                     </div>
@@ -1026,7 +1037,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                 </div>
 
                 <!-- Vital Signs, Electrolytes & ABG Reference -->
-                <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200">
+                <div id="nh-pg-ref" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200">
                     <span class="bg-indigo-50 text-indigo-800 text-[11px] font-en font-bold px-2.5 py-0.5 rounded border border-indigo-200">Universal Reference</span>
                     <h3 class="text-lg md:text-xl font-extrabold text-slate-800 mb-4 font-en mt-1">📋 Vital Signs, Electrolytes &amp; ABG</h3>
                     
