@@ -2,6 +2,10 @@
 <html lang="bn"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script>(function(){try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||sessionStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}document.addEventListener('DOMContentLoaded',function(){document.documentElement.dataset.nhReady='1';});setTimeout(function(){document.documentElement.dataset.nhReady='1';},2500);})();</script>
+<style>html{background:#f2f6fa}html:not([data-nh-ready]) body{visibility:hidden}html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}</style>
+<noscript><style>body{visibility:visible!important}</style></noscript>
+
     <title>NurseHub BD - Academic, BNMC Licensing &amp; BPSC Job Prep. Portal</title>
 <meta name="description" content="NurseHub BD: নার্সিং ভর্তি, BNMC licensing, BPSC Senior Staff Nurse ও একাডেমিক প্রস্তুতির জন্য মডেল টেস্ট, ক্লিনিক্যাল ক্যালকুলেটর, ফ্ল্যাশকার্ড ও রেজাল্ট পোর্টাল।">
 <meta property="og:title" content="NurseHub BD - Nursing Study &amp; Exam Preparation">
@@ -125,8 +129,6 @@
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
 </style>
-<script>(function(){try{var t=(location.hash||'').replace('#','')||sessionStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';document.documentElement.dataset.nhTab=t;}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
-<style>html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}</style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
 
@@ -614,7 +616,7 @@
                         <label class="block text-sm font-bold text-slate-700 mb-1">Category নির্বাচন করুন <span class="text-rose-600">*</span></label>
                         <select id="exam-category-selector" onchange="nhOnCategoryChange(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-white focus:border-teal-600 focus:outline-none text-sm font-bold mb-3"></select>
                         <label class="block text-sm font-bold text-slate-700 mb-1">পরীক্ষা নির্বাচন করুন <span class="text-rose-600">*</span></label>
-                        <select id="exam-selector" onchange="window.__nhOrigin='exam';openExamFromHome(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-teal-50 focus:border-teal-600 focus:outline-none text-sm font-bold"></select>
+                        <select id="exam-selector" onchange="window.__nhOrigin=(document.documentElement.dataset.nhTab==='home'?'home':'exam');openExamFromHome(this.value)" class="w-full p-3 rounded-xl border border-teal-300 bg-teal-50 focus:border-teal-600 focus:outline-none text-sm font-bold"></select>
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-slate-700 mb-1 font-en">Candidate Name <span class="text-rose-600">*</span></label>
@@ -3154,7 +3156,9 @@ function toggleExamVisibility(examId) {
             }
             const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display='';
             var _form=document.getElementById('exam-registration');
-            if (window.__nhOrigin==='home' && !window.__nhInit) {
+            if (window.__nhInit) {
+                // Init only prepares the form; never switch tab or move it.
+            } else if (window.__nhOrigin==='home') {
                 var _slot=document.getElementById('home-exam-form-slot'); var _home=document.getElementById('home');
                 if(_form&&_home){ _home.appendChild(_slot); _slot.appendChild(_form); }
                 showTab('home');
@@ -5439,12 +5443,14 @@ document.addEventListener('contextmenu', event => {
         renderCustomTools();
         if (typeof renderPublishedResultNotices === 'function') renderPublishedResultNotices();
         updateCard();
+        var _tab=document.documentElement.dataset.nhTab||'home';
+        window.__nhInit=true;
         checkUrlForCustomExam();
-        var _tab='home'; try{ _tab=(location.hash||'').replace('#','') || sessionStorage.getItem('nhTab') || 'home'; }catch(e){}
-        if (!selectedExamIdForSession && publishedExams.length) { var _prev=null; try{_prev=sessionStorage.getItem('nhExamId');}catch(e){} var _pick=publishedExams.find(function(e){return e.id===_prev;}) || publishedExams[0]; window.__nhInit=true; openExamFromHome(_pick.id); window.__nhInit=false; }
-        if (new URLSearchParams(location.search).get('examId')) _tab='exam';
+        if (!selectedExamIdForSession && publishedExams.length) { var _prev=null; try{_prev=sessionStorage.getItem('nhExamId');}catch(e){} var _pick=publishedExams.find(function(e){return e.id===_prev;}) || publishedExams[0]; openExamFromHome(_pick.id); }
+        window.__nhInit=false;
         if (!document.getElementById(_tab)) _tab='home';
         showTab(_tab);
+        document.documentElement.dataset.nhReady='1';
         checkUrlForDirectResult();
         (async function() {
             try {
@@ -5644,6 +5650,6 @@ window.openExamFromHome = function(examId) {
   if(typeof selectedExamIdForSession!=='undefined'&&selectedExamIdForSession) adjust(selectedExamIdForSession);
 })();
 </script>
-<script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
+<script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='exam';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
 <script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
 </body></html>
