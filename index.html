@@ -2801,6 +2801,7 @@ publishedExams = publishedExams.map(function(exam) {
 });
 publishedExams=publishedExams.filter(function(e){return e&&!/^exam_supp2026_d33[1-5]$/.test(e.id);});
 defaultExams.forEach(function(d){ var ex=publishedExams.find(function(e){return e.id===d.id;}); if(!ex) publishedExams.push(Object.assign({},d)); else if(d.nameCollegeOnly){ ex.nameCollegeOnly=true; ex.title=d.title; ex.cat=d.cat; ex.duration=d.duration; ex.qCount=d.qCount; ex.topicName=d.topicName; } });
+publishedExams = publishedExams.map(function(e,i){return {e:e,i:i};}).sort(function(a,b){ var da=Date.parse(a.e.createdAt)||0, db=Date.parse(b.e.createdAt)||0; return db!==da ? db-da : b.i-a.i; }).map(function(x){return x.e;});
 localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
         var coreVisibility = JSON.parse(localStorage.getItem('nurseHubCoreVisibility_v1')) || { ...defaultCoreVisibility };
 
