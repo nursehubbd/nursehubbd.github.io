@@ -1488,40 +1488,35 @@
                         </div>
                     </div>
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full min-w-[660px] text-left border-collapse rounded-xl overflow-hidden border border-slate-200 text-[11px]">
+                    <div>
+                        <table class="w-full table-fixed text-left border-collapse rounded-xl overflow-hidden border border-slate-200 text-[11px]">
                             <thead>
-                                <tr class="bg-slate-800 text-white text-[11px] font-en">
-                                    <th class="p-2">#</th>
-                                    <th class="p-2">Candidate</th>
-                                    <th class="p-2">Session / College</th>
-                                    <th class="p-2">Exam</th>
-                                    <th class="p-2">Score</th>
-                                    <th class="p-2">Time</th>
-                                    <th class="p-2">Date</th>
-                                    <th class="p-2 text-center">Action</th>
+                                <colgroup><col style="width:7%"><col style="width:34%"><col style="width:17%"><col style="width:12%"><col style="width:21%"><col style="width:9%"></colgroup>
+                                <tr class="bg-[#0b2a4a] text-white text-[10px] uppercase tracking-wide font-en">
+                                    <th class="px-1.5 py-2">#</th>
+                                    <th class="px-1.5 py-2">Candidate</th>
+                                    <th class="px-1.5 py-2">Score</th>
+                                    <th class="px-1.5 py-2">Time</th>
+                                    <th class="px-1.5 py-2">Date</th>
+                                    <th class="px-1 py-2 text-center">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="admin-results-tbody" class="divide-y divide-slate-200 text-xs font-en bg-white"><tr class="hover:bg-slate-50 text-xs font-en">
-            <td class="p-3"><span class="text-slate-400 font-bold">1</span></td>
-            <td class="p-3 font-bold text-slate-800">Sonali</td>
-            <td class="p-2 text-teal-700 font-bold break-words">Pabna • Gvt Haji Jamal Uddin Degree collage</td>
-            <td class="p-3 font-semibold text-slate-700">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test)</td>
-            <td class="p-3 font-extrabold text-emerald-700">89.00 / 100</td>
-            <td class="p-3 font-bold text-indigo-700">27:25</td>
-            <td class="p-3 text-slate-500">10/7/2026, 7:23:50 AM</td>
-            <td class="p-3 text-center">
+            <td class="px-1.5 py-2"><span class="text-slate-400 font-bold">1</span></td>
+            <td class="px-1.5 py-2 break-words"><div class="font-bold text-slate-800 text-xs">Sonali</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">Pabna • Gvt Haji Jamal Uddin Degree collage</div><div class="text-slate-400 text-[9px] leading-tight">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test)</div></td>
+            <td class="px-1.5 py-2 font-extrabold text-emerald-700 whitespace-nowrap">89.00 / 100</td>
+            <td class="px-1.5 py-2 font-bold text-indigo-700 whitespace-nowrap">27:25</td>
+            <td class="px-1.5 py-2 text-slate-500 text-[10px] leading-tight break-words">10/7/2026, 7:23:50 AM</td>
+            <td class="px-1 py-2 text-center">
                 <button type="button" onclick="deleteAdminResultItem(0)" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-bold text-xs" title="Permanently Delete">✖</button>
             </td>
         </tr><tr class="hover:bg-slate-50 text-xs font-en">
-            <td class="p-3"><span class="text-slate-400 font-bold">2</span></td>
-            <td class="p-3 font-bold text-slate-800">Rakib</td>
-            <td class="p-2 text-teal-700 font-bold break-words">2020-21 • Diploma in Nursing Science &amp; Midwifery</td>
-            <td class="p-3 font-semibold text-slate-700">Psychiatric Nursing (3rd Year) (Academic)</td>
-            <td class="p-3 font-extrabold text-emerald-700">16.20 / 20</td>
-            <td class="p-3 font-bold text-indigo-700">01:50</td>
-            <td class="p-3 text-slate-500">10/6/2026, 11:50:22 PM</td>
-            <td class="p-3 text-center">
+            <td class="px-1.5 py-2"><span class="text-slate-400 font-bold">2</span></td>
+            <td class="px-1.5 py-2 break-words"><div class="font-bold text-slate-800 text-xs">Rakib</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">2020-21 • Diploma in Nursing Science &amp; Midwifery</div><div class="text-slate-400 text-[9px] leading-tight">Psychiatric Nursing (3rd Year) (Academic)</div></td>
+            <td class="px-1.5 py-2 font-extrabold text-emerald-700 whitespace-nowrap">16.20 / 20</td>
+            <td class="px-1.5 py-2 font-bold text-indigo-700 whitespace-nowrap">01:50</td>
+            <td class="px-1.5 py-2 text-slate-500 text-[10px] leading-tight break-words">10/6/2026, 11:50:22 PM</td>
+            <td class="px-1 py-2 text-center">
                 <button type="button" onclick="deleteAdminResultItem(1)" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-bold text-xs" title="Permanently Delete">✖</button>
             </td>
         </tr></tbody>
@@ -4616,7 +4611,7 @@ function renderAdminResults() {
     }
 
     if (indexedList.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">এই পরীক্ষায় এখনো কোনো শিক্ষার্থীর রেজাল্ট পাওয়া যায়নি।</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">এই পরীক্ষায় এখনো কোনো শিক্ষার্থীর রেজাল্ট পাওয়া যায়নি।</td></tr>`;
         return;
     }
 
@@ -4634,14 +4629,12 @@ function renderAdminResults() {
         const _sess=String(r.session||'').trim(), _course=String(r.course||'').trim();
         const _sessCollege = (!_sess || _sess.toLowerCase()===_course.toLowerCase()) ? (_course||_sess||'-') : (!_course ? _sess : _sess+' • '+_course);
         tr.innerHTML = `
-            <td class="p-2">${rankBadge}</td>
-            <td class="p-2 font-bold text-slate-800 break-words">${sanitizeInput(r.name) || '-'}</td>
-            <td class="p-2 text-teal-700 font-bold break-words">${sanitizeInput(_sessCollege)}</td>
-            <td class="p-2 font-semibold text-slate-700 break-words">${sanitizeInput(r.examTitle) || 'Exam'}</td>
-            <td class="p-2 font-extrabold text-emerald-700 whitespace-nowrap">${sanitizeInput(r.score ?? '-')}</td>
-            <td class="p-2 font-bold text-indigo-700 whitespace-nowrap">${sanitizeInput(r.timeTaken || '-')}</td>
-            <td class="p-2 text-slate-500 break-words">${sanitizeInput(r.date || '-')}</td>
-            <td class="p-2 text-center">
+            <td class="px-1.5 py-2">${rankBadge}</td>
+            <td class="px-1.5 py-2 break-words"><div class="font-bold text-slate-800 text-xs leading-tight">${sanitizeInput(r.name) || '-'}</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">${sanitizeInput(_sessCollege)}</div><div class="text-slate-400 text-[9px] leading-tight">${sanitizeInput(r.examTitle) || 'Exam'}</div></td>
+            <td class="px-1.5 py-2 font-extrabold text-emerald-700 whitespace-nowrap">${sanitizeInput(r.score ?? '-')}</td>
+            <td class="px-1.5 py-2 font-bold text-indigo-700 whitespace-nowrap">${sanitizeInput(r.timeTaken || '-')}</td>
+            <td class="px-1.5 py-2 text-slate-500 text-[10px] leading-tight break-words">${sanitizeInput(r.date || '-')}</td>
+            <td class="px-1 py-2 text-center">
                 <button type="button" onclick="deleteAdminResultItem(${origIndex})" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-bold text-xs" title="Permanently Delete">✖</button>
             </td>
         `;
