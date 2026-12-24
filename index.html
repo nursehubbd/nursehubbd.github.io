@@ -2,9 +2,8 @@
 <html lang="bn"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>(function(){try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||sessionStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}document.addEventListener('DOMContentLoaded',function(){document.documentElement.dataset.nhReady='1';});setTimeout(function(){document.documentElement.dataset.nhReady='1';},2500);})();</script>
-<style>html{background:#f2f6fa}html:not([data-nh-ready]) body{visibility:hidden}html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}</style>
-<noscript><style>body{visibility:visible!important}</style></noscript>
+<script>(function(){try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||sessionStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
+<style>html{background:#f2f6fa}html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}</style>
 
     <title>NurseHub BD - Academic, BNMC Licensing &amp; BPSC Job Prep. Portal</title>
 <meta name="description" content="NurseHub BD: নার্সিং ভর্তি, BNMC licensing, BPSC Senior Staff Nurse ও একাডেমিক প্রস্তুতির জন্য মডেল টেস্ট, ক্লিনিক্যাল ক্যালকুলেটর, ফ্ল্যাশকার্ড ও রেজাল্ট পোর্টাল।">
@@ -2292,7 +2291,7 @@ box.value = `100001, 100002, 100003`;
             for (let i = 0; i < tabs.length; i++) tabs[i].classList.add('hidden');
 
             document.documentElement.dataset.nhTab=tabId;
-            if(tabId==='exam'){var _ff=document.getElementById('exam-registration'),_ee=document.getElementById('exam'); if(_ff&&_ee&&_ff.parentElement!==_ee&&window.__nhOrigin!=='home') _ee.prepend(_ff);}
+            if(tabId==='exam'){var _es2=document.getElementById('exam-selectors'); if(_es2&&window.__nhOrigin!=='deeplink')_es2.style.display=''; var _ff=document.getElementById('exam-registration'),_ee=document.getElementById('exam'); if(_ff&&_ee&&_ff.parentElement!==_ee&&window.__nhOrigin!=='home') _ee.prepend(_ff);}
             const target = document.getElementById(tabId);
             if (target) target.classList.remove('hidden');
             
@@ -2358,7 +2357,7 @@ box.value = `100001, 100002, 100003`;
 
         function hideAdminMenuAndExit() {
     nhClearSession();
-    window.isAdminLoggedIn = false;
+    window.isAdminLoggedIn = false; window.nhAdminPanelUnlocked = false;
             document.body.classList.remove('admin-unlocked');
             document.getElementById('admin-pass-input').value = '';
             document.getElementById('admin-dashboard').classList.add('hidden');
@@ -3139,8 +3138,11 @@ function toggleExamVisibility(examId) {
             selectedExamIdForSession = examId; try{sessionStorage.setItem('nhExamId',examId);}catch(e){}
             const found = publishedExams.find(e => e.id === examId);
             const selEl = document.getElementById('exam-selector');
-            if (selEl && Array.isArray(publishedExams)) {
-                selEl.innerHTML = publishedExams.filter(e => e.is_hidden !== 1).map(e => `<option value="${e.id}">${e.cat} — ${e.title} (${nhExamQCount(e)} Qs)</option>`).join('');
+            const catEl = document.getElementById('exam-category-selector');
+            if (selEl && Array.isArray(publishedExams) && found) {
+                const cats = [...new Set(publishedExams.filter(e=>e.is_hidden!==1).map(e=>e.cat))];
+                if (catEl) { catEl.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join(''); catEl.value = found.cat; }
+                selEl.innerHTML = publishedExams.filter(e => e.is_hidden !== 1 && e.cat === found.cat).map(e => `<option value="${e.id}">${e.title} (${nhExamQCount(e)} Qs)</option>`).join('');
                 selEl.value = examId;
             }
             const admBox = document.getElementById('admission-extra-fields');
@@ -3154,7 +3156,7 @@ function toggleExamVisibility(examId) {
                 const negVal = parseFloat(found.negMark) || 0;
                 document.getElementById('special-link-text').innerText = `📌 ${found.cat} • ${nhExamQCount(found)} Questions • ${negVal > 0 ? 'Negative Marking: -' + negVal : 'No Negative Marking'}`;
             }
-            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display='';
+            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display=(window.__nhOrigin==='home'||window.__nhOrigin==='deeplink')?'none':'';
             var _form=document.getElementById('exam-registration');
             if (window.__nhInit) {
                 // Init only prepares the form; never switch tab or move it.
@@ -3162,7 +3164,7 @@ function toggleExamVisibility(examId) {
                 var _slot=document.getElementById('home-exam-form-slot'); var _home=document.getElementById('home');
                 if(_form&&_home){ _home.appendChild(_slot); _slot.appendChild(_form); }
                 showTab('home');
-                if(_form) setTimeout(function(){_form.scrollIntoView({behavior:'smooth',block:'start'});},50);
+                if(_form) setTimeout(function(){var _nav=document.querySelector('nav.sticky');var _off=(_nav?_nav.offsetHeight:0)+12;window.scrollTo({top:_form.getBoundingClientRect().top+window.scrollY-_off,behavior:'smooth'});},50);
             } else {
                 var _examSec=document.getElementById('exam');
                 if(_form&&_examSec&&_form.parentElement!==_examSec) _examSec.prepend(_form);
@@ -3930,6 +3932,8 @@ async function nhCheckIsAdmin() {
 }
 
 function nhEnterAdminDashboard() {
+    window.nhAdminPanelUnlocked = true;
+    document.getElementById('nav-admin')?.classList.remove('hidden');
     window.isAdminLoggedIn = true;
     isAdminLoggedIn = true;
     document.body.classList.add('admin-unlocked');
@@ -5450,11 +5454,19 @@ document.addEventListener('contextmenu', event => {
         window.__nhInit=false;
         if (!document.getElementById(_tab)) _tab='home';
         showTab(_tab);
-        document.documentElement.dataset.nhReady='1';
         checkUrlForDirectResult();
         (async function() {
             try {
-                if (nhGetSession() && await nhCheckIsAdmin()) nhEnterAdminDashboard();
+                if (nhGetSession()) {
+                    nhEnterAdminDashboard();
+                    if (!(await nhCheckIsAdmin())) {
+                        window.isAdminLoggedIn = false; window.nhAdminPanelUnlocked = false;
+                        document.body.classList.remove('admin-unlocked');
+                        document.getElementById('admin-dashboard').classList.add('hidden');
+                        document.getElementById('admin-login-box').classList.remove('hidden');
+                        document.getElementById('nav-admin').classList.add('hidden');
+                    }
+                }
             } catch (e) {}
         })();
     </script>
@@ -5650,6 +5662,6 @@ window.openExamFromHome = function(examId) {
   if(typeof selectedExamIdForSession!=='undefined'&&selectedExamIdForSession) adjust(selectedExamIdForSession);
 })();
 </script>
-<script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='exam';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
+<script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
 <script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
 </body></html>
