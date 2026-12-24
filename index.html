@@ -125,6 +125,8 @@
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
 </style>
+<script>(function(){try{var t=(location.hash||'').replace('#','')||sessionStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';document.documentElement.dataset.nhTab=t;}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
+<style>html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}</style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
 
@@ -151,7 +153,7 @@
             <div class="flex items-center justify-center gap-2">
                 <div class="flex flex-wrap justify-center gap-1.5 font-en text-xs md:text-sm">
                     <button id="nav-home" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg transition active-nav">Home</button>
-                    <button id="nav-exam" onclick="showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
+                    <button id="nav-exam" onclick="window.__nhOrigin='exam';showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
                     <button id="nav-clinical" onclick="showTab('clinical')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Smart Calculator</button>
                     <button id="nav-notes" onclick="showTab('notes')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Pocket Guide</button>
                     <button id="nav-results" onclick="showTab('results')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Results</button>
@@ -591,6 +593,7 @@
 </div>
 </div>
 </div>
+<div id="home-exam-form-slot"></div>
 <!-- ================= 3. EXAM ZONE ================= -->
         <div id="exam" class="tab-content hidden">
             
@@ -2286,6 +2289,8 @@ box.value = `100001, 100002, 100003`;
             const tabs = document.querySelectorAll('.tab-content');
             for (let i = 0; i < tabs.length; i++) tabs[i].classList.add('hidden');
 
+            document.documentElement.dataset.nhTab=tabId;
+            if(tabId==='exam'){var _ff=document.getElementById('exam-registration'),_ee=document.getElementById('exam'); if(_ff&&_ee&&_ff.parentElement!==_ee&&window.__nhOrigin!=='home') _ee.prepend(_ff);}
             const target = document.getElementById(tabId);
             if (target) target.classList.remove('hidden');
             
@@ -3148,8 +3153,17 @@ function toggleExamVisibility(examId) {
                 document.getElementById('special-link-text').innerText = `📌 ${found.cat} • ${nhExamQCount(found)} Questions • ${negVal > 0 ? 'Negative Marking: -' + negVal : 'No Negative Marking'}`;
             }
             const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display='';
-            showTab('exam');
-            if (window.__nhOrigin==='home' && !window.__nhInit) { try{sessionStorage.setItem('nhTab','home'); history.replaceState(null,'','#home');}catch(e){} document.querySelectorAll('.nav-btn').forEach(function(b){b.classList.remove('active-nav');}); var _hb=document.getElementById('nav-home'); if(_hb) _hb.classList.add('active-nav'); }
+            var _form=document.getElementById('exam-registration');
+            if (window.__nhOrigin==='home' && !window.__nhInit) {
+                var _slot=document.getElementById('home-exam-form-slot'); var _home=document.getElementById('home');
+                if(_form&&_home){ _home.appendChild(_slot); _slot.appendChild(_form); }
+                showTab('home');
+                if(_form) setTimeout(function(){_form.scrollIntoView({behavior:'smooth',block:'start'});},50);
+            } else {
+                var _examSec=document.getElementById('exam');
+                if(_form&&_examSec&&_form.parentElement!==_examSec) _examSec.prepend(_form);
+                showTab('exam');
+            }
         }
 
         function checkUrlForCustomExam() {
@@ -3397,6 +3411,9 @@ function toggleExamVisibility(examId) {
         }
 
         async function startRegisteredExam() {
+            var _f=document.getElementById('exam-registration'), _e=document.getElementById('exam');
+            if(_f&&_e&&_f.parentElement!==_e) _e.prepend(_f);
+            window.__nhOrigin='exam'; showTab('exam');
     const nameInput = document.getElementById('std-name') ? document.getElementById('std-name').value.trim() : '';
     
     // সঠিক ভিজিবিলিটি চেকিং: ফর্মটিতে 'hidden' ক্লাস আছে কি না তা চেক করা হচ্ছে
