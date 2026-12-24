@@ -5403,4 +5403,5 @@ window.openExamFromHome = function(examId) {
   if(typeof selectedExamIdForSession!=='undefined'&&selectedExamIdForSession) adjust(selectedExamIdForSession);
 })();
 </script>
+<script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
 </body></html>
