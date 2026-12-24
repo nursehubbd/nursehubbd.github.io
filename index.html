@@ -175,7 +175,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 #home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
 </style>
-</head>
+<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}</style></head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
 
     <!-- ================= TOP NAVIGATION BAR ================= -->
@@ -1002,18 +1002,17 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                 <div class="text-[11px] tracking-[2px] text-teal-700 font-extrabold font-en">POCKET GUIDE</div>
                 <h2 class="text-2xl font-extrabold text-slate-900 font-en mt-1">Pocket Guide</h2>
                 <p class="text-xs text-slate-500 mt-1">সব clinical reference, এক নজরে</p>
-                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-4 font-en">
-                    <button type="button" onclick="document.getElementById('nh-pg-flash').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">🃏</div><div class="text-[13px] font-bold text-slate-800">Flashcards</div><div class="text-[11px] text-slate-500">10 questions</div></button>
-                    <button type="button" onclick="document.getElementById('nh-pg-ref').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">❤️</div><div class="text-[13px] font-bold text-slate-800">Vital Signs</div><div class="text-[11px] text-slate-500">Normal ranges</div></button>
-                    <button type="button" onclick="document.getElementById('nh-pg-ref').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">🧪</div><div class="text-[13px] font-bold text-slate-800">Electrolytes</div><div class="text-[11px] text-slate-500">Na, K, Ca…</div></button>
-                    <button type="button" onclick="document.getElementById('nh-pg-ref').scrollIntoView({behavior:'smooth'})" class="text-left border border-slate-200 hover:border-teal-400 rounded-xl p-3 transition"><div class="text-lg">🫁</div><div class="text-[13px] font-bold text-slate-800">ABG</div><div class="text-[11px] text-slate-500">pH, PaCO₂…</div></button>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5 mt-4 font-en" id="nh-pg-tiles">
+                    <button type="button" data-pg="flash" onclick="nhPgShow('flash')" class="nh-pg-tile nh-pg-active text-left border rounded-xl p-3 transition"><div class="text-lg">🃏</div><div class="text-[13px] font-bold">Flashcards</div><div class="text-[11px] opacity-70">10 questions</div></button>
+                    <button type="button" data-pg="vital" onclick="nhPgShow('vital')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">❤️</div><div class="text-[13px] font-bold">Vital Signs</div><div class="text-[11px] opacity-70">Normal ranges</div></button>
+                    <button type="button" data-pg="electrolytes" onclick="nhPgShow('electrolytes')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">🧪</div><div class="text-[13px] font-bold">Electrolytes</div><div class="text-[11px] opacity-70">Na, K, Ca…</div></button>
+                    <button type="button" data-pg="abg" onclick="nhPgShow('abg')" class="nh-pg-tile text-left border rounded-xl p-3 transition"><div class="text-lg">🫁</div><div class="text-[13px] font-bold">ABG</div><div class="text-[11px] opacity-70">pH, PaCO₂…</div></button>
                 </div>
             </div>
             
-            <div class="grid md:grid-cols-2 gap-6">
-                
+            <div>
                 <!-- 10 Interactive Nursing Flashcards -->
-                <div id="nh-pg-flash" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col justify-between">
+                <div id="nh-pg-flash" data-pg-section="flash" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col justify-between">
                     <div>
                         <div class="flex justify-between items-center mb-4">
                             <div>
@@ -1036,51 +1035,59 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     </div>
                 </div>
 
-                <!-- Vital Signs, Electrolytes & ABG Reference -->
-                <div id="nh-pg-ref" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200">
-                    <span class="bg-indigo-50 text-indigo-800 text-[11px] font-en font-bold px-2.5 py-0.5 rounded border border-indigo-200">Universal Reference</span>
-                    <h3 class="text-lg md:text-xl font-extrabold text-slate-800 mb-4 font-en mt-1">📋 Vital Signs, Electrolytes &amp; ABG</h3>
-                    
+                <div id="nh-pg-vital" data-pg-section="vital" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200" style="display:none">
+                    <span class="bg-indigo-50 text-indigo-800 text-[11px] font-en font-bold px-2.5 py-0.5 rounded border border-indigo-200">Normal Ranges</span>
+                    <h3 class="text-lg md:text-xl font-extrabold text-slate-800 mb-4 font-en mt-1">❤️ Vital Signs</h3>
                     <div class="space-y-2 text-xs">
                         <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
                             <span class="font-bold text-slate-700">Body Temp (Oral):</span>
                             <span class="text-teal-800 font-bold font-en">37.0°C (98.6°F) [36.5°–37.5°C]</span>
                         </div>
-                        <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
+<div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
                             <span class="font-bold text-slate-700">Adult HR, RR &amp; BP:</span>
                             <span class="text-teal-800 font-bold font-en">HR: 60–100 bpm | RR: 12–20 /min | BP: &lt;120/80 mmHg</span>
                         </div>
-                        <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
+<div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
                             <span class="font-bold text-slate-700">Newborn Vitals:</span>
                             <span class="text-teal-800 font-bold font-en">HR: 120–160 bpm | RR: 30–60 /min</span>
                         </div>
+                    </div>
+                </div>
+<div id="nh-pg-electrolytes" data-pg-section="electrolytes" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200" style="display:none">
+                    <span class="bg-indigo-50 text-indigo-800 text-[11px] font-en font-bold px-2.5 py-0.5 rounded border border-indigo-200">Lab Values</span>
+                    <h3 class="text-lg md:text-xl font-extrabold text-slate-800 mb-4 font-en mt-1">🧪 Electrolytes & Lab Values</h3>
+                    <div class="space-y-2 text-xs">
                         <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
                             <span class="font-bold text-slate-700">Serum Na⁺, K⁺ &amp; Ca²⁺:</span>
                             <span class="text-indigo-800 font-bold font-en">Na⁺: 135–145 mmol/L | K⁺: 3.5–5.0 mmol/L | Ca²⁺: 8.5–10.5 mg/dL</span>
                         </div>
-                        <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
-                            <span class="font-bold text-slate-700">Normal ABG Values:</span>
-                            <span class="text-indigo-800 font-bold font-en">pH: 7.35–7.45 | PaCO₂: 35–45 mmHg | HCO₃⁻: 22–26 mEq/L</span>
-                        </div>
-                        <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
+<div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
                             <span class="font-bold text-slate-700">Hb, Platelets &amp; WBC:</span>
                             <span class="text-teal-800 font-bold font-en">Hb: ♀12–15.5, ♂13.5–17.5 g/dL | Plt: 1.5–4.5 lakh/µL | WBC: 4,500–11,000/µL</span>
                         </div>
-                        <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
+<div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
                             <span class="font-bold text-slate-700">Fasting Glucose &amp; Cr:</span>
                             <span class="text-teal-800 font-bold font-en">FBS: 3.9–5.5 mmol/L | Cr: 0.6–1.2 mg/dL</span>
                         </div>
-                        <div class="p-2.5 bg-rose-50 rounded-xl flex justify-between border border-rose-200">
+<div class="p-2.5 bg-rose-50 rounded-xl flex justify-between border border-rose-200">
                             <span class="font-bold text-rose-900">Therapeutic Levels:</span>
                             <span class="text-rose-800 font-bold font-en">Lithium: 0.6–1.2 mEq/L | Digoxin: 0.5–2.0 ng/mL</span>
                         </div>
                     </div>
                 </div>
-
-            </div>
+<div id="nh-pg-abg" data-pg-section="abg" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200" style="display:none">
+                    <span class="bg-indigo-50 text-indigo-800 text-[11px] font-en font-bold px-2.5 py-0.5 rounded border border-indigo-200">Arterial Blood Gas</span>
+                    <h3 class="text-lg md:text-xl font-extrabold text-slate-800 mb-4 font-en mt-1">🫁 ABG Values</h3>
+                    <div class="space-y-2 text-xs">
+                        <div class="p-2.5 bg-slate-50 rounded-xl flex justify-between border border-slate-200">
+                            <span class="font-bold text-slate-700">Normal ABG Values:</span>
+                            <span class="text-indigo-800 font-bold font-en">pH: 7.35–7.45 | PaCO₂: 35–45 mmHg | HCO₃⁻: 22–26 mEq/L</span>
+                        </div>
+                    </div>
+                </div></div>
 
             <!-- Second Row: IV Cannula Color Chart, Emergency Antidotes & Medical Abbreviations -->
-            <div class="grid md:grid-cols-2 gap-6">
+            <div id="nh-pg-extra" class="grid md:grid-cols-2 gap-6">
 
                 <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200">
                     <h4 class="text-base font-extrabold text-slate-800 mb-3 font-en">💉 Standard IV Cannula Chart</h4>
@@ -5275,6 +5282,12 @@ function renderAdminResults() {
             `;
         }
 
+        function nhPgShow(key) {
+            document.querySelectorAll('[data-pg-section]').forEach(function(el){ el.style.display = (el.getAttribute('data-pg-section')===key) ? '' : 'none'; });
+            document.querySelectorAll('.nh-pg-tile').forEach(function(b){ b.classList.toggle('nh-pg-active', b.getAttribute('data-pg')===key); });
+            var extra=document.getElementById('nh-pg-extra'); if(extra) extra.style.display = (key==='flash') ? '' : 'none';
+        }
+        document.addEventListener('DOMContentLoaded', function(){ nhPgShow('flash'); });
         // ================= 5. POCKET GUIDE: 10 HIGH-YIELD NURSING FLASHCARDS =================
         var flashcards = [
             {
