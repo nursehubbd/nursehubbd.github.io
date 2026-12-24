@@ -3998,7 +3998,7 @@ async function verifyAdmin() {
         }
         errBox?.classList.add('hidden');
         document.getElementById('admin-pass-input').value = '';
-        window.nhAdminPanelUnlocked = true;
+        window.nhAdminPanelUnlocked = true; setTimeout(function(){ if(typeof nhImportSupp2026Exam==='function') nhImportSupp2026Exam(); },1500);
         nhEnterAdminDashboard();
     } catch (e) {
         if (errBox) {
