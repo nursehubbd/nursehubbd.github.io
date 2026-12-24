@@ -2,13 +2,24 @@
 <html lang="bn"><head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';window.scrollTo(0,0);}catch(e){}try{var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};var t=(location.hash||'').replace('#','')||localStorage.getItem('nhTab')||'home';if(new URLSearchParams(location.search).get('examId'))t='exam';if(!ok[t])t='home';document.documentElement.dataset.nhTab=t;try{if(localStorage.getItem('nh_supabase_session'))document.documentElement.dataset.nhAdmin='1';}catch(e2){}window.__nhOrigin=(t==='home'?'home':'exam');}catch(e){document.documentElement.dataset.nhTab='home';}})();</script>
-<style>html{background:#f2f6fa}html[data-nh-tab] .tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}
+<script>(function(){try{if('scrollRestoration' in history)history.scrollRestoration='manual';}catch(e){}
+var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};
+var t='';
+try{t=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();}catch(e){t=(location.hash||'').replace(/^#/,'');}
+if(!ok[t]){try{t=localStorage.getItem('nhTab')||'';}catch(e){t='';}}
+try{if(new URLSearchParams(location.search).get('examId'))t='exam';}catch(e){}
+if(!ok[t])t='home';
+var de=document.documentElement;
+de.dataset.nhTab=t;
+try{if(localStorage.getItem('nh_supabase_session'))de.dataset.nhAdmin='1';}catch(e){}
+window.__nhOrigin=(t==='home'?'home':'exam');
+})();</script>
+<style>html{background:#f2f6fa}.tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}html[data-nh-tab="home"] #nav-home,html[data-nh-tab="exam"] #nav-exam,html[data-nh-tab="clinical"] #nav-clinical,html[data-nh-tab="notes"] #nav-notes,html[data-nh-tab="results"] #nav-results,html[data-nh-tab="admin"] #nav-admin{background:#14b8a6!important;color:#04211d!important;font-weight:800}html[data-nh-admin="1"] #nav-admin,html[data-nh-tab="admin"] #nav-admin{display:inline-block!important}html[data-nh-admin="1"] #admin-login-box{display:none!important}html[data-nh-admin="1"] #admin-dashboard{display:block!important}
 html{overflow-y:scroll;scrollbar-gutter:stable}body{min-height:100dvh}
 nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 .tab-content{min-height:calc(100dvh - 190px)}
 #home-exam-playlist-container{min-height:120px}#home-exam-list{min-height:120px}
-</style>
+</style><noscript><style>#home{display:block!important}</style></noscript>
 
     <title>NurseHub BD - Academic, BNMC Licensing &amp; BPSC Job Prep. Portal</title>
 <meta name="description" content="NurseHub BD: নার্সিং ভর্তি, BNMC licensing, BPSC Senior Staff Nurse ও একাডেমিক প্রস্তুতির জন্য মডেল টেস্ট, ক্লিনিক্যাল ক্যালকুলেটর, ফ্ল্যাশকার্ড ও রেজাল্ট পোর্টাল।">
@@ -67,10 +78,30 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
             content-visibility: auto;
             contain-intrinsic-size: 160px;
         }
-        #home-exam-list > div, #admin-exam-list > div {
+        #home-exam-list > div {
             content-visibility: auto;
             contain-intrinsic-size: 140px;
         }
+        #admin-exam-list > div { content-visibility: auto; contain-intrinsic-size: 52px; }
+
+        /* Admin Saved Exams — compact playlist rows */
+        .nh-playlist{display:flex;flex-direction:column;gap:6px}
+        .nh-pl-row{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:7px 8px 7px 10px;min-height:52px}
+        .nh-pl-row.nh-pl-editing{border:2px solid #fbbf24;background:#fffbeb}
+        .nh-pl-main{flex:1 1 auto;min-width:0}
+        .nh-pl-top{display:flex;align-items:center;gap:6px;min-width:0}
+        .nh-pl-chip{flex:0 0 auto;background:#ccfbf1;color:#115e59;font-family:'Inter',sans-serif;font-size:9.5px;font-weight:800;letter-spacing:.02em;padding:2px 6px;border-radius:999px;white-space:nowrap}
+        .nh-pl-title{font-size:13px;font-weight:700;color:#1e293b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .nh-pl-title.nh-pl-off{color:#94a3b8;text-decoration:line-through}
+        .nh-pl-sub{font-family:'Inter',sans-serif;font-size:10.5px;color:#64748b;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .nh-pl-actions{flex:0 0 auto;display:flex;align-items:center;gap:5px}
+        .nh-pl-btn{width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;border-radius:9px;font-size:14px;line-height:1;border:1px solid transparent;cursor:pointer;transition:filter .12s,transform .12s}
+        .nh-pl-btn:hover{filter:brightness(.96)} .nh-pl-btn:active{transform:scale(.94)}
+        .nh-pl-vis{background:#059669;color:#fff}
+        .nh-pl-hid{background:#334155;color:#fff}
+        .nh-pl-edit{background:#fffbeb;color:#92400e;border-color:#fcd34d}
+        .nh-pl-link{background:#eef2ff;color:#4338ca;border-color:#c7d2fe}
+        .nh-pl-del{background:#fff1f2;color:#be123c;border-color:#fecdd3}
         .transition, .transform { transition-duration: 60ms !important; }
         /* Compact & Sleek True / False Circle Bubbles (T / F) */
         .tf-bubble {
@@ -248,7 +279,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
     <div class="max-w-6xl mx-auto px-4 py-6">
 
         <!-- ================= 1. HOME SECTION ================= -->
-        <div id="home" class="tab-content space-y-5">
+        <div id="home" class="tab-content space-y-5 hidden" style="display:none">
             
             <!-- Hero Banner -->
             <div class="relative overflow-hidden text-white rounded-3xl shadow-2xl p-5 md:p-10 border border-slate-700/40" style="background:linear-gradient(135deg,#081426 0%,#0b2748 55%,#0a3d3a 100%)">
@@ -380,7 +411,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
         </div>
 
         <!-- ================= 2. NATIVE BUILT-IN RESULT PORTAL (ULTRA-FAST) ================= -->
-        <div id="results" class="tab-content hidden">
+        <div id="results" class="tab-content hidden" style="display:none">
            <div <="" id="nh-result-portal-wrapper" class="space-y-6 text-slate-800">
           
 
@@ -599,7 +630,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 </div>
 <div id="home-exam-form-slot"></div>
 <!-- ================= 3. EXAM ZONE ================= -->
-        <div id="exam" class="tab-content hidden">
+        <div id="exam" class="tab-content hidden" style="display:none">
             
             <!-- STEP A: STUDENT GATE -->
             <div id="exam-registration" class="max-w-xl mx-auto bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden">
@@ -730,7 +761,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
             </div>
         </div>
         <!-- ================= 4. SMART CALCULATOR (CLEAN, ORGANIZED & ACCURATE) ================= -->
-        <div id="clinical" class="tab-content space-y-6 hidden">
+        <div id="clinical" class="tab-content space-y-6 hidden" style="display:none">
             
             <!-- Clean Header & Responsive Study Timer -->
             <div class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-slate-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
@@ -953,7 +984,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     </div></div>
 
         <!-- ================= 5. POCKET GUIDE (10 FLASHCARDS & EXPANDED CLINICAL CHARTS) ================= -->
-        <div id="notes" class="tab-content space-y-6 hidden">
+        <div id="notes" class="tab-content space-y-6 hidden" style="display:none">
             
             <div class="grid md:grid-cols-2 gap-6">
                 
@@ -1114,7 +1145,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
         </div>
 
         <!-- ================= 6. ADMIN PANEL (EMAIL + PASSWORD + EXAM EDITOR) ================= -->
-        <div id="admin" class="tab-content hidden">
+        <div id="admin" class="tab-content hidden" style="display:none">
             
             <!-- Admin Login Box (Supabase Auth) -->
             <div id="admin-login-box" class="max-w-md mx-auto bg-white p-6 rounded-2xl shadow-md border border-slate-200 text-center space-y-4">
@@ -1277,64 +1308,13 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
                     </div>
 
                     <!-- Manage Saved Homepage Exams (Edit / Copy Short Link / Delete) -->
-                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200">
                         <h4 class="font-bold text-slate-800 text-sm font-en mb-1">🗂️ Saved Exams on Homepage</h4>
-                        <div id="admin-exam-list" class="space-y-2.5 mt-2">
-            <div class="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-wrap justify-between items-center gap-2">
-                <div>
-                    <span class="bg-teal-100 text-teal-800 text-[10px] font-en font-bold px-2 py-0.5 rounded">Admission Test</span>
-                    <h5 class="font-bold text-slate-800 text-sm inline ml-1.5">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭</h5>
-                    <span class="text-xs text-slate-500 font-en ml-2">(100 Qs • Live)</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 font-en">
-                    <button type="button" onclick="toggleExamVisibility('exam_1791311276282')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">👁️ Visible</button>
-                    <button type="button" onclick="editSavedExam('exam_1791311276282')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-2xs transition">✏️ Edit</button>
-                    <button type="button" onclick="copySavedExamLink('exam_1791311276282')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold">🔗 Link</button>
-                    <button type="button" onclick="deleteExam('exam_1791311276282')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold">🗑️ Delete</button>
-                </div>
-            </div>
-        
-            <div class="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-wrap justify-between items-center gap-2">
-                <div>
-                    <span class="bg-teal-100 text-teal-800 text-[10px] font-en font-bold px-2 py-0.5 rounded">BPSC</span>
-                    <h5 class="font-bold text-slate-800 text-sm inline ml-1.5">BPSC Senior Staff Nurse Model Test</h5>
-                    <span class="text-xs text-slate-500 font-en ml-2">(100 Qs • Live)</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 font-en">
-                    <button type="button" onclick="toggleExamVisibility('exam_1791288766273')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">👁️ Visible</button>
-                    <button type="button" onclick="editSavedExam('exam_1791288766273')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-2xs transition">✏️ Edit</button>
-                    <button type="button" onclick="copySavedExamLink('exam_1791288766273')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold">🔗 Link</button>
-                    <button type="button" onclick="deleteExam('exam_1791288766273')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold">🗑️ Delete</button>
-                </div>
-            </div>
-        
-            <div class="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-wrap justify-between items-center gap-2">
-                <div>
-                    <span class="bg-teal-100 text-teal-800 text-[10px] font-en font-bold px-2 py-0.5 rounded">Academic</span>
-                    <h5 class="font-bold text-slate-800 text-sm inline ml-1.5">Psychiatric Nursing (3rd Year)</h5>
-                    <span class="text-xs text-slate-500 font-en ml-2">(20 Qs • Live)</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 font-en">
-                    <button type="button" onclick="toggleExamVisibility('exam_1791287616412')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">👁️ Visible</button>
-                    <button type="button" onclick="editSavedExam('exam_1791287616412')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-2xs transition">✏️ Edit</button>
-                    <button type="button" onclick="copySavedExamLink('exam_1791287616412')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold">🔗 Link</button>
-                    <button type="button" onclick="deleteExam('exam_1791287616412')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold">🗑️ Delete</button>
-                </div>
-            </div>
-        
-            <div class="p-3.5 bg-white rounded-xl border border-slate-200 flex flex-wrap justify-between items-center gap-2">
-                <div>
-                    <span class="bg-teal-100 text-teal-800 text-[10px] font-en font-bold px-2 py-0.5 rounded">Licensing</span>
-                    <h5 class="font-bold text-slate-800 text-sm inline ml-1.5">BNMC Licensing Model Test</h5>
-                    <span class="text-xs text-slate-500 font-en ml-2">(100 Qs • Live)</span>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 font-en">
-                    <button type="button" onclick="toggleExamVisibility('exam_1791287287443')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">👁️ Visible</button>
-                    <button type="button" onclick="editSavedExam('exam_1791287287443')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-2xs transition">✏️ Edit</button>
-                    <button type="button" onclick="copySavedExamLink('exam_1791287287443')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold">🔗 Link</button>
-                    <button type="button" onclick="deleteExam('exam_1791287287443')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold">🗑️ Delete</button>
-                </div>
-            </div>
+                        <div id="admin-exam-list" class="nh-playlist mt-2">
+            <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-chip">Admission Test</span><span class="nh-pl-title">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭</span></div><div class="nh-pl-sub">100 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791311276282')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791311276282')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791311276282')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791311276282')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
+            <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-chip">BPSC</span><span class="nh-pl-title">BPSC Senior Staff Nurse Model Test</span></div><div class="nh-pl-sub">100 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791288766273')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791288766273')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791288766273')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791288766273')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
+            <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-chip">Academic</span><span class="nh-pl-title">Psychiatric Nursing (3rd Year)</span></div><div class="nh-pl-sub">20 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791287616412')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791287616412')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791287616412')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791287616412')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
+            <div class="nh-pl-row"><div class="nh-pl-main"><div class="nh-pl-top"><span class="nh-pl-chip">Licensing</span><span class="nh-pl-title">BNMC Licensing Model Test</span></div><div class="nh-pl-sub">100 Qs • Live</div></div><div class="nh-pl-actions"><button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('exam_1791287287443')" class="nh-pl-btn nh-pl-vis">👁️</button><button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('exam_1791287287443')" class="nh-pl-btn nh-pl-edit">✏️</button><button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('exam_1791287287443')" class="nh-pl-btn nh-pl-link">🔗</button><button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('exam_1791287287443')" class="nh-pl-btn nh-pl-del">🗑️</button></div></div>
         </div>
                         <input type="text" id="generated-link-box" readonly="" placeholder="Short exam link will appear here..." class="w-full mt-3 p-2.5 bg-white border border-teal-300 rounded-lg text-xs font-en text-slate-700">
                     </div>
@@ -1391,21 +1371,21 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 
                     <!-- Built-in Exam-Wise Filter, Merit Sort & Clean Exporter Bar -->
                     <div id="nh-exam-result-filter-bar" class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 mb-2 space-y-2 font-en">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                        <div class="flex flex-col gap-2.5 text-xs">
                             <div>
                                 <label class="block font-bold text-slate-600 mb-0.5">📚 Select Exam:</label>
-                                <select id="adm-res-exam-filter" onchange="renderAdminResults()" class="w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold text-slate-800 focus:border-teal-600 focus:outline-none"><option value="ALL">🌐 All Exams Together — 2 Candidate )</option><option value="নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test)">📝 নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test) (1 Candidate)</option><option value="Psychiatric Nursing (3rd Year) (Academic)">📝 Psychiatric Nursing (3rd Year) (Academic) (1 Candidate)</option><option value="BPSC Senior Staff Nurse Model Test (BPSC)">📝 BPSC Senior Staff Nurse Model Test (BPSC) (0 Candidate)</option><option value="BNMC Licensing Model Test (Licensing)">📝 BNMC Licensing Model Test (Licensing) (0 Candidate)</option></select>
+                                <select id="adm-res-exam-filter" onchange="renderAdminResults()" class="block w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold text-slate-800 focus:border-teal-600 focus:outline-none"><option value="ALL">🌐 All Exams Together — 2 Candidate )</option><option value="নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test)">📝 নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test) (1 Candidate)</option><option value="Psychiatric Nursing (3rd Year) (Academic)">📝 Psychiatric Nursing (3rd Year) (Academic) (1 Candidate)</option><option value="BPSC Senior Staff Nurse Model Test (BPSC)">📝 BPSC Senior Staff Nurse Model Test (BPSC) (0 Candidate)</option><option value="BNMC Licensing Model Test (Licensing)">📝 BNMC Licensing Model Test (Licensing) (0 Candidate)</option></select>
                             </div>
                             <div>
                                 <label class="block font-bold text-slate-600 mb-0.5">🏆 Sort Order:</label>
-                                <select id="adm-res-sort-mode" onchange="renderAdminResults()" class="w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold text-slate-800 focus:border-teal-600 focus:outline-none">
+                                <select id="adm-res-sort-mode" onchange="renderAdminResults()" class="block w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold text-slate-800 focus:border-teal-600 focus:outline-none">
                                     <option value="latest">🕒 Latest Submitted First</option>
                                     <option value="merit">🥇 Merit List: Highest Score &amp; Fastest Time</option>
                                 </select>
                             </div>
-                            <div class="col-span-2 md:col-span-1">
+                            <div>
                                 <label class="block font-bold text-slate-600 mb-0.5">🔍 Search Candidate / Session:</label>
-                                <input type="text" id="adm-res-candidate-search" oninput="renderAdminResults()" placeholder="Search Name or Session..." class="w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-teal-600 focus:outline-none">
+                                <input type="text" id="adm-res-candidate-search" oninput="renderAdminResults()" placeholder="Search Name or Session..." class="block w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white text-slate-800 focus:border-teal-600 focus:outline-none">
                             </div>
                         </div>
                         <div class="flex flex-wrap justify-between items-center gap-1.5 pt-2 border-t border-slate-200">
@@ -3862,6 +3842,7 @@ async function nhCheckIsAdmin() {
 
 function nhEnterAdminDashboard() {
     window.nhAdminPanelUnlocked = true;
+    document.documentElement.dataset.nhAdmin = '1';
     document.getElementById('nav-admin')?.classList.remove('hidden');
     window.isAdminLoggedIn = true;
     isAdminLoggedIn = true;
@@ -4018,22 +3999,24 @@ function updateAdminUI() {
         const negVal = parseFloat(ex.negMark) || 0;
         const isEditingThis = editingExamId === ex.id;
         const isHidden = ex.is_hidden === 1;
-        const visibilityBtn = isHidden 
-            ? `<button type="button" onclick="toggleExamVisibility('${ex.id}')" class="bg-slate-700 hover:bg-slate-800 text-white px-3 py-1.5 rounded-lg text-xs font-bold">🙈 Hidden</button>`
-            : `<button type="button" onclick="toggleExamVisibility('${ex.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-bold">👁️ Visible</button>`;
+        const visibilityBtn = isHidden
+            ? `<button type="button" title="Hidden — tap to show" aria-label="Hidden — tap to show" onclick="toggleExamVisibility('${ex.id}')" class="nh-pl-btn nh-pl-hid">🙈</button>`
+            : `<button type="button" title="Visible — tap to hide" aria-label="Visible — tap to hide" onclick="toggleExamVisibility('${ex.id}')" class="nh-pl-btn nh-pl-vis">👁️</button>`;
 
         listEl.innerHTML += `
-            <div class="p-3.5 bg-white rounded-xl border ${isEditingThis ? 'border-2 border-amber-400 bg-amber-50/30' : 'border-slate-200'} flex flex-wrap justify-between items-center gap-2">
-                <div>
-                    <span class="bg-teal-100 text-teal-800 text-[10px] font-en font-bold px-2 py-0.5 rounded">${ex.cat}</span>
-                    <h5 class="font-bold ${isHidden ? 'text-slate-400 line-through' : 'text-slate-800'} text-sm inline ml-1.5">${ex.title}</h5>
-                    <span class="text-xs text-slate-500 font-en ml-2">(${nhExamQCount(ex)} Qs • ${isHidden ? 'Hidden' : 'Live'})</span>
+            <div class="nh-pl-row${isEditingThis ? ' nh-pl-editing' : ''}">
+                <div class="nh-pl-main">
+                    <div class="nh-pl-top">
+                        <span class="nh-pl-chip">${ex.cat}</span>
+                        <span class="nh-pl-title${isHidden ? ' nh-pl-off' : ''}">${ex.title}</span>
+                    </div>
+                    <div class="nh-pl-sub">${nhExamQCount(ex)} Qs • ${isHidden ? 'Hidden' : 'Live'}</div>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 font-en">
+                <div class="nh-pl-actions">
                     ${visibilityBtn}
-                    <button type="button" onclick="editSavedExam('${ex.id}')" class="bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1.5 rounded-lg text-xs font-extrabold shadow-2xs transition">✏️ Edit</button>
-                    <button type="button" onclick="copySavedExamLink('${ex.id}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3 py-1.5 rounded-lg text-xs font-bold">🔗 Link</button>
-                    <button type="button" onclick="deleteExam('${ex.id}')" class="bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-3 py-1.5 rounded-lg text-xs font-bold">🗑️ Delete</button>
+                    <button type="button" title="Edit" aria-label="Edit" onclick="editSavedExam('${ex.id}')" class="nh-pl-btn nh-pl-edit">✏️</button>
+                    <button type="button" title="Copy link" aria-label="Copy link" onclick="copySavedExamLink('${ex.id}')" class="nh-pl-btn nh-pl-link">🔗</button>
+                    <button type="button" title="Delete" aria-label="Delete" onclick="deleteExam('${ex.id}')" class="nh-pl-btn nh-pl-del">🗑️</button>
                 </div>
             </div>
         `;
