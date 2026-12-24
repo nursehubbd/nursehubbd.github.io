@@ -4840,12 +4840,11 @@ function renderAdminResults() {
                     <tr>
                         <td style="text-align:center;font-weight:bold;">${idx + 1}</td>
                         <td style="font-weight:bold;">${r.name || '-'}</td>
-                        <td style="text-align:center;">${r.session || '-'}</td>
-                        <td>${r.course || '-'}</td>
+                        <td>${(r.session && r.course && r.session !== r.course) ? r.session + ' • ' + r.course : (r.session || r.course || '-')}</td>
                         <td>${r.examTitle || '-'}</td>
                         <td style="text-align:center;font-weight:bold;color:#0f766e;">${sanitizeInput(r.score ?? '-')}</td>
                         <td style="text-align:center;">${sanitizeInput(r.timeTaken || '-')}</td>
-                        <td style="text-align:center;font-size:11px;">${sanitizeInput(r.date || '-')}</td>
+                        <td style="text-align:center;font-size:12.5px;">${sanitizeInput(r.date || '-')}</td>
                     </tr>
                 `;
             });
@@ -4862,25 +4861,28 @@ function renderAdminResults() {
                     <meta charset="UTF-8">
                     <title>${sheetTitle} - NurseHub BD</title>
                     <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; color: #1e293b; }
-                        h2 { margin: 0 0 4px 0; color: #115e59; text-align: center; }
-                        p { margin: 0 0 14px 0; font-size: 12px; color: #475569; text-align: center; }
-                        table { width: 100%; border-collapse: collapse; font-size: 12px; }
-                        th { background: #115e59; color: #fff; padding: 8px; border: 1px solid #0f172a; }
-                        td { padding: 7px 8px; border: 1px solid #cbd5e1; }
-                        tr:nth-child(even) { background: #f8fafc; }
+                        @page { size: A4 landscape; margin: 10mm; }
+                        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                        body { font-family: Arial, sans-serif; margin: 0; padding: 0; color: #1e293b; }
+                        .band { background: linear-gradient(90deg,#0b2a4a,#0f766e); color:#fff; padding: 16px 20px; border-radius: 10px; text-align:center; margin-bottom: 14px; }
+                        .band h2 { margin: 0 0 5px 0; font-size: 24px; letter-spacing:.3px; }
+                        .band p { margin: 0; font-size: 13px; color:#ccfbf1; }
+                        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+                        th { background: #0b2a4a; color: #fff; padding: 11px 10px; border: 1px solid #0b2a4a; font-size:13px; text-transform:uppercase; letter-spacing:.4px; }
+                        td { padding: 10px; border: 1px solid #cbd5e1; vertical-align: middle; }
+                        tbody tr:nth-child(even) { background: #f1f5f9; }
+                        .foot { margin-top:12px; font-size:11px; color:#64748b; text-align:center; }
                     </style>
                 </head>
                 <body>
-                    <h2>NurseHub BD — Official Exam Result Sheet</h2>
-                    <p><b>Exam:</b> ${sheetTitle} • <b>Total Candidates:</b> ${indexedList.length} • <b>Order:</b> ${sortMode === 'merit' ? 'Merit List' : 'Latest Submitted'}</p>
+                    <div class="band"><h2>NurseHub BD — Official Exam Result Sheet</h2>
+                    <p><b>Exam:</b> ${sheetTitle} &nbsp;•&nbsp; <b>Total Candidates:</b> ${indexedList.length} &nbsp;•&nbsp; <b>Order:</b> ${sortMode === 'merit' ? 'Merit List' : 'Latest Submitted'}</p></div>
                     <table>
                         <thead>
                             <tr>
                                 <th>${sortMode === 'merit' ? 'Rank' : 'SL'}</th>
                                 <th>Candidate Name</th>
-                                <th>Session</th>
-                                <th>Course</th>
+                                <th>Session / College</th>
                                 <th>Exam Title</th>
                                 <th>Score</th>
                                 <th>Time</th>
@@ -4889,6 +4891,7 @@ function renderAdminResults() {
                         </thead>
                         <tbody>${rows}</tbody>
                     </table>
+                    <div class="foot">NurseHub BD • Learn • Share • Grow</div>
                     <script>window.onload = function(){ window.print(); };<\/script>
                 </body>
                 </html>
