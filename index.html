@@ -4559,29 +4559,30 @@ function renderAdminResults() {
             renderAdminResults();
         }
 
-        function downloadResultSheetPNG() {
+        async function downloadResultSheetPNG() {
             const { indexedList, selectedExam, sortMode } = getCleanFilteredResults();
             if (indexedList.length === 0) {
                 alert("⚠️ ডাউনলোড করার মতো কোনো রেজাল্ট পাওয়া যায়নি!");
                 return;
             }
 
-            const W = 1080, M = 36, CW = W - M * 2;
+            // A4 portrait at 300 DPI: 210 x 297 mm = 2480 x 3508 px.
+            // Maximum 25 candidates per page so the text stays readable
+            // even with 100-200 candidates; extra pages download as
+            // separate Page1, Page2, ... PNG files.
+            const PER_PAGE = 25;
+            const pageCount = Math.ceil(indexedList.length / PER_PAGE);
+            const W = 2480, H = 3508, M = 110, CW = W - M * 2;
             const cols = [
-                { key: 'rank', title: sortMode === 'merit' ? 'Rank' : 'SL', w: 90, align: 'center' },
-                { key: 'name', title: 'Candidate', w: 300, align: 'left' },
-                { key: 'college', title: 'College', w: 330, align: 'left' },
-                { key: 'score', title: 'Score', w: 160, align: 'center' },
-                { key: 'time', title: 'Time', w: 128, align: 'center' }
+                { key: 'rank', title: sortMode === 'merit' ? 'Rank' : 'SL', w: 200, align: 'center' },
+                { key: 'name', title: 'Candidate', w: 680, align: 'left' },
+                { key: 'college', title: 'College', w: 820, align: 'left' },
+                { key: 'score', title: 'Score', w: 330, align: 'center' },
+                { key: 'time', title: 'Time', w: 230, align: 'center' }
             ];
             const FONT = 'Arial, "Hind Siliguri", sans-serif';
-            const nameFont = '700 27px ' + FONT;
-            const collegeFont = '400 24px ' + FONT;
-
             const measure = document.createElement('canvas').getContext('2d');
 
-            // Wrap text to a pixel width; breaks over-long words by character
-            // and ellipsizes beyond maxLines.
             function wrapText(text, font, maxWidth, maxLines) {
                 measure.font = font;
                 const words = String(text == null ? '-' : text).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
@@ -4614,158 +4615,162 @@ function renderAdminResults() {
             }
 
             const sheetTitle = selectedExam === 'ALL' ? 'All Online Exams — Combined Result Sheet' : selectedExam;
-            const examLines = wrapText(sheetTitle, '600 24px ' + FONT, CW - 80, 2);
-            const headerH = 92 + examLines.length * 32 + 40;
-            const tableHeadH = 58, footerH = 64, gap = 24;
+            const examLines = wrapText(sheetTitle, '600 52px ' + FONT, CW - 160, 2);
+            const headerH = 190 + examLines.length * 68 + 84;
+            const tableHeadH = 112, footerH = 110, gap = 36;
+            const rowsAreaH = H - M * 2 - headerH - gap - tableHeadH - footerH;
+            // Same row height/font on every page, based on a full page
+            // (or the total when there is only one partly-filled page).
+            const rowH = Math.min(205, rowsAreaH / Math.min(PER_PAGE, indexedList.length));
+            const nameSize = Math.min(58, rowH * 0.38);
+            const collegeSize = Math.min(52, rowH * 0.34);
+            const nameFont = '700 ' + nameSize + 'px ' + FONT;
+            const collegeFont = '400 ' + collegeSize + 'px ' + FONT;
+            const nameLineH = nameSize * 1.22, collegeLineH = collegeSize * 1.22;
 
             const rows = indexedList.map(({ item: r }, idx) => {
                 const college = (r.session && r.course && r.session !== r.course)
                     ? r.session + ' • ' + r.course
                     : (r.session || r.course || '-');
-                const nameLines = wrapText(r.name || '-', nameFont, cols[1].w - 28, 2);
-                const collegeLines = wrapText(college, collegeFont, cols[2].w - 28, 4);
-                const h = Math.max(86,
-                    nameLines.length * 34 + 36,
-                    collegeLines.length * 32 + 36);
                 return {
                     rank: String(idx + 1),
-                    nameLines, collegeLines,
+                    nameLines: wrapText(r.name || '-', nameFont, cols[1].w - 56, 2),
+                    collegeLines: wrapText(college, collegeFont, cols[2].w - 56, 2),
                     score: String(r.score == null ? '-' : r.score),
                     time: String(r.timeTaken || '-'),
-                    h
+                    h: rowH
                 };
             });
 
-            const H = M + headerH + gap + tableHeadH +
-                rows.reduce((sum, r) => sum + r.h, 0) + footerH + M;
-            const canvas = document.createElement('canvas');
-            canvas.width = W;
-            canvas.height = H;
-            const ctx = canvas.getContext('2d');
+            function renderPage(pageIndex) {
+                const pageRows = rows.slice(pageIndex * PER_PAGE, (pageIndex + 1) * PER_PAGE);
+                const canvas = document.createElement('canvas');
+                canvas.width = W;
+                canvas.height = H;
+                const ctx = canvas.getContext('2d');
 
-            function roundRect(x, y, w, h, r) {
-                ctx.beginPath();
-                ctx.moveTo(x + r, y);
-                ctx.arcTo(x + w, y, x + w, y + h, r);
-                ctx.arcTo(x + w, y + h, x, y + h, r);
-                ctx.arcTo(x, y + h, x, y, r);
-                ctx.arcTo(x, y, x + w, y, r);
-                ctx.closePath();
-            }
+                function roundRect(x, y, w, h, r) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.arcTo(x + w, y, x + w, y + h, r);
+                    ctx.arcTo(x + w, y + h, x, y + h, r);
+                    ctx.arcTo(x, y + h, x, y, r);
+                    ctx.arcTo(x, y, x + w, y, r);
+                    ctx.closePath();
+                }
 
-            // Page background
-            ctx.fillStyle = '#f2f6fa';
-            ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = '#f2f6fa';
+                ctx.fillRect(0, 0, W, H);
 
-            // Header band
-            const grad = ctx.createLinearGradient(M, 0, M + CW, 0);
-            grad.addColorStop(0, '#0b2a4a');
-            grad.addColorStop(1, '#0f766e');
-            ctx.fillStyle = grad;
-            roundRect(M, M, CW, headerH, 24);
-            ctx.fill();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '800 40px ' + FONT;
-            ctx.fillText('NurseHub BD — Official Exam Result Sheet', W / 2, M + 46);
-            ctx.fillStyle = '#ccfbf1';
-            ctx.font = '600 24px ' + FONT;
-            examLines.forEach((line, i) => {
-                ctx.fillText(line, W / 2, M + 92 + i * 32 + 16);
-            });
-            ctx.font = '600 23px ' + FONT;
-            ctx.fillStyle = '#ffffff';
-            ctx.fillText('Total Candidates: ' + indexedList.length +
-                '   •   Order: ' + (sortMode === 'merit' ? 'Merit List' : 'Latest Submitted'),
-                W / 2, M + headerH - 24);
+                const grad = ctx.createLinearGradient(M, 0, M + CW, 0);
+                grad.addColorStop(0, '#0b2a4a');
+                grad.addColorStop(1, '#0f766e');
+                ctx.fillStyle = grad;
+                roundRect(M, M, CW, headerH, 48);
+                ctx.fill();
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '800 86px ' + FONT;
+                ctx.fillText('NurseHub BD — Official Exam Result Sheet', W / 2, M + 96);
+                ctx.fillStyle = '#ccfbf1';
+                ctx.font = '600 52px ' + FONT;
+                examLines.forEach((line, i) => {
+                    ctx.fillText(line, W / 2, M + 190 + i * 68 + 34);
+                });
+                ctx.font = '600 50px ' + FONT;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('Total Candidates: ' + indexedList.length +
+                    '   •   Order: ' + (sortMode === 'merit' ? 'Merit List' : 'Latest Submitted') +
+                    (pageCount > 1 ? '   •   Page ' + (pageIndex + 1) + ' of ' + pageCount : ''),
+                    W / 2, M + headerH - 48);
 
-            // Table header
-            let y = M + headerH + gap;
-            ctx.fillStyle = '#0b2a4a';
-            ctx.fillRect(M, y, CW, tableHeadH);
-            ctx.fillStyle = '#ffffff';
-            ctx.font = '700 23px ' + FONT;
-            let x = M;
-            cols.forEach(col => {
-                ctx.textAlign = col.align;
-                ctx.fillText(col.title.toUpperCase(),
-                    col.align === 'left' ? x + 14 : x + col.w / 2, y + tableHeadH / 2 + 1);
-                x += col.w;
-            });
-            y += tableHeadH;
+                let y = M + headerH + gap;
+                ctx.fillStyle = '#0b2a4a';
+                ctx.fillRect(M, y, CW, tableHeadH);
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 50px ' + FONT;
+                let x = M;
+                cols.forEach(col => {
+                    ctx.textAlign = col.align;
+                    ctx.fillText(col.title.toUpperCase(),
+                        col.align === 'left' ? x + 28 : x + col.w / 2, y + tableHeadH / 2 + 2);
+                    x += col.w;
+                });
+                y += tableHeadH;
 
-            // Rows
-            rows.forEach((row, i) => {
-                ctx.fillStyle = i % 2 ? '#eef4f8' : '#ffffff';
-                ctx.fillRect(M, y, CW, row.h);
-                ctx.strokeStyle = '#cbd5e1';
-                ctx.lineWidth = 1;
-                ctx.strokeRect(M + 0.5, y + 0.5, CW - 1, row.h - 1);
+                pageRows.forEach((row, i) => {
+                    const globalIndex = pageIndex * PER_PAGE + i;
+                    ctx.fillStyle = globalIndex % 2 ? '#eef4f8' : '#ffffff';
+                    ctx.fillRect(M, y, CW, row.h);
+                    ctx.strokeStyle = '#cbd5e1';
+                    ctx.lineWidth = 2;
+                    ctx.strokeRect(M + 1, y + 1, CW - 2, row.h - 2);
 
-                const midY = y + row.h / 2;
-                let cx = M;
+                    const midY = y + row.h / 2;
+                    let cx = M;
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#64748b';
+                    ctx.font = '700 ' + Math.min(56, rowH * 0.36) + 'px ' + FONT;
+                    ctx.fillText(row.rank, cx + cols[0].w / 2, midY);
+                    cx += cols[0].w;
+
+                    ctx.textAlign = 'left';
+                    ctx.fillStyle = '#1e293b';
+                    ctx.font = nameFont;
+                    row.nameLines.forEach((line, li) => {
+                        ctx.fillText(line, cx + 28,
+                            midY + (li - (row.nameLines.length - 1) / 2) * nameLineH);
+                    });
+                    cx += cols[1].w;
+
+                    ctx.fillStyle = '#334155';
+                    ctx.font = collegeFont;
+                    row.collegeLines.forEach((line, li) => {
+                        ctx.fillText(line, cx + 28,
+                            midY + (li - (row.collegeLines.length - 1) / 2) * collegeLineH);
+                    });
+                    cx += cols[2].w;
+
+                    ctx.textAlign = 'center';
+                    ctx.fillStyle = '#0f766e';
+                    let scoreSize = Math.min(62, rowH * 0.40);
+                    ctx.font = '800 ' + scoreSize + 'px ' + FONT;
+                    while (scoreSize > 18 && ctx.measureText(row.score).width > cols[3].w - 32) {
+                        scoreSize -= 2;
+                        ctx.font = '800 ' + scoreSize + 'px ' + FONT;
+                    }
+                    ctx.fillText(row.score, cx + cols[3].w / 2, midY);
+                    cx += cols[3].w;
+
+                    ctx.fillStyle = '#334155';
+                    ctx.font = '600 ' + Math.min(54, rowH * 0.36) + 'px ' + FONT;
+                    ctx.fillText(row.time, cx + cols[4].w / 2, midY);
+
+                    ctx.strokeStyle = '#e2e8f0';
+                    let dx = M;
+                    cols.slice(0, -1).forEach(col => {
+                        dx += col.w;
+                        ctx.beginPath();
+                        ctx.moveTo(dx + 1, y);
+                        ctx.lineTo(dx + 1, y + row.h);
+                        ctx.stroke();
+                    });
+
+                    y += row.h;
+                });
 
                 ctx.textAlign = 'center';
                 ctx.fillStyle = '#64748b';
-                ctx.font = '700 26px ' + FONT;
-                ctx.fillText(row.rank, cx + cols[0].w / 2, midY);
-                cx += cols[0].w;
+                ctx.font = '600 48px ' + FONT;
+                ctx.fillText('NurseHub BD • Learn • Share • Grow' +
+                    (pageCount > 1 ? '   •   Page ' + (pageIndex + 1) + ' of ' + pageCount : ''),
+                    W / 2, H - M - footerH / 2);
+                return canvas;
+            }
 
-                ctx.textAlign = 'left';
-                ctx.fillStyle = '#1e293b';
-                ctx.font = nameFont;
-                row.nameLines.forEach((line, li) => {
-                    ctx.fillText(line, cx + 14,
-                        midY + (li - (row.nameLines.length - 1) / 2) * 34);
-                });
-                cx += cols[1].w;
-
-                ctx.fillStyle = '#334155';
-                ctx.font = collegeFont;
-                row.collegeLines.forEach((line, li) => {
-                    ctx.fillText(line, cx + 14,
-                        midY + (li - (row.collegeLines.length - 1) / 2) * 32);
-                });
-                cx += cols[2].w;
-
-                ctx.textAlign = 'center';
-                ctx.fillStyle = '#0f766e';
-                let scoreSize = 28;
-                ctx.font = '800 ' + scoreSize + 'px ' + FONT;
-                while (scoreSize > 20 && ctx.measureText(row.score).width > cols[3].w - 16) {
-                    scoreSize -= 2;
-                    ctx.font = '800 ' + scoreSize + 'px ' + FONT;
-                }
-                ctx.fillText(row.score, cx + cols[3].w / 2, midY);
-                cx += cols[3].w;
-
-                ctx.fillStyle = '#334155';
-                ctx.font = '600 25px ' + FONT;
-                ctx.fillText(row.time, cx + cols[4].w / 2, midY);
-
-                // Column dividers
-                ctx.strokeStyle = '#e2e8f0';
-                let dx = M;
-                cols.slice(0, -1).forEach(col => {
-                    dx += col.w;
-                    ctx.beginPath();
-                    ctx.moveTo(dx + 0.5, y);
-                    ctx.lineTo(dx + 0.5, y + row.h);
-                    ctx.stroke();
-                });
-
-                y += row.h;
-            });
-
-            // Footer
-            ctx.textAlign = 'center';
-            ctx.fillStyle = '#64748b';
-            ctx.font = '600 22px ' + FONT;
-            ctx.fillText('NurseHub BD • Learn • Share • Grow', W / 2, y + footerH / 2);
-
-            const fileName = 'NurseHub_Result_Sheet.png';
-            const save = (href) => {
+            const save = (href, fileName) => {
                 const a = document.createElement('a');
                 a.href = href;
                 a.download = fileName;
@@ -4773,15 +4778,28 @@ function renderAdminResults() {
                 a.click();
                 a.remove();
             };
-            if (canvas.toBlob) {
-                canvas.toBlob(blob => {
-                    if (!blob) { save(canvas.toDataURL('image/png')); return; }
-                    const url = URL.createObjectURL(blob);
-                    save(url);
-                    setTimeout(() => URL.revokeObjectURL(url), 4000);
-                }, 'image/png');
-            } else {
-                save(canvas.toDataURL('image/png'));
+            const delay = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+            // Download pages one after another with a short gap, so the
+            // browser treats them as separate user-requested downloads.
+            for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+                const canvas = renderPage(pageIndex);
+                const fileName = pageCount === 1
+                    ? 'NurseHub_Result_Sheet_A4.png'
+                    : 'NurseHub_Result_Sheet_A4_Page' + (pageIndex + 1) + '.png';
+                if (canvas.toBlob) {
+                    const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                    if (blob) {
+                        const url = URL.createObjectURL(blob);
+                        save(url, fileName);
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    } else {
+                        save(canvas.toDataURL('image/png'), fileName);
+                    }
+                } else {
+                    save(canvas.toDataURL('image/png'), fileName);
+                }
+                if (pageIndex < pageCount - 1) await delay(700);
             }
         }
 
@@ -4793,50 +4811,37 @@ function renderAdminResults() {
             }
 
             const sheetTitle = selectedExam === 'ALL' ? 'All Online Exams — Combined Result Sheet' : selectedExam;
-            let rows = '';
-            indexedList.forEach(({ item: r }, idx) => {
-                rows += `
+            // Same paging as the PNG: maximum 25 candidates per A4 page,
+            // fixed readable font instead of shrinking for 100-200 rows.
+            const PER_PAGE = 25;
+            const pageCount = Math.ceil(indexedList.length / PER_PAGE);
+            let pages = '';
+            for (let pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+                let rows = '';
+                indexedList.slice(pageIndex * PER_PAGE, (pageIndex + 1) * PER_PAGE)
+                    .forEach(({ item: r }, i) => {
+                        const idx = pageIndex * PER_PAGE + i;
+                        const college = (r.session && r.course && r.session !== r.course)
+                            ? r.session + ' • ' + r.course
+                            : (r.session || r.course || '-');
+                        rows += `
                     <tr>
                         <td style="text-align:center;font-weight:bold;">${idx + 1}</td>
-                        <td style="font-weight:bold;">${r.name || '-'}</td>
-                        <td>${(r.session && r.course && r.session !== r.course) ? r.session + ' • ' + r.course : (r.session || r.course || '-')}</td>
-                        <td>${r.examTitle || '-'}</td>
+                        <td style="font-weight:bold;">${sanitizeInput(r.name || '-')}</td>
+                        <td>${sanitizeInput(college)}</td>
+                        <td>${sanitizeInput(r.examTitle || '-')}</td>
                         <td style="text-align:center;font-weight:bold;color:#0f766e;">${sanitizeInput(r.score ?? '-')}</td>
                         <td style="text-align:center;">${sanitizeInput(r.timeTaken || '-')}</td>
-                        <td style="text-align:center;font-size:12.5px;">${sanitizeInput(r.date || '-')}</td>
+                        <td style="text-align:center;font-size:9.5px;">${sanitizeInput(r.date || '-')}</td>
                     </tr>
                 `;
-            });
-
-            const printWin = window.open('', '_blank');
-            if (!printWin) {
-                window.print();
-                return;
-            }
-            printWin.document.write(`
-                <!DOCTYPE html>
-                <html>
-                <head>
-                    <meta charset="UTF-8">
-                    <title>${sheetTitle} - NurseHub BD</title>
-                    <style>
-                        @page { size: A4 landscape; margin: 10mm; }
-                        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-                        body { font-family: Arial, sans-serif; margin: 0; padding: 0; color: #1e293b; }
-                        .band { background: linear-gradient(90deg,#0b2a4a,#0f766e); color:#fff; padding: 16px 20px; border-radius: 10px; text-align:center; margin-bottom: 14px; }
-                        .band h2 { margin: 0 0 5px 0; font-size: 24px; letter-spacing:.3px; }
-                        .band p { margin: 0; font-size: 13px; color:#ccfbf1; }
-                        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-                        th { background: #0b2a4a; color: #fff; padding: 11px 10px; border: 1px solid #0b2a4a; font-size:13px; text-transform:uppercase; letter-spacing:.4px; }
-                        td { padding: 10px; border: 1px solid #cbd5e1; vertical-align: middle; }
-                        tbody tr:nth-child(even) { background: #f1f5f9; }
-                        .foot { margin-top:12px; font-size:11px; color:#64748b; text-align:center; }
-                    </style>
-                </head>
-                <body>
+                    });
+                pages += `
+                <div class="page">
                     <div class="band"><h2>NurseHub BD — Official Exam Result Sheet</h2>
-                    <p><b>Exam:</b> ${sheetTitle} &nbsp;•&nbsp; <b>Total Candidates:</b> ${indexedList.length} &nbsp;•&nbsp; <b>Order:</b> ${sortMode === 'merit' ? 'Merit List' : 'Latest Submitted'}</p></div>
+                    <p><b>Exam:</b> ${sanitizeInput(sheetTitle)} &nbsp;•&nbsp; <b>Total Candidates:</b> ${indexedList.length} &nbsp;•&nbsp; <b>Order:</b> ${sortMode === 'merit' ? 'Merit List' : 'Latest Submitted'}${pageCount > 1 ? ' &nbsp;•&nbsp; <b>Page ' + (pageIndex + 1) + ' of ' + pageCount + '</b>' : ''}</p></div>
                     <table>
+                        <colgroup><col style="width:7%"><col style="width:22%"><col style="width:24%"><col style="width:22%"><col style="width:10%"><col style="width:8%"><col style="width:7%"></colgroup>
                         <thead>
                             <tr>
                                 <th>${sortMode === 'merit' ? 'Rank' : 'SL'}</th>
@@ -4850,7 +4855,42 @@ function renderAdminResults() {
                         </thead>
                         <tbody>${rows}</tbody>
                     </table>
-                    <div class="foot">NurseHub BD • Learn • Share • Grow</div>
+                    <div class="foot">NurseHub BD • Learn • Share • Grow${pageCount > 1 ? ' &nbsp;•&nbsp; Page ' + (pageIndex + 1) + ' of ' + pageCount : ''}</div>
+                </div>
+                `;
+            }
+
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                window.print();
+                return;
+            }
+            printWin.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <meta charset="UTF-8">
+                    <title>${sanitizeInput(sheetTitle)} - NurseHub BD</title>
+                    <style>
+                        @page { size: A4 portrait; margin: 10mm; }
+                        * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                        body { font-family: Arial, sans-serif; margin: 0; padding: 0; color: #1e293b; }
+                        .page { page-break-after: always; break-after: page; }
+                        .page:last-child { page-break-after: auto; break-after: auto; }
+                        .band { background: linear-gradient(90deg,#0b2a4a,#0f766e); color:#fff; padding: 12px 16px; border-radius: 10px; text-align:center; margin-bottom: 10px; }
+                        .band h2 { margin: 0 0 4px 0; font-size: 22px; letter-spacing:.3px; }
+                        .band p { margin: 0; font-size: 12px; line-height: 1.35; color:#ccfbf1; }
+                        table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 10.5px; line-height: 1.25; }
+                        thead { display: table-header-group; }
+                        tr { page-break-inside: avoid; break-inside: avoid; }
+                        th { background: #0b2a4a; color: #fff; padding: 6px; border: 1px solid #0b2a4a; font-size:11px; text-transform:uppercase; letter-spacing:.4px; overflow-wrap: break-word; }
+                        td { padding: 4px 6px; border: 1px solid #cbd5e1; vertical-align: middle; overflow-wrap: break-word; }
+                        tbody tr:nth-child(even) { background: #f1f5f9; }
+                        .foot { margin-top:8px; font-size:11px; color:#64748b; text-align:center; }
+                    </style>
+                </head>
+                <body>
+                    ${pages}
                     <script>window.onload = function(){ window.print(); };<\/script>
                 </body>
                 </html>
