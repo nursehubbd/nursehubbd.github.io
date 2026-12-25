@@ -175,10 +175,30 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
         }
     body{background:#f2f6fa}.active-nav{background:#14b8a6!important;color:#04211d!important;font-weight:800}
     #home-exam-playlist-container{gap:10px}
-#home-exam-playlist-container>div{padding:14px 16px!important;border-radius:16px}
 #home{--x:1}
 </style>
-<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}.nh-calc-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-calc-tile:hover{border-color:#2dd4bf}.nh-calc-tile.nh-calc-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}[data-pg-section],[data-calc-section]{scroll-margin-top:132px}@media(min-width:768px){[data-pg-section],[data-calc-section]{scroll-margin-top:84px}}</style><script>window.nhPgShow=function(key,scroll){var target=null;document.querySelectorAll('[data-pg-section]').forEach(function(el){var on=el.getAttribute('data-pg-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-pg-tile').forEach(function(b){b.classList.toggle('nh-pg-active',b.getAttribute('data-pg')===key);});if(scroll&&target){requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script><script>window.nhCalcShow=function(key,scroll){var target=null;document.querySelectorAll('[data-calc-section]').forEach(function(el){var on=el.getAttribute('data-calc-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-calc-tile').forEach(function(b){b.classList.toggle('nh-calc-active',b.getAttribute('data-calc')===key);});if(scroll&&target){requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script></head>
+<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}.nh-calc-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-calc-tile:hover{border-color:#2dd4bf}.nh-calc-tile.nh-calc-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}[data-pg-section],[data-calc-section]{scroll-margin-top:132px}@media(min-width:768px){[data-pg-section],[data-calc-section]{scroll-margin-top:84px}}</style><script>window.nhPgShow=function(key,scroll){var target=null;document.querySelectorAll('[data-pg-section]').forEach(function(el){var on=el.getAttribute('data-pg-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-pg-tile').forEach(function(b){b.classList.toggle('nh-pg-active',b.getAttribute('data-pg')===key);});if(scroll&&target){requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script><script>window.nhCalcShow=function(key,scroll){var target=null;document.querySelectorAll('[data-calc-section]').forEach(function(el){var on=el.getAttribute('data-calc-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-calc-tile').forEach(function(b){b.classList.toggle('nh-calc-active',b.getAttribute('data-calc')===key);});if(scroll&&target){requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script>
+<style>
+.nh-exam-choose{display:flex;flex-direction:column;gap:8px}
+.nh-choose-grid{display:grid;grid-template-columns:1fr;gap:8px}
+@media(min-width:640px){.nh-choose-grid{grid-template-columns:1fr 1fr 1fr}.nh-choose-grid.nh-choose-single{grid-template-columns:1fr}}
+.nh-choose-field label{display:block;font-size:11px;font-weight:800;color:#475569;margin:0 0 4px 2px;font-family:inherit}
+.nh-choose-field select{width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc;font-size:13.5px;font-weight:750;color:#0f172a;font-family:inherit;cursor:pointer}
+.nh-choose-field select:focus{outline:none;border-color:#0f766e;background:#fff;box-shadow:0 0 0 3px rgba(15,118,110,.15)}
+.nh-choose-list{border:1px solid #dbe7e4;border-radius:14px;background:#fff;overflow:hidden}
+.nh-choose-empty{padding:18px 14px;text-align:center;font-size:13px;font-weight:750;color:#0f766e;background:#f0fdfa}
+.nh-exam-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid #f1f5f9}
+.nh-exam-row:last-child{border-bottom:0}
+.nh-exam-row:hover{background:#f8fafc}
+.nh-exam-row-main{flex:1;min-width:0}
+.nh-exam-row-title{font-size:13px;font-weight:750;color:#1e293b;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nh-exam-row-meta{font-size:11px;color:#64748b;font-weight:650;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh-exam-row-topic{color:#4338ca;font-weight:800}
+.nh-exam-start{flex:0 0 auto;background:#0f766e;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
+.nh-exam-start:hover{background:#115e59}
+@media(max-width:480px){.nh-exam-start{padding:7px 10px}}
+</style>
+</head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
 
 <nav class="text-white shadow-lg sticky top-0 z-50" style="background:linear-gradient(90deg,#081426,#0b2748 55%,#0d3b4c)">
@@ -296,96 +316,18 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 </div>
 </div>
 </div>
-<div id="home-exams-section" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-teal-200">
-<div class="flex flex-wrap justify-between items-center gap-3 border-b border-slate-200 pb-4 mb-5">
+<div id="home-exams-section" class="bg-white p-3.5 md:p-5 rounded-2xl shadow-md border border-teal-200">
+<div class="flex flex-wrap justify-between items-center gap-2 border-b border-slate-200 pb-3 mb-3">
 <div>
-<span class="text-xs font-en font-bold uppercase text-teal-700 bg-teal-50 px-3 py-1 rounded-md border border-teal-200">Live Exam Portal</span>
-<h3 class="text-xl md:text-2xl font-bold text-slate-800 mt-2">Online Model Test</h3>
+<span class="text-[10px] font-en font-bold uppercase text-teal-700 bg-teal-50 px-2.5 py-0.5 rounded-md border border-teal-200">Live Exam Portal</span>
+<h3 class="text-lg md:text-xl font-bold text-slate-800 mt-1.5">Online Model Test</h3>
 <p class="text-sm text-slate-600 font-medium mt-0.5">পছন্দের বিষয় নির্বাচন করে নির্ধারিত সময়ের মধ্যে নিজের প্রস্তুতি যাচাই করুন</p>
 </div>
 <span id="home-exam-count" class="bg-slate-800 text-white text-xs font-en font-bold px-3.5 py-1.5 rounded-xl">Active Exams: —</span>
 </div>
 
-<div id="home-exam-playlist-container" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-<div onclick="openPlaylist('admission test')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer flex items-center justify-between group">
-<div class="flex items-center gap-3.5">
-<div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-🎯
-</div>
-<div>
-<span class="text-[10px] bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-en font-bold uppercase">Category</span>
-<h4 class="text-base font-extrabold text-slate-800 mt-1 font-en group-hover:text-teal-700 transition-colors">Admission Test</h4>
-<p class="text-xs text-slate-500 font-medium mt-0.5">📂 1 EXAM </p>
-</div>
-</div>
-<span class="text-teal-700 font-bold text-sm bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 group-hover:bg-teal-700 group-hover:text-white transition-all font-en">View ➔</span>
-</div>
-<div onclick="openPlaylist('bpsc')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer flex items-center justify-between group">
-<div class="flex items-center gap-3.5">
-<div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-💼
-</div>
-<div>
-<span class="text-[10px] bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-en font-bold uppercase">Category</span>
-<h4 class="text-base font-extrabold text-slate-800 mt-1 font-en group-hover:text-teal-700 transition-colors">BPSC</h4>
-<p class="text-xs text-slate-500 font-medium mt-0.5">📂 1 EXAM </p>
-</div>
-</div>
-<span class="text-teal-700 font-bold text-sm bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 group-hover:bg-teal-700 group-hover:text-white transition-all font-en">View ➔</span>
-</div>
-<div onclick="openPlaylist('academic')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer flex items-center justify-between group">
-<div class="flex items-center gap-3.5">
-<div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-📚
-</div>
-<div>
-<span class="text-[10px] bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-en font-bold uppercase">Category</span>
-<h4 class="text-base font-extrabold text-slate-800 mt-1 font-en group-hover:text-teal-700 transition-colors">Academic</h4>
-<p class="text-xs text-slate-500 font-medium mt-0.5">📂 1 EXAM </p>
-</div>
-</div>
-<span class="text-teal-700 font-bold text-sm bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 group-hover:bg-teal-700 group-hover:text-white transition-all font-en">View ➔</span>
-</div>
-<div onclick="openPlaylist('licensing')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer flex items-center justify-between group">
-<div class="flex items-center gap-3.5">
-<div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-🏥
-</div>
-<div>
-<span class="text-[10px] bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-en font-bold uppercase">Category</span>
-<h4 class="text-base font-extrabold text-slate-800 mt-1 font-en group-hover:text-teal-700 transition-colors">Licensing</h4>
-<p class="text-xs text-slate-500 font-medium mt-0.5">📂 1 EXAM </p>
-</div>
-</div>
-<span class="text-teal-700 font-bold text-sm bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 group-hover:bg-teal-700 group-hover:text-white transition-all font-en">View ➔</span>
-</div>
-</div>
-<div id="home-exam-items-container" class="hidden">
-<div class="flex items-center justify-between mb-4 bg-slate-50 p-3.5 rounded-xl border border-slate-200 shadow-sm">
-<button type="button" onclick="backToExamPlaylists()" class="flex items-center gap-2 bg-white border border-slate-300 hover:bg-slate-100 hover:border-slate-400 text-slate-800 font-bold px-4 py-2 rounded-lg text-sm transition-all shadow-sm font-en">
-<span class="text-base leading-none">⬅️</span> Back to Series
-</button>
-<h4 id="active-playlist-title" class="font-extrabold text-teal-900 text-sm md:text-base font-en hidden md:block tracking-tight bg-teal-100/50 px-3 py-1.5 rounded-lg border border-teal-200/50">📂 Admission Test Category Exams</h4>
-</div>
-<div id="home-exam-list" class="grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-<div class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-lg transition-all flex flex-col justify-between group">
-<div>
-<div class="flex justify-between items-start gap-2 mb-2">
-<span class="bg-slate-100 text-slate-600 text-[10px] font-en font-bold px-2 py-0.5 rounded uppercase"> </span>
-<span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md font-en font-bold shrink-0">No Neg</span>
-</div>
-<span class="inline-block text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-md mb-2 font-en">Mega Model Test-1</span>
-<h4 class="text-base font-extrabold text-slate-800 leading-snug mb-2 font-en group-hover:text-teal-700 transition-colors">নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭</h4>
-<div class="flex items-center gap-3 text-[11px] text-slate-500 font-en font-bold mb-4 bg-slate-50 p-2 rounded-lg border border-slate-100">
-<span>📋 100 Qs</span>
-<span>|</span>
-<span>⏱️ 60 Min</span>
-</div>
-</div>
-<button type="button" onclick="window.__nhOrigin='home';openExamFromHome('exam_1791311276282')" class="w-full bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 font-bold py-2.5 rounded-xl text-sm transition font-en">▶ Start Exam</button>
-</div>
-</div>
-</div>
+<div id="home-exam-playlist-container" class="nh-exam-choose"></div>
+<div id="home-exam-items-container" class="hidden"><div id="home-exam-list"></div><h4 id="active-playlist-title" class="hidden"></h4></div>
 </div>
 
 <div id="home-custom-tools-section" class="bg-white p-5 md:p-6 rounded-2xl shadow-md border border-indigo-200 hidden">
@@ -642,6 +584,7 @@ Start Exam ➡️
 </div>
 </div>
 
+<div id="exam-zone-list-wrap" class="max-w-xl mx-auto mt-4 bg-white rounded-2xl shadow-md border border-teal-200 p-3.5 md:p-4"><div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-extrabold text-slate-800">📚 সব Exam</h3><span class="text-[11px] font-bold text-slate-500">Category / Course / Year বেছে নিন</span></div><div id="exam-zone-list" class="nh-exam-choose"></div></div>
 <div id="active-exam-area" class="hidden">
 
 <div id="result-box" class="hidden mb-3 bg-white rounded-2xl shadow-2xl border border-teal-100 overflow-hidden">
@@ -2824,141 +2767,110 @@ function toggleExamVisibility(examId) {
 }
 
         let currentActivePlaylist = null;
+        const NH_COURSES=[
+            {key:'dn',title:'Diploma in Nursing Science & Midwifery',years:['1','2','3']},
+            {key:'dm',title:'Diploma in Midwifery',years:['1','2','3']},
+            {key:'bsc',title:'BSc in Nursing',years:['1','2','3','4']}
+        ];
+        const NH_CATS=['Academic','Admission','Licensing','BPSC'];
+        function nhExamClassify(ex){
+            const catRaw=String(ex.cat||'').trim();
+            const t=((ex.title||'')+' '+(ex.topicName||'')+' '+catRaw).toLowerCase();
+            let cat='Academic';
+            if(/admission/.test(t)) cat='Admission';
+            else if(/bpsc/.test(t)) cat='BPSC';
+            else if(/licensing|bnmc/.test(t)) cat='Licensing';
+            else if(catRaw && catRaw!=='Academic' && NH_CATS.indexOf(catRaw)>-1) cat=catRaw;
+            let course='dn', year='';
+            if(/\bbsc\b|b\.?sc\.? in nursing/.test(t)) course='bsc';
+            else if(/diploma in midwifery|\bdm\s?\d{3}\b/.test(t)) course='dm';
+            if(/1st|first year|\bd1\d\d\b|\bdm1\d\d\b/.test(t)) year='1';
+            else if(/2nd|second year|\bd2\d\d\b|\bdm2\d\d\b/.test(t)) year='2';
+            else if(/3rd|third year|\bd3\d\d\b|\bdm3\d\d\b|psychiatric/.test(t)) year='3';
+            else if(/4th|fourth year|\bd4\d\d\b/.test(t)) year='4';
+            return {cat:cat,course:course,year:year};
+        }
+        function nhEsc(x){return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+        window.__nhChoose=window.__nhChoose||{};
+        function nhChooseState(origin,exams){
+            let st=window.__nhChoose[origin];
+            if(!st){
+                const first=exams&&exams.length?nhExamClassify(exams[0]):{cat:'Academic',course:'dn',year:'2'};
+                st={cat:first.cat,course:first.course||'dn',year:first.year||'2'};
+                window.__nhChoose[origin]=st;
+            }
+            return st;
+        }
+        function nhYearLabel(y){return y==='1'?'1st Year':y==='2'?'2nd Year':y==='3'?'3rd Year':'4th Year';}
+        function nhExamChooseHtml(exams,origin){
+            const st=nhChooseState(origin,exams);
+            const course=NH_COURSES.find(function(c){return c.key===st.course;})||NH_COURSES[0];
+            if(course.years.indexOf(st.year)<0) st.year=course.years[0];
+            const matched=exams.filter(function(ex){
+                const c=nhExamClassify(ex);
+                if(c.cat!==st.cat) return false;
+                if(st.cat!=='Academic') return true;
+                return c.course===st.course && (!c.year || c.year===st.year);
+            });
+            let html='<div class="nh-choose-grid'+(st.cat==='Academic'?'':' nh-choose-single')+'">';
+            html+='<div class="nh-choose-field"><label>Category</label><select onchange="nhChooseChange(\''+origin+'\',\'cat\',this.value)">'
+                +NH_CATS.map(function(c){return '<option value="'+c+'"'+(st.cat===c?' selected':'')+'>'+c+'</option>';}).join('')
+                +'</select></div>';
+            if(st.cat==='Academic'){
+                html+='<div class="nh-choose-field"><label>Course</label><select onchange="nhChooseChange(\''+origin+'\',\'course\',this.value)">'
+                    +NH_COURSES.map(function(c){return '<option value="'+c.key+'"'+(st.course===c.key?' selected':'')+'>'+nhEsc(c.title)+'</option>';}).join('')
+                    +'</select></div>';
+                html+='<div class="nh-choose-field"><label>Year</label><select onchange="nhChooseChange(\''+origin+'\',\'year\',this.value)">'
+                    +course.years.map(function(y){return '<option value="'+y+'"'+(st.year===y?' selected':'')+'>'+nhYearLabel(y)+'</option>';}).join('')
+                    +'</select></div>';
+            }
+            html+='</div><div class="nh-choose-list">';
+            if(!matched.length){
+                html+='<div class="nh-choose-empty">'+(st.cat==='Academic'&&st.course==='bsc'
+                    ?'🎓 BSc in Nursing-এর exam শীঘ্রই আসবে'
+                    :'এই selection-এ এখনো কোনো exam নেই')+'</div>';
+            }
+            matched.forEach(function(ex){
+                const q=nhExamQCount(ex), neg=parseFloat(ex.negMark)||0;
+                html+='<div class="nh-exam-row"><div class="nh-exam-row-main">'
+                    +'<div class="nh-exam-row-title">'+nhEsc(ex.title)+'</div>'
+                    +'<div class="nh-exam-row-meta">'+(ex.topicName?'<span class="nh-exam-row-topic">'+nhEsc(ex.topicName)+'</span> • ':'')
+                    +'📋 '+q+' Qs • ⏱️ '+(ex.duration||q)+' Min • '+(neg>0?'Neg -'+neg:'No Neg')+'</div></div>'
+                    +'<button type="button" class="nh-exam-start" onclick="window.__nhOrigin=\''+origin+'\';openExamFromHome(\''+nhEsc(ex.id)+'\')">▶ Start</button></div>';
+            });
+            html+='</div>';
+            return html;
+        }
+        window.nhChooseChange=function(origin,field,value){
+            const exams=(typeof publishedExams!=='undefined'?publishedExams:[]).filter(function(e){return e.is_hidden!==1;});
+            const st=nhChooseState(origin,exams);
+            st[field]=value;
+            if(field==='course'){
+                const course=NH_COURSES.find(function(c){return c.key===value;})||NH_COURSES[0];
+                const yearsWithExam=exams.map(nhExamClassify).filter(function(c){return c.cat==='Academic'&&c.course===value&&c.year;}).map(function(c){return c.year;});
+                if(course.years.indexOf(st.year)<0 || (yearsWithExam.length && yearsWithExam.indexOf(st.year)<0))
+                    st.year=yearsWithExam.length?yearsWithExam[0]:course.years[0];
+            }
+            renderHomepageExams();
+        };
         function renderHomepageExams() {
-            const playlistContainer = document.getElementById('home-exam-playlist-container');
-            const itemsContainer = document.getElementById('home-exam-items-container');
-            const countBadge = document.getElementById('home-exam-count');
-            if (!playlistContainer || !countBadge) return;
-
-            const visibleExams = (typeof publishedExams !== 'undefined' ? publishedExams : []).filter(e => e.is_hidden !== 1);
-            countBadge.innerText = 'Active Exams: ' + visibleExams.length;
-
-            if (visibleExams.length === 0) {
-                playlistContainer.innerHTML = '<div class="col-span-full p-8 bg-teal-50/40 rounded-2xl text-center border border-teal-200"><p class="text-lg font-bold text-teal-900">🎓 নতুন Online Model Test শীঘ্রই শুরু হবে</p></div>';
+            const playlistContainer=document.getElementById('home-exam-playlist-container');
+            const zoneList=document.getElementById('exam-zone-list');
+            const countBadge=document.getElementById('home-exam-count');
+            const visibleExams=(typeof publishedExams!=='undefined'?publishedExams:[]).filter(e=>e.is_hidden!==1);
+            if(countBadge) countBadge.innerText='Active Exams: '+visibleExams.length;
+            if(!visibleExams.length){
+                const empty='<div class="p-5 bg-teal-50/40 rounded-xl text-center border border-teal-200"><p class="text-sm font-bold text-teal-900">🎓 নতুন Online Model Test শীঘ্রই শুরু হবে</p></div>';
+                if(playlistContainer) playlistContainer.innerHTML=empty;
+                if(zoneList) zoneList.innerHTML=empty;
                 return;
             }
-
-            if (window.currentActivePlaylist) {
-                renderSpecificPlaylist(window.currentActivePlaylist);
-                return;
-            }
-
-            playlistContainer.classList.remove('hidden');
-            if (itemsContainer) itemsContainer.classList.add('hidden');
-
-            // ক্যাটাগরিগুলোকে নিখুঁতভাবে গ্রুপ করার জন্য নরমালাইজ করা হচ্ছে
-            const grouped = {};
-            visibleExams.forEach(ex => {
-                let rawCat = ex.cat ? ex.cat.trim() : 'General';
-                // ক্যাটাগরির নাম ইউনিক রাখার জন্য মূল নাম সংরক্ষণ করা
-                let displayCat = rawCat;
-                let groupKey = rawCat.toLowerCase();
-
-                if (!grouped[groupKey]) {
-                    grouped[groupKey] = {
-                        cat: displayCat,
-                        exams: []
-                    };
-                }
-                grouped[groupKey].exams.push(ex);
-            });
-
-            let html = '';
-            Object.keys(grouped).forEach(groupKey => {
-                const group = grouped[groupKey];
-                const catName = group.cat;
-                let icon = catName.toLowerCase().includes('admission') ? '🎯' : catName.toLowerCase().includes('bpsc') ? '💼' : catName.toLowerCase().includes('licensing') ? '🏥' : '📚';
-                
-                html += `
-                <div onclick="openPlaylist('${groupKey}')" class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-md transition-all cursor-pointer flex items-center justify-between group">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-xl bg-teal-50 border border-teal-100 flex items-center justify-center text-2xl group-hover:scale-105 transition-transform">
-                            ${icon}
-                        </div>
-                        <div>
-                            <span class="text-[10px] bg-indigo-50 border border-indigo-100 text-indigo-700 px-2 py-0.5 rounded font-en font-bold uppercase">Category</span>
-                            <h4 class="text-base font-extrabold text-slate-800 mt-1 font-en group-hover:text-teal-700 transition-colors">${catName}</h4>
-                            <p class="text-xs text-slate-500 font-medium mt-0.5">📂 ${group.exams.length} EXAM </p>
-                        </div>
-                    </div>
-                    <span class="text-teal-700 font-bold text-sm bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200 group-hover:bg-teal-700 group-hover:text-white transition-all font-en">View ➔</span>
-                </div>
-                `;
-            });
-
-            playlistContainer.className = "grid md:grid-cols-2 lg:grid-cols-3 gap-4";
-            playlistContainer.innerHTML = html;
+            if(playlistContainer){playlistContainer.className='nh-exam-choose';playlistContainer.innerHTML=nhExamChooseHtml(visibleExams,'home');}
+            if(zoneList){zoneList.className='nh-exam-choose';zoneList.innerHTML=nhExamChooseHtml(visibleExams,'exam');}
         }
-
-        function openPlaylist(playlistKey) {
-            window.currentActivePlaylist = playlistKey;
-            renderHomepageExams();
-        }
-
-        function backToExamPlaylists() {
-            window.currentActivePlaylist = null;
-            renderHomepageExams();
-        }
-
-        function renderSpecificPlaylist(playlistKey) {
-            const playlistContainer = document.getElementById('home-exam-playlist-container');
-            const itemsContainer = document.getElementById('home-exam-items-container');
-            const homeList = document.getElementById('home-exam-list');
-            const titleEl = document.getElementById('active-playlist-title');
-            
-            if (!playlistContainer || !itemsContainer || !homeList) return;
-
-            const visibleExams = (typeof publishedExams !== 'undefined' ? publishedExams : []).filter(e => e.is_hidden !== 1);
-            const playlistExams = visibleExams.filter(ex => {
-                let rawCat = ex.cat ? ex.cat.trim().toLowerCase() : 'general';
-                return rawCat === playlistKey;
-            });
-
-            if (playlistExams.length === 0) {
-                backToExamPlaylists();
-                return;
-            }
-
-            const actualCatName = playlistExams[0].cat ? playlistExams[0].cat.trim() : 'General';
-            if (titleEl) {
-                titleEl.innerText = `📂 ${actualCatName} Category Exams`;
-            }
-
-            playlistContainer.classList.add('hidden');
-            itemsContainer.classList.remove('hidden');
-
-            let cards = '';
-            playlistExams.forEach(ex => {
-                const negVal = parseFloat(ex.negMark) || 0;
-                const qLen = nhExamQCount(ex);
-                const topicTag = ex.topicName ? `<span class="inline-block text-[11px] font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2.5 py-0.5 rounded-md mb-2 font-en">${ex.topicName}</span>` : '';
-                const negBadge = negVal > 0
-                    ? `<span class="text-[10px] text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-md font-en font-bold shrink-0">Neg: -${negVal}</span>`
-                    : `<span class="text-[10px] text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md font-en font-bold shrink-0">No Neg</span>`;
-
-                cards += `
-                    <div class="bg-white p-5 rounded-2xl border border-slate-200 hover:border-teal-500 hover:shadow-lg transition-all flex flex-col justify-between group">
-                        <div>
-                            <div class="flex justify-between items-start gap-2 mb-2">
-                                <span class="bg-slate-100 text-slate-600 text-[10px] font-en font-bold px-2 py-0.5 rounded uppercase"> </span>
-                                ${negBadge}
-                            </div>
-                            ${topicTag}
-                            <h4 class="text-base font-extrabold text-slate-800 leading-snug mb-2 font-en group-hover:text-teal-700 transition-colors">${ex.title}</h4>
-                            <div class="flex items-center gap-3 text-[11px] text-slate-500 font-en font-bold mb-4 bg-slate-50 p-2 rounded-lg border border-slate-100">
-                                <span>📋 ${qLen} Qs</span>
-                                <span>|</span>
-                                <span>⏱️ ${ex.duration || qLen} Min</span>
-                            </div>
-                        </div>
-                        <button type="button" onclick="window.__nhOrigin='home';openExamFromHome('${ex.id}')" class="w-full bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white border border-teal-200 font-bold py-2.5 rounded-xl text-sm transition font-en">▶ Start Exam</button>
-                    </div>
-                `;
-            });
-
-            homeList.innerHTML = cards;
-        }
-
+        function openPlaylist(playlistKey){window.currentActivePlaylist=playlistKey;renderHomepageExams();}
+        function backToExamPlaylists(){window.currentActivePlaylist=null;renderHomepageExams();}
+        function renderSpecificPlaylist(playlistKey){renderHomepageExams();}
 
         function injectAndExecuteCode(container, htmlString) {
             container.innerHTML = htmlString;
@@ -3081,7 +2993,7 @@ function toggleExamVisibility(examId) {
                 const negVal = parseFloat(found.negMark) || 0;
                 document.getElementById('special-link-text').innerText = `📌 ${found.cat} • ${nhExamQCount(found)} Questions • ${negVal > 0 ? 'Negative Marking: -' + negVal : 'No Negative Marking'}`;
             }
-            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display=(window.__nhOrigin==='home'||window.__nhOrigin==='deeplink')?'none':'';
+            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display=(window.__nhOrigin==='home'||window.__nhOrigin==='deeplink')?'none':''; var _zl2=document.getElementById('exam-zone-list-wrap'); if(_zl2&&window.__nhOrigin==='exam')_zl2.style.display='';
             var _form=document.getElementById('exam-registration');
             if (window.__nhInit) {
                 // Init only prepares the form; never switch tab or move it.
@@ -3258,7 +3170,7 @@ function toggleExamVisibility(examId) {
             const score = Number(snapshot.score) || 0;
             const percent = snapshot.percent != null ? Number(snapshot.percent) : (total ? Math.round(score / total * 100) : 0);
             document.getElementById('exam-registration').classList.add('hidden');
-            document.getElementById('active-exam-area').classList.remove('hidden');
+            document.getElementById('active-exam-area').classList.remove('hidden');var _zl=document.getElementById('exam-zone-list-wrap');if(_zl)_zl.style.display='none';
             document.getElementById('live-exam-paper-wrapper').classList.add('hidden');
             document.getElementById('top-submit-btn').classList.add('hidden');
             document.getElementById('bottom-submit-area').classList.add('hidden');
@@ -3392,7 +3304,7 @@ function toggleExamVisibility(examId) {
             window.__nhOrigin='exam'; showTab('exam');
 
             document.getElementById('exam-registration').classList.add('hidden');
-            document.getElementById('active-exam-area').classList.remove('hidden');
+            document.getElementById('active-exam-area').classList.remove('hidden');var _zl=document.getElementById('exam-zone-list-wrap');if(_zl)_zl.style.display='none';
             document.getElementById('result-box').classList.add('hidden');
             document.getElementById('live-exam-paper-wrapper').classList.remove('hidden');
             document.getElementById('nh-attempt-notice').classList.add('hidden');
