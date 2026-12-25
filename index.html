@@ -2802,6 +2802,18 @@ function toggleExamVisibility(examId) {
             return st;
         }
         function nhYearLabel(y){return y==='1'?'1st Year':y==='2'?'2nd Year':y==='3'?'3rd Year':'4th Year';}
+        function nhExamRowsHtml(list,origin){
+            let html='';
+            list.forEach(function(ex){
+                const q=nhExamQCount(ex), neg=parseFloat(ex.negMark)||0;
+                html+='<div class="nh-exam-row"><div class="nh-exam-row-main">'
+                    +'<div class="nh-exam-row-title">'+nhEsc(ex.title)+'</div>'
+                    +'<div class="nh-exam-row-meta">'+(ex.topicName?'<span class="nh-exam-row-topic">'+nhEsc(ex.topicName)+'</span> \u2022 ':'')
+                    +'\uD83D\uDCCB '+q+' Qs \u2022 \u23F1\uFE0F '+(ex.duration||q)+' Min \u2022 '+(neg>0?'Neg -'+neg:'No Neg')+'</div></div>'
+                    +'<button type="button" class="nh-exam-start" onclick="window.__nhOrigin=\''+origin+'\';openExamFromHome(\''+nhEsc(ex.id)+'\')">\u25B6 Start</button></div>';
+            });
+            return html;
+        }
         function nhExamChooseHtml(exams,origin){
             const st=nhChooseState(origin,exams);
             const course=NH_COURSES.find(function(c){return c.key===st.course;})||NH_COURSES[0];
@@ -2830,14 +2842,7 @@ function toggleExamVisibility(examId) {
                     ?'🎓 BSc in Nursing-এর exam শীঘ্রই আসবে'
                     :'এই selection-এ এখনো কোনো exam নেই')+'</div>';
             }
-            matched.forEach(function(ex){
-                const q=nhExamQCount(ex), neg=parseFloat(ex.negMark)||0;
-                html+='<div class="nh-exam-row"><div class="nh-exam-row-main">'
-                    +'<div class="nh-exam-row-title">'+nhEsc(ex.title)+'</div>'
-                    +'<div class="nh-exam-row-meta">'+(ex.topicName?'<span class="nh-exam-row-topic">'+nhEsc(ex.topicName)+'</span> • ':'')
-                    +'📋 '+q+' Qs • ⏱️ '+(ex.duration||q)+' Min • '+(neg>0?'Neg -'+neg:'No Neg')+'</div></div>'
-                    +'<button type="button" class="nh-exam-start" onclick="window.__nhOrigin=\''+origin+'\';openExamFromHome(\''+nhEsc(ex.id)+'\')">▶ Start</button></div>';
-            });
+            html+=nhExamRowsHtml(matched,origin);
             html+='</div>';
             return html;
         }
@@ -2865,7 +2870,7 @@ function toggleExamVisibility(examId) {
                 if(zoneList) zoneList.innerHTML=empty;
                 return;
             }
-            if(playlistContainer){playlistContainer.className='nh-exam-choose';playlistContainer.innerHTML=nhExamChooseHtml(visibleExams,'home');}
+            if(playlistContainer){playlistContainer.className='nh-exam-choose';playlistContainer.innerHTML='<div class="nh-choose-list">'+nhExamRowsHtml(visibleExams,'home')+'</div>';}
             if(zoneList){zoneList.className='nh-exam-choose';zoneList.innerHTML=nhExamChooseHtml(visibleExams,'exam');}
         }
         function openPlaylist(playlistKey){window.currentActivePlaylist=playlistKey;renderHomepageExams();}
