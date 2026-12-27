@@ -3127,19 +3127,24 @@ function toggleExamVisibility(examId) {
 
         // Load answer-free questions from backend; null => exam must not start (no baked bank).
         async function nhFetchBackendQuestions(examId, expectedCount) {
-            try {
-                const rows = await Promise.race([
-                    nhRest('exam_questions?exam_key=eq.' + encodeURIComponent(examId) + '&select=q_index,payload&order=q_index.asc'),
-                    new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000))
-                ]);
-                if (!Array.isArray(rows) || rows.length !== expectedCount) return null;
-                const questions = rows.map(r => r.payload);
-                if (!questions.every(q => q && q.q && Array.isArray(q.options))) return null;
-                return questions;
-            } catch (e) {
-                console.warn('Backend questions unavailable', e);
-                return null;
+            // Slow networks get 15s per attempt and one automatic retry,
+            // so a brief buffering delay does not block the exam start.
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    const rows = await Promise.race([
+                        nhRest('exam_questions?exam_key=eq.' + encodeURIComponent(examId) + '&select=q_index,payload&order=q_index.asc'),
+                        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
+                    ]);
+                    if (!Array.isArray(rows) || rows.length !== expectedCount) throw new Error('incomplete questions');
+                    const questions = rows.map(r => r.payload);
+                    if (!questions.every(q => q && q.q && Array.isArray(q.options))) throw new Error('invalid questions');
+                    return questions;
+                } catch (e) {
+                    console.warn('Backend questions attempt ' + (attempt + 1) + ' failed', e);
+                    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 800));
+                }
             }
+            return null;
         }
 
         // Collect submitted answers aligned by q_index:
