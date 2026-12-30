@@ -17,7 +17,7 @@ window.__nhOrigin=(t==='home'?'home':'exam');
 })();</script>
 <style>html{background:#f2f6fa}.tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}html[data-nh-tab="home"] #nav-home,html[data-nh-tab="exam"] #nav-exam,html[data-nh-tab="clinical"] #nav-clinical,html[data-nh-tab="notes"] #nav-notes,html[data-nh-tab="results"] #nav-results,html[data-nh-tab="admin"] #nav-admin{background:#14b8a6!important;color:#04211d!important;font-weight:800}html[data-nh-admin="1"] #nav-admin,html[data-nh-tab="admin"] #nav-admin{display:inline-block!important}html[data-nh-admin="1"] #admin-login-box{display:none!important}html[data-nh-admin="1"] #admin-dashboard{display:block!important}
 html{overflow-y:scroll;scrollbar-gutter:stable}body{min-height:100dvh}
-nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
+nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@media(min-width:768px){nav.sticky{min-height:64px}}
 .tab-content{min-height:calc(100dvh - 190px)}
 #home-exam-playlist-container{min-height:120px}#home-exam-list{min-height:120px}
 #live-exam-paper-wrapper{overflow:visible!important}#nh-sticky-exam-bar{position:sticky;top:var(--nh-nav-h,118px);z-index:40;display:none;align-items:center;justify-content:space-between;gap:10px;background:#0f172a;color:#fff;padding:9px 14px;border-bottom:2px solid #14b8a6;box-shadow:0 6px 16px rgba(15,23,42,.22);font-weight:800}#nh-sticky-exam-bar.nh-show{display:flex}#nh-sticky-answered{color:#fcd34d;font-size:13px;white-space:nowrap}#nh-sticky-timer{background:#e11d48;border-radius:9px;padding:5px 11px;font-size:15px;letter-spacing:.04em;white-space:nowrap}#nh-sticky-exam-bar.nh-low-time #nh-sticky-timer{background:#fff;color:#be123c;animation:nhTimerPulse 1s infinite}@keyframes nhTimerPulse{50%{opacity:.55}}@media(max-width:480px){#nh-sticky-exam-bar{padding:8px 10px}#nh-sticky-answered{font-size:12px}#nh-sticky-timer{font-size:14px}}
@@ -29,7 +29,6 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://nursehubbd.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230f766e'/%3E%3Cpath d='M42 22h16v20h20v16H58v20H42V58H22V42h20z' fill='white'/%3E%3C/svg%3E">
-<link rel="dns-prefetch" href="https://hcquvvpqskgvhjbubqaw.supabase.co">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://hcquvvpqskgvhjbubqaw.supabase.co">
@@ -2180,6 +2179,7 @@ box.value = `100001, 100002, 100003`;
             
             document.getElementById('logo-dropdown-menu')?.classList.add('hidden'); if(!window.__nhInit){try{localStorage.setItem('nhTab',tabId);}catch(e){} try{var _u=new URL(location.href);_u.searchParams.delete('examId');_u.hash=tabId;history.replaceState(null,'',_u.pathname+_u.search+_u.hash);}catch(e){try{history.replaceState(null,'','#'+tabId);}catch(e2){}}}
             if(!(opts&&opts.noScroll)&&!window.__nhInit)window.scrollTo(0,0);
+            if (((tabId === 'home' && window.__nhHomeListDirty) || (tabId === 'exam' && window.__nhZoneListDirty)) && typeof renderHomepageExams === 'function') renderHomepageExams();
             if (tabId === 'exam' && typeof nhPopulateExamSelector === 'function') nhPopulateExamSelector();
 
             if (tabId === 'results') {
@@ -2291,12 +2291,18 @@ async function nhRest(path, options) {
         'Content-Type': 'application/json'
     };
     if (options.prefer) headers['Prefer'] = options.prefer;
+    if (options.countOnly) { headers['Prefer'] = 'count=exact'; headers['Range'] = '0-0'; }
     var r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
         method: options.method || 'GET',
         headers: headers,
         body: options.body ? JSON.stringify(options.body) : undefined
     });
-    if (!r.ok) throw new Error('Backend request failed: ' + r.status);
+    if (!r.ok && r.status !== 416) throw new Error('Backend request failed: ' + r.status);
+    if (options.countOnly) {
+        var cr = r.headers.get('content-range') || '';
+        var tot = parseInt(cr.split('/')[1], 10);
+        return isNaN(tot) ? null : tot;
+    }
     var text = await r.text();
     return text ? JSON.parse(text) : null;
 }
@@ -2310,22 +2316,23 @@ async function nhRecordPageView() {
             body: { path: String(location.pathname || '/').slice(0, 200) } });
     } catch (e) { /* silent */ }
 }
+var __nhVisitorStatsAt = 0;
 async function nhLoadVisitorStats() {
     var totalEl = document.getElementById('nh-visitors-total');
     var todayEl = document.getElementById('nh-visitors-today');
     if (!totalEl || !todayEl) return;
+    if (Date.now() - __nhVisitorStatsAt < 20000) return;
+    __nhVisitorStatsAt = Date.now();
     try {
-        var rows = await nhRest('page_views?select=created_at&order=created_at.desc&limit=10000', { admin: true });
-        if (!Array.isArray(rows)) return;
-        var todayStr = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
-        var today = 0;
-        rows.forEach(function(r) {
-            var d = new Date(r.created_at).toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
-            if (d === todayStr) today++;
-        });
-        totalEl.innerText = rows.length >= 10000 ? '10000+' : String(rows.length);
-        todayEl.innerText = String(today);
-    } catch (e) { /* keep placeholders */ }
+        var dhakaToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' });
+        var since = new Date(dhakaToday + 'T00:00:00+06:00').toISOString();
+        var counts = await Promise.all([
+            nhRest('page_views?select=id', { admin: true, countOnly: true }),
+            nhRest('page_views?select=id&created_at=gte.' + encodeURIComponent(since), { admin: true, countOnly: true })
+        ]);
+        if (counts[0] !== null) totalEl.innerText = String(counts[0]);
+        if (counts[1] !== null) todayEl.innerText = String(counts[1]);
+    } catch (e) { __nhVisitorStatsAt = 0; /* keep placeholders */ }
 }
 
         function getTombstones() {
@@ -2415,7 +2422,16 @@ async function nhBackendClear(table) {
 function processIncomingCloudMessage(data, eventTimeSec) { return; }
 function startLiveStreamForAdmin() { return; }
 
+var __nhAdminSyncInFlight = null;
+var __nhAdminSyncLastAt = 0;
 async function syncAllDevicesDataForAdmin(showAlertOnComplete) {
+    if (__nhAdminSyncInFlight) return __nhAdminSyncInFlight;
+    if (!showAlertOnComplete && Date.now() - __nhAdminSyncLastAt < 20000) return;
+    __nhAdminSyncInFlight = nhSyncAdminDataOnce(showAlertOnComplete);
+    try { await __nhAdminSyncInFlight; }
+    finally { __nhAdminSyncLastAt = Date.now(); __nhAdminSyncInFlight = null; }
+}
+async function nhSyncAdminDataOnce(showAlertOnComplete) {
     if (typeof nhLoadVisitorStats === 'function') nhLoadVisitorStats();
     const whInput = document.getElementById('webhook-url-input');
     const syncBtn = whInput ? whInput.nextElementSibling : null;
@@ -2424,7 +2440,11 @@ async function syncAllDevicesDataForAdmin(showAlertOnComplete) {
         syncBtn.disabled = true;
     }
     try {
-        const fbRows = await nhRest('feedback_submissions?select=*&order=created_at.desc&limit=200', { admin: true });
+        const _syncFetches = await Promise.allSettled([
+            nhRest('feedback_submissions?select=*&order=created_at.desc&limit=200', { admin: true }),
+            nhRest('exam_attempts?select=*&order=created_at.desc&limit=200', { admin: true })
+        ]);
+        const fbRows = _syncFetches[0].status === 'fulfilled' ? _syncFetches[0].value : null;
         if (Array.isArray(fbRows)) {
             const backendFb = fbRows.map(function(r) {
                 return { id: r.id, backendId: r.id, ts: Date.parse(r.created_at) || 0,
@@ -2439,7 +2459,7 @@ async function syncAllDevicesDataForAdmin(showAlertOnComplete) {
             }));
             localStorage.setItem('nurseHubVisitorFeedback_v1', JSON.stringify(mergedFb));
         }
-        const exRows = await nhRest('exam_attempts?select=*&order=created_at.desc&limit=200', { admin: true });
+        const exRows = _syncFetches[1].status === 'fulfilled' ? _syncFetches[1].value : null;
         if (Array.isArray(exRows)) {
             const backendEx = exRows.map(function(r) {
                 const secs = Number(r.time_seconds) || 0;
@@ -2930,8 +2950,11 @@ function toggleExamVisibility(examId) {
                 if(zoneList) zoneList.innerHTML=empty;
                 return;
             }
-            if(playlistContainer){playlistContainer.className='nh-exam-choose';playlistContainer.innerHTML=nhHomeExamListHtml(visibleExams);}
-            if(zoneList){zoneList.className='nh-exam-choose';zoneList.innerHTML=nhExamChooseHtml(visibleExams,'exam');}
+            var _activeTab=document.documentElement.dataset.nhTab||'home';
+            if(playlistContainer&&_activeTab==='home'){playlistContainer.className='nh-exam-choose';playlistContainer.innerHTML=nhHomeExamListHtml(visibleExams);window.__nhHomeListDirty=false;}
+            else if(playlistContainer){window.__nhHomeListDirty=true;}
+            if(zoneList&&_activeTab==='exam'){zoneList.className='nh-exam-choose';zoneList.innerHTML=nhExamChooseHtml(visibleExams,'exam');window.__nhZoneListDirty=false;}
+            else if(zoneList){window.__nhZoneListDirty=true;}
         }
         function openPlaylist(playlistKey){window.currentActivePlaylist=playlistKey;renderHomepageExams();}
         function backToExamPlaylists(){window.currentActivePlaylist=null;renderHomepageExams();}
@@ -3406,15 +3429,26 @@ function toggleExamVisibility(examId) {
             window.scrollTo(0, 0);
         }
 
-        function nhSyncStickyExamBar() {
-            var nav = document.querySelector('nav.sticky');
-            if (nav) document.documentElement.style.setProperty('--nh-nav-h', nav.offsetHeight + 'px');
-            var bar = document.getElementById('nh-sticky-exam-bar');
+        var __nhNavH = 0, __nhAnsweredShown = '';
+        function nhSyncStickyExamBar(forceMeasure) {
+            if (forceMeasure || !__nhNavH) {
+                var nav = document.querySelector('nav.sticky');
+                var h = nav ? nav.offsetHeight : 0;
+                if (h && h !== __nhNavH) { __nhNavH = h; document.documentElement.style.setProperty('--nh-nav-h', h + 'px'); }
+            }
             var answered = document.getElementById('nh-sticky-answered');
-            if (answered && window._nhAnsweredQuestionSet) answered.innerText = 'উত্তর: ' + window._nhAnsweredQuestionSet.size + '/' + activeQuestions.length;
+            if (answered && window._nhAnsweredQuestionSet) {
+                var txt = 'উত্তর: ' + window._nhAnsweredQuestionSet.size + '/' + activeQuestions.length;
+                if (txt !== __nhAnsweredShown) { __nhAnsweredShown = txt; answered.innerText = txt; }
+            }
+            var bar = document.getElementById('nh-sticky-exam-bar');
             if (bar) bar.classList.toggle('nh-low-time', typeof timeLeft === 'number' && timeLeft <= 300 && !examSubmitted);
         }
-        window.addEventListener('resize', nhSyncStickyExamBar);
+        var __nhResizeRaf = 0;
+        window.addEventListener('resize', function(){
+            if (__nhResizeRaf) return;
+            __nhResizeRaf = requestAnimationFrame(function(){ __nhResizeRaf = 0; nhSyncStickyExamBar(true); });
+        });
 
         // O(1) Instant Answer Counter (Zero Lag even on 100+ Questions)
         function markQuestionAnsweredFast(qIndex) {
@@ -5286,9 +5320,12 @@ document.addEventListener('contextmenu', event => {
         // Initialize App on Load
         applyHomepageCoreVisibility();
         renderHomepageExams();
-        renderCustomTools();
-        if (typeof renderPublishedResultNotices === 'function') renderPublishedResultNotices();
-        updateCard();
+        var __nhIdle = window.requestIdleCallback ? function(fn){ requestIdleCallback(fn, { timeout: 1200 }); } : function(fn){ setTimeout(fn, 60); };
+        __nhIdle(function(){
+            renderCustomTools();
+            if (typeof renderPublishedResultNotices === 'function') renderPublishedResultNotices();
+            updateCard();
+        });
         var _tab=document.documentElement.dataset.nhTab||'home';
         window.__nhInit=true;
         checkUrlForCustomExam();
