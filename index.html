@@ -8,14 +8,15 @@ var t='';
 try{t=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();}catch(e){t=(location.hash||'').replace(/^#/,'');}
 var hashOk=!!ok[t];
 if(!ok[t]){try{t=localStorage.getItem('nhTab')||'';}catch(e){t='';}}
-try{if(!hashOk&&new URLSearchParams(location.search).get('examId'))t='exam';}catch(e){}
+var _dl=false;try{_dl=!!new URLSearchParams(location.search).get('examId')&&(!hashOk||t==='exam');}catch(e){}
+if(_dl)t='exam';
 if(!ok[t])t='home';
 var de=document.documentElement;
-de.dataset.nhTab=t;
+de.dataset.nhTab=t;if(_dl)de.dataset.nhDeeplink='1';
 try{if(localStorage.getItem('nh_supabase_session'))de.dataset.nhAdmin='1';}catch(e){}
-window.__nhOrigin=(t==='home'?'home':'exam');
+window.__nhOrigin=_dl?'deeplink':(t==='home'?'home':'exam');
 })();</script>
-<style>html{background:#f2f6fa}.tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}html[data-nh-tab="home"] #nav-home,html[data-nh-tab="exam"] #nav-exam,html[data-nh-tab="clinical"] #nav-clinical,html[data-nh-tab="notes"] #nav-notes,html[data-nh-tab="results"] #nav-results,html[data-nh-tab="admin"] #nav-admin{background:#14b8a6!important;color:#04211d!important;font-weight:800}html[data-nh-admin="1"] #nav-admin,html[data-nh-tab="admin"] #nav-admin{display:inline-block!important}html[data-nh-admin="1"] #admin-login-box{display:none!important}html[data-nh-admin="1"] #admin-dashboard{display:block!important}
+<style>html{background:#f2f6fa}.tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}html[data-nh-tab="home"] #nav-home,html[data-nh-tab="exam"] #nav-exam,html[data-nh-tab="clinical"] #nav-clinical,html[data-nh-tab="notes"] #nav-notes,html[data-nh-tab="results"] #nav-results,html[data-nh-tab="admin"] #nav-admin{background:#14b8a6!important;color:#04211d!important;font-weight:800}html[data-nh-admin="1"] #nav-admin,html[data-nh-tab="admin"] #nav-admin{display:inline-block!important}html[data-nh-admin="1"] #admin-login-box{display:none!important}html[data-nh-admin="1"] #admin-dashboard{display:block!important}html[data-nh-deeplink="1"] #exam-selectors,html[data-nh-deeplink="1"] #exam-zone-list-wrap{display:none!important}
 html{overflow-y:scroll;scrollbar-gutter:stable}body{min-height:100dvh}
 nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@media(min-width:768px){nav.sticky{min-height:64px}}
 .tab-content{min-height:calc(100dvh - 190px)}
@@ -234,7 +235,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 <div class="flex items-center justify-center gap-2">
 <div class="flex flex-wrap justify-center gap-1.5 font-en text-xs md:text-sm">
 <button id="nav-home" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg transition">Home</button>
-<button id="nav-exam" onclick="window.__nhOrigin='exam';showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
+<button id="nav-exam" onclick="window.__nhOrigin='exam';document.documentElement.removeAttribute('data-nh-deeplink');showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';var _z=document.getElementById('exam-zone-list-wrap');if(_z)_z.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
 <button id="nav-clinical" onclick="showTab('clinical')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Smart Calculator</button>
 <button id="nav-notes" onclick="showTab('notes')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Pocket Guide</button>
 <button id="nav-results" onclick="showTab('results')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Results</button>
@@ -2164,7 +2165,7 @@ box.value = `100001, 100002, 100003`;
             for (let i = 0; i < tabs.length; i++) tabs[i].classList.add('hidden');
 
             document.documentElement.dataset.nhTab=tabId;
-            if(tabId==='exam'){var _es2=document.getElementById('exam-selectors'); if(_es2&&window.__nhOrigin!=='deeplink')_es2.style.display=''; var _ff=document.getElementById('exam-registration'),_ee=document.getElementById('exam'); if(_ff&&_ee&&_ff.parentElement!==_ee&&window.__nhOrigin!=='home') _ee.prepend(_ff);}
+            if(tabId==='exam'){var _es2=document.getElementById('exam-selectors'),_zl3=document.getElementById('exam-zone-list-wrap'),_aa=document.getElementById('active-exam-area'),_active=_aa&&!_aa.classList.contains('hidden'); if(window.__nhOrigin==='deeplink'){if(_es2)_es2.style.display='none';if(_zl3)_zl3.style.display='none';}else{document.documentElement.removeAttribute('data-nh-deeplink');if(_es2)_es2.style.display='';if(_zl3&&!_active)_zl3.style.display='';} var _ff=document.getElementById('exam-registration'),_ee=document.getElementById('exam'); if(_ff&&_ee&&_ff.parentElement!==_ee&&window.__nhOrigin!=='home') _ee.prepend(_ff);}
             const target = document.getElementById(tabId);
             if (target) target.classList.remove('hidden');
             if(!window.__nhInit)window.__nhManualNav=true;
@@ -3081,7 +3082,7 @@ function toggleExamVisibility(examId) {
                 const negVal = parseFloat(found.negMark) || 0;
                 document.getElementById('special-link-text').innerText = `📌 ${found.cat} • ${nhExamQCount(found)} Questions • ${negVal > 0 ? 'Negative Marking: -' + negVal : 'No Negative Marking'}`;
             }
-            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display=(window.__nhOrigin==='home'||window.__nhOrigin==='deeplink')?'none':''; var _zl2=document.getElementById('exam-zone-list-wrap'); if(_zl2&&window.__nhOrigin==='exam')_zl2.style.display='';
+            const _es=document.getElementById('exam-selectors'); if(_es) _es.style.display=(window.__nhOrigin==='home'||window.__nhOrigin==='deeplink')?'none':''; var _zl2=document.getElementById('exam-zone-list-wrap'); if(_zl2)_zl2.style.display=(window.__nhOrigin==='exam')?'':'none'; if(window.__nhOrigin==='deeplink')document.documentElement.dataset.nhDeeplink='1';
             var _form=document.getElementById('exam-registration');
             if (window.__nhInit) {
                 // Init only prepares the form; never switch tab or move it.
@@ -5330,9 +5331,9 @@ document.addEventListener('contextmenu', event => {
         window.__nhInit=true;
         checkUrlForCustomExam();
         if (!selectedExamIdForSession && publishedExams.length) { var _prev=null; try{_prev=sessionStorage.getItem('nhExamId');}catch(e){} var _pick=publishedExams.find(function(e){return e.id===_prev;}) || publishedExams[0]; openExamFromHome(_pick.id); }
-        window.__nhInit=false;
         if (!document.getElementById(_tab)) _tab='home';
         showTab(_tab,{noScroll:true});window.scrollTo(0,0);
+        window.__nhInit=false;
         checkUrlForDirectResult();
         (async function() {
             try {
@@ -5394,6 +5395,6 @@ document.addEventListener('contextmenu', event => {
   if(typeof selectedExamIdForSession!=='undefined'&&selectedExamIdForSession) adjust(selectedExamIdForSession);
 })();
 </script>
-<script>(function(){function go(){if(window.__nhManualNav)return;var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';try{var u=new URL(location.href);u.searchParams.delete('examId');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(err){}}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
+<script>(function(){function go(){if(window.__nhManualNav)return;var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';var z=document.getElementById('exam-zone-list-wrap');if(z)z.style.display='none';document.documentElement.dataset.nhDeeplink='1';try{var u=new URL(location.href);u.searchParams.delete('examId');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(err){}}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
 <script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
 </body></html>
