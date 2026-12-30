@@ -6,8 +6,9 @@
 var ok={home:1,exam:1,clinical:1,notes:1,results:1,admin:1};
 var t='';
 try{t=decodeURIComponent((location.hash||'').replace(/^#/,'')).trim();}catch(e){t=(location.hash||'').replace(/^#/,'');}
+var hashOk=!!ok[t];
 if(!ok[t]){try{t=localStorage.getItem('nhTab')||'';}catch(e){t='';}}
-try{if(new URLSearchParams(location.search).get('examId'))t='exam';}catch(e){}
+try{if(!hashOk&&new URLSearchParams(location.search).get('examId'))t='exam';}catch(e){}
 if(!ok[t])t='home';
 var de=document.documentElement;
 de.dataset.nhTab=t;
@@ -178,7 +179,7 @@ nav.sticky{min-height:118px}@media(min-width:768px){nav.sticky{min-height:64px}}
     #home-exam-playlist-container{gap:10px}
 #home{--x:1}
 </style>
-<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}.nh-calc-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-calc-tile:hover{border-color:#2dd4bf}.nh-calc-tile.nh-calc-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}[data-pg-section],[data-calc-section]{scroll-margin-top:132px}@media(min-width:768px){[data-pg-section],[data-calc-section]{scroll-margin-top:84px}}</style><script>window.nhPgShow=function(key,scroll){var target=null;document.querySelectorAll('[data-pg-section]').forEach(function(el){var on=el.getAttribute('data-pg-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-pg-tile').forEach(function(b){b.classList.toggle('nh-pg-active',b.getAttribute('data-pg')===key);});if(scroll&&target){requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script><script>window.nhCalcShow=function(key,scroll){var target=null;document.querySelectorAll('[data-calc-section]').forEach(function(el){var on=el.getAttribute('data-calc-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-calc-tile').forEach(function(b){b.classList.toggle('nh-calc-active',b.getAttribute('data-calc')===key);});if(scroll&&target){requestAnimationFrame(function(){target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script>
+<style>.nh-pg-tile .opacity-70{opacity:.7}.nh-pg-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-pg-tile:hover{border-color:#2dd4bf}.nh-pg-tile.nh-pg-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}.nh-calc-tile{border-color:#e2e8f0;background:#fff;color:#1e293b}.nh-calc-tile:hover{border-color:#2dd4bf}.nh-calc-tile.nh-calc-active{background:#0f766e;border-color:#0f766e;color:#fff;box-shadow:0 4px 14px rgba(15,118,110,.35)}[data-pg-section],[data-calc-section]{scroll-margin-top:132px}@media(min-width:768px){[data-pg-section],[data-calc-section]{scroll-margin-top:84px}}</style><script>window.nhPgShow=function(key,scroll){var target=null;document.querySelectorAll('[data-pg-section]').forEach(function(el){var on=el.getAttribute('data-pg-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-pg-tile').forEach(function(b){b.classList.toggle('nh-pg-active',b.getAttribute('data-pg')===key);});if(scroll&&target){requestAnimationFrame(function(){if(document.documentElement.dataset.nhTab==='notes')target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script><script>window.nhCalcShow=function(key,scroll){var target=null;document.querySelectorAll('[data-calc-section]').forEach(function(el){var on=el.getAttribute('data-calc-section')===key;el.style.display=on?'':'none';if(on)target=el;});document.querySelectorAll('.nh-calc-tile').forEach(function(b){b.classList.toggle('nh-calc-active',b.getAttribute('data-calc')===key);});if(scroll&&target){requestAnimationFrame(function(){if(document.documentElement.dataset.nhTab==='clinical')target.scrollIntoView({behavior:'smooth',block:'start'});});}};</script>
 <style>
 .nh-exam-choose{display:flex;flex-direction:column;gap:8px}
 .nh-choose-grid{display:grid;grid-template-columns:1fr;gap:8px}
@@ -2167,6 +2168,9 @@ box.value = `100001, 100002, 100003`;
             if(tabId==='exam'){var _es2=document.getElementById('exam-selectors'); if(_es2&&window.__nhOrigin!=='deeplink')_es2.style.display=''; var _ff=document.getElementById('exam-registration'),_ee=document.getElementById('exam'); if(_ff&&_ee&&_ff.parentElement!==_ee&&window.__nhOrigin!=='home') _ee.prepend(_ff);}
             const target = document.getElementById(tabId);
             if (target) target.classList.remove('hidden');
+            if(!window.__nhInit)window.__nhManualNav=true;
+            var _ae=document.activeElement;
+            if(_ae&&_ae.blur&&_ae!==document.body&&target&&!target.contains(_ae))_ae.blur();
             
             const btns = document.querySelectorAll('.nav-btn');
             for (let i = 0; i < btns.length; i++) btns[i].classList.remove('active-nav');
@@ -2174,7 +2178,7 @@ box.value = `100001, 100002, 100003`;
             const navBtn = document.getElementById('nav-' + tabId);
             if (navBtn) navBtn.classList.add('active-nav');
             
-            document.getElementById('logo-dropdown-menu')?.classList.add('hidden'); try{if(!window.__nhInit){localStorage.setItem('nhTab',tabId); history.replaceState(null,'','#'+tabId);}}catch(e){}
+            document.getElementById('logo-dropdown-menu')?.classList.add('hidden'); if(!window.__nhInit){try{localStorage.setItem('nhTab',tabId);}catch(e){} try{var _u=new URL(location.href);_u.searchParams.delete('examId');_u.hash=tabId;history.replaceState(null,'',_u.pathname+_u.search+_u.hash);}catch(e){try{history.replaceState(null,'','#'+tabId);}catch(e2){}}}
             if(!(opts&&opts.noScroll)&&!window.__nhInit)window.scrollTo(0,0);
             if (tabId === 'exam' && typeof nhPopulateExamSelector === 'function') nhPopulateExamSelector();
 
@@ -3062,7 +3066,7 @@ function toggleExamVisibility(examId) {
                 var _slot=document.getElementById('home-exam-form-slot'); var _home=document.getElementById('home');
                 if(_form&&_home){ _home.appendChild(_slot); _slot.appendChild(_form); }
                 showTab('home');
-                if(_form) setTimeout(function(){var _nav=document.querySelector('nav.sticky');var _off=(_nav?_nav.offsetHeight:0)+12;window.scrollTo({top:_form.getBoundingClientRect().top+window.scrollY-_off,behavior:'smooth'});},50);
+                if(_form) setTimeout(function(){if(document.documentElement.dataset.nhTab!=='home')return;var _nav=document.querySelector('nav.sticky');var _off=(_nav?_nav.offsetHeight:0)+12;window.scrollTo({top:_form.getBoundingClientRect().top+window.scrollY-_off,behavior:'smooth'});},50);
             } else {
                 var _examSec=document.getElementById('exam');
                 if(_form&&_examSec&&_form.parentElement!==_examSec) _examSec.prepend(_form);
@@ -5208,7 +5212,7 @@ function renderAdminResults() {
             var target=null;
             document.querySelectorAll('[data-pg-section]').forEach(function(el){ var on=el.getAttribute('data-pg-section')===key; el.style.display = on ? '' : 'none'; if(on) target=el; });
             document.querySelectorAll('.nh-pg-tile').forEach(function(b){ b.classList.toggle('nh-pg-active', b.getAttribute('data-pg')===key); });
-            if(scroll && target){ requestAnimationFrame(function(){ target.scrollIntoView({behavior:'smooth',block:'start'}); }); }
+            if(scroll && target){ requestAnimationFrame(function(){ if(document.documentElement.dataset.nhTab==='notes')target.scrollIntoView({behavior:'smooth',block:'start'}); }); }
         }
         document.addEventListener('DOMContentLoaded', function(){ nhPgShow('flash'); });
         // ================= 5. POCKET GUIDE: 10 HIGH-YIELD NURSING FLASHCARDS =================
@@ -5405,6 +5409,6 @@ document.addEventListener('contextmenu', event => {
   if(typeof selectedExamIdForSession!=='undefined'&&selectedExamIdForSession) adjust(selectedExamIdForSession);
 })();
 </script>
-<script>(function(){function go(){var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
+<script>(function(){function go(){if(window.__nhManualNav)return;var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';try{var u=new URL(location.href);u.searchParams.delete('examId');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(err){}}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
 <script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
 </body></html>
