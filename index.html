@@ -2335,6 +2335,7 @@ box.value = `100001, 100002, 100003`;
             if (target) target.classList.remove('hidden');
             if(!window.__nhInit)window.__nhManualNav=true;
             if(!window.__nhInit&&tabId!=='exam'&&typeof nhClearResultView==='function')nhClearResultView();
+            if(!window.__nhInit&&tabId==='exam'&&typeof nhResetExamToForm==='function')nhResetExamToForm();
             var _ae=document.activeElement;
             if(_ae&&_ae.blur&&_ae!==document.body&&target&&!target.contains(_ae))_ae.blur();
             
@@ -2651,7 +2652,7 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
     try {
         const _syncFetches = await Promise.allSettled([
             nhRest('feedback_submissions?select=id,created_at,type,name,rating,message&order=created_at.desc&limit=200', { admin: true, timeoutMs: 15000 }),
-            nhRest('exam_attempts?select=id,created_at,exam_title,candidate_name,session,course,score,total,time_seconds&order=created_at.desc&limit=200', { admin: true, timeoutMs: 15000 })
+            nhRest('exam_attempts?select=id,created_at,exam_title,candidate_name,session,course,score,total,time_seconds&order=created_at.desc&limit=5000', { admin: true, timeoutMs: 15000 })
         ]);
         const fbRows = _syncFetches[0].status === 'fulfilled' ? _syncFetches[0].value : null;
         if (Array.isArray(fbRows)) {
@@ -3547,6 +3548,25 @@ async function nhLoadExamVisibility() {
         function nhClearResultView() {
             try { sessionStorage.removeItem('nhResultView'); } catch (e) {}
         }
+        function nhResetExamToForm() {
+            // Manual navigation into Exam Zone / choosing an exam must show
+            // the registration form again, not a stale result card with no
+            // way to start. Never interrupt a running exam.
+            if (window.__nhExamRunning && typeof examSubmitted !== 'undefined' && !examSubmitted) return;
+            nhClearResultView();
+            if (typeof nhStopLiveRank === 'function') nhStopLiveRank();
+            window._nhCurrentSnapshot = null;
+            const reg = document.getElementById('exam-registration');
+            if (reg) reg.classList.remove('hidden');
+            const area = document.getElementById('active-exam-area');
+            if (area) area.classList.add('hidden');
+            const rb = document.getElementById('result-box');
+            if (rb) rb.classList.add('hidden');
+            const paper = document.getElementById('live-exam-paper-wrapper');
+            if (paper) paper.classList.add('hidden');
+            const sticky = document.getElementById('nh-sticky-exam-bar');
+            if (sticky) sticky.classList.remove('nh-show');
+        }
         function nhRestoreResultView() {
             try {
                 if (new URLSearchParams(location.search).get('examId')) return false;
@@ -3556,6 +3576,24 @@ async function nhLoadExamVisibility() {
                 const snapshot = mark && mark.identity ? nhReadLocks()[mark.identity] : null;
                 if (!snapshot) { nhClearResultView(); return false; }
                 nhShowSavedResult(snapshot, mark.fresh);
+                // Admin-delete check: if the owner crossed this result in
+                // Admin, its backend row is gone — the restored card must
+                // not keep showing; clear the device lock and return to
+                // the form so the student can sit the exam again. A queued
+                // insert or an unverifiable check keeps the result.
+                if (!nhPendingAttemptFor(snapshot) && typeof nhFetchAttemptRow === 'function') {
+                    const _identity = snapshot.identity;
+                    nhFetchAttemptRow(snapshot.examId, snapshot.examTitle || ((snapshot.title || '') + ' (' + (snapshot.cat || '') + ')'), snapshot.name, snapshot.session, snapshot.course)
+                        .then(row => {
+                            if (row) return;
+                            let cur = null;
+                            try { cur = JSON.parse(sessionStorage.getItem('nhResultView') || 'null'); } catch (e) {}
+                            if (!cur || cur.identity !== _identity) return;
+                            nhClearDeviceAttempt(snapshot.examId);
+                            nhResetExamToForm();
+                        })
+                        .catch(() => {});
+                }
                 return true;
             } catch (e) { return false; }
         }
@@ -5904,6 +5942,43 @@ function renderAdminResults() {
     tbody.appendChild(fragment);
 }
 
+        async function nhBackendDeleteAttemptsFor(removed) {
+            // Delete EVERY backend row for this candidate+exam identity.
+            // Needed because a result taken on the admin's own phone also
+            // exists locally with an er_ id (no backendId); deleting only
+            // by id silently left the backend row behind, so the student
+            // could never retake. Duplicates of the same identity go too,
+            // otherwise check_attempt_v2 would still find the earliest.
+            const title = String(removed.examTitle || '').trim();
+            const name = String(removed.name || '').trim();
+            if (!title || !name) return 0;
+            const rows = await nhRest('exam_attempts?select=id,exam_title,candidate_name,session,course'
+                + '&exam_title=eq.' + encodeURIComponent('"' + title.replace(/"/g, '') + '"')
+                + '&candidate_name=eq.' + encodeURIComponent('"' + name.replace(/"/g, '') + '"')
+                + '&limit=1000', { admin: true, timeoutMs: 15000 });
+            if (!Array.isArray(rows)) return 0;
+            const norm = (typeof nhNormIdentity === 'function') ? nhNormIdentity : (v => String(v || '').trim().toLowerCase());
+            const mine = rows.filter(r => r && nhIsUuid(r.id)
+                && norm(r.exam_title) === norm(title)
+                && norm(r.candidate_name) === norm(name)
+                && norm(r.session) === norm(removed.session)
+                && norm(r.course) === norm(removed.course));
+            for (const r of mine) await nhBackendDelete('exam_attempts', r.id);
+            return mine.length;
+        }
+
+        async function nhBackendDeleteAttemptsForExam(examTitle) {
+            const title = String(examTitle || '').trim();
+            if (!title) return 0;
+            const rows = await nhRest('exam_attempts?select=id'
+                + '&exam_title=eq.' + encodeURIComponent('"' + title.replace(/"/g, '') + '"')
+                + '&limit=10000', { admin: true, timeoutMs: 20000 });
+            if (!Array.isArray(rows)) return 0;
+            let n = 0;
+            for (const r of rows) { if (r && nhIsUuid(r.id)) { await nhBackendDelete('exam_attempts', r.id); n++; } }
+            return n;
+        }
+
         async function deleteAdminResultItem(index) {
             let results = nhSafeParse('nurseHubAdminResults',null) || [];
             const removed = results[index];
@@ -5924,11 +5999,16 @@ function renderAdminResults() {
             // the student retake from the same phone. Surface a failure
             // instead of silently leaving the row (and the lock) behind.
             const backendId = removed.backendId || removed.id;
-            if (typeof nhIsUuid === 'function' && nhIsUuid(backendId)) {
-                try { await nhBackendDelete('exam_attempts', backendId); }
-                catch (e) { alert('⚠️ Backend থেকে রেজাল্ট মুছতে পারেনি। Internet check করে Sync করে আবার Delete করুন — না হলে শিক্ষার্থী আবার পরীক্ষা দিতে পারবে না।'); }
-            } else {
-                await pushToAutoCloud('delete_result', k);
+            try {
+                if (typeof nhIsUuid === 'function' && nhIsUuid(backendId)) {
+                    await nhBackendDelete('exam_attempts', backendId);
+                }
+                // Always sweep by identity too: local er_ copies and any
+                // duplicate rows for this candidate+exam must go, or the
+                // student's phone stays locked on the previous result.
+                await nhBackendDeleteAttemptsFor(removed);
+            } catch (e) {
+                alert('⚠️ Backend থেকে রেজাল্ট মুছতে পারেনি। Internet check করে Sync করে আবার Delete করুন — না হলে শিক্ষার্থী আবার পরীক্ষা দিতে পারবে না।');
             }
         }
 
@@ -5946,7 +6026,8 @@ function renderAdminResults() {
 
             localStorage.removeItem('nurseHubAdminResults');
             renderAdminResults();
-            await pushToAutoCloud('clear_results', nowTs);
+            try { await nhBackendClear('exam_attempts'); }
+            catch (e) { alert('⚠️ Backend থেকে সব রেজাল্ট মুছতে পারেনি। Internet check করে আবার চেষ্টা করুন — না হলে শিক্ষার্থীরা আবার পরীক্ষা দিতে পারবে না।'); }
         }
 
         async function clearFilteredOrAllResults() {
@@ -5970,7 +6051,6 @@ function renderAdminResults() {
                     const sig = String((item.name || '') + '_' + (item.session || '') + '_' + (item.score || '') + '_' + (item.timeTaken || '')).trim();
                     tombs.deletedResIds[k] = true;
                     tombs.deletedResIds[sig] = true;
-                    pushToAutoCloud('delete_result', k);
                 } else {
                     remaining.push(item);
                 }
@@ -5980,6 +6060,8 @@ function renderAdminResults() {
             localStorage.setItem('nurseHubAdminResults', JSON.stringify(remaining));
             filterSelect.value = 'ALL';
             renderAdminResults();
+            try { await nhBackendDeleteAttemptsForExam(selectedExam); }
+            catch (e) { alert('⚠️ Backend থেকে এই পরীক্ষার রেজাল্ট মুছতে পারেনি। Internet check করে আবার চেষ্টা করুন — না হলে শিক্ষার্থীরা আবার পরীক্ষা দিতে পারবে না।'); }
         }
 
         async function downloadResultSheetPNG() {
