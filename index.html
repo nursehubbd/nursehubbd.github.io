@@ -2576,13 +2576,36 @@ async function nhInsertExamAttempt(record) {
         total: total,
         time_seconds: secs
     };
-    if (record.details) {
+    let lastErr = null;
+    for (let i = 0; i < 2; i++) {
         try {
-            await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: Object.assign({}, attemptBody, { details: record.details }) });
+            if (record.details) {
+                try {
+                    await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: Object.assign({}, attemptBody, { details: record.details }) });
+                    return;
+                } catch (e) {
+                    if (/Backend request failed: 409/.test(String(e && e.message))) return; // duplicate identity already recorded
+                    console.warn('exam_attempts details insert failed, retrying without details', e);
+                }
+            }
+            await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: attemptBody });
             return;
-        } catch (e) { console.warn('exam_attempts details insert failed, retrying without details', e); }
+        } catch (e) {
+            if (/Backend request failed: 409/.test(String(e && e.message))) return;
+            lastErr = e;
+            if (i === 0) await new Promise(resolve => setTimeout(resolve, 600));
+        }
     }
-    await nhRest('exam_attempts', { method: 'POST', prefer: 'return=minimal', body: attemptBody });
+    // Keep the attempt for a later retry so a failed insert does not erase
+    // the one-attempt record for other devices.
+    try {
+        let q = nhSafeParse('nh_pending_attempts_v1', null) || [];
+        if (!Array.isArray(q)) q = [];
+        q.push(record);
+        while (q.length > 3) q.shift();
+        localStorage.setItem('nh_pending_attempts_v1', JSON.stringify(q));
+    } catch (e) {}
+    throw lastErr || new Error('attempt insert failed');
 }
 
 async function nhBackendDelete(table, key) {
@@ -3410,7 +3433,7 @@ async function nhLoadExamVisibility() {
         }
 
         // ===== One-attempt lock: same student + same exam = result only =====
-        function nhNormIdentity(v) { return String(v || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+        function nhNormIdentity(v) { return String(v || '').normalize('NFC').trim().toLowerCase().replace(/[.'\u2019\-_]+/g, ' ').replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
         function nhIdentityKey(examId, examTitle, name, session, course) {
             return [examId, examTitle, name, session, course].map(nhNormIdentity).join('|');
         }
@@ -3418,7 +3441,33 @@ async function nhLoadExamVisibility() {
             try { const o = nhSafeParse('nh_one_attempt_locks_v1',null); return (o && typeof o === 'object') ? o : {}; }
             catch (e) { return {}; }
         }
+        function nhReadAttemptIndex() {
+            try { const a = nhSafeParse('nh_attempted_exams_v1', null); return Array.isArray(a) ? a : []; }
+            catch (e) { return []; }
+        }
+        function nhSaveAttemptIndex(snapshot) {
+            try {
+                if (!snapshot || !snapshot.examId || !snapshot.name) return;
+                const key = snapshot.examId + '|' + nhNormIdentity(snapshot.name);
+                let idx = nhReadAttemptIndex().filter(x => x && (x.examId + '|' + nhNormIdentity(x.name)) !== key);
+                idx.push({ examId: snapshot.examId, name: snapshot.name, session: snapshot.session || '', course: snapshot.course || '', ts: Date.now() });
+                while (idx.length > 200) idx.shift();
+                localStorage.setItem('nh_attempted_exams_v1', JSON.stringify(idx));
+            } catch (e) {}
+        }
+        function nhLocalPreviousAttempt(examId, name) {
+            // Same device + same exam + same name = same student, even if the
+            // college/session spelling changed between visits.
+            const n = nhNormIdentity(name);
+            const locks = nhReadLocks();
+            for (const k of Object.keys(locks)) {
+                const s = locks[k];
+                if (s && s.examId === examId && nhNormIdentity(s.name) === n) return s;
+            }
+            return null;
+        }
         function nhSaveLock(snapshot) {
+            nhSaveAttemptIndex(snapshot);
             try {
                 const locks = nhReadLocks();
                 delete locks[snapshot.identity];
@@ -3925,38 +3974,63 @@ async function nhLoadExamVisibility() {
         }
         async function nhCheckPreviousAttempt(chosenExam, name, session, course) {
             const identity = nhIdentityKey(chosenExam.id, chosenExam.title, name, session, course);
-            const local = nhReadLocks()[identity];
+            const local = nhReadLocks()[identity] || nhLocalPreviousAttempt(chosenExam.id, name);
             if (local) return local;
-            try {
-                const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
-                const res = await nhRest('rpc/check_attempt', { method: 'POST', timeoutMs: 4000, body: { p_exam_title: examTitle, p_name: name, p_session: session } });
-                const row = Array.isArray(res) ? res[0] : res;
-                if (!row) return null;
-                // Identity also includes college/course; RPC matches title+name+session.
-                if (row.course && nhNormIdentity(row.course) !== nhNormIdentity(course)) return null;
-                let snapshot;
-                if (row.details && typeof row.details === 'object' && Array.isArray(row.details.answers)) {
-                    snapshot = row.details;
-                    snapshot.identity = identity;
-                    snapshot.examId = snapshot.examId || chosenExam.id;
-                    snapshot.title = snapshot.title || chosenExam.title;
-                    snapshot.cat = snapshot.cat || chosenExam.cat;
-                } else {
-                    snapshot = {
-                        identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat,
-                        examTitle, name, session: row.session || session, course: row.course || course,
-                        score: Number(row.score) || 0, total: Number(row.total) || 0,
-                        correct: null, wrong: null, negative: null, percent: null,
-                        timeTaken: '', date: row.created_at ? new Date(row.created_at).toLocaleString('en-BD') : '',
-                        answers: []
-                    };
+            const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
+            let lastErr = null;
+            for (let attempt = 0; attempt < 2; attempt++) {
+                try {
+                    let res;
+                    try {
+                        // v2 matches exam id + name + session + course with the
+                        // same punctuation-insensitive normalization as here,
+                        // and returns the EARLIEST attempt. Until the owner
+                        // runs one-attempt-fix.sql it does not exist (404),
+                        // so fall back to the original RPC in that case only.
+                        res = await nhRest('rpc/check_attempt_v2', { method: 'POST', timeoutMs: 8000, body: { p_exam_id: chosenExam.id, p_exam_title: examTitle, p_name: name, p_session: session, p_course: course } });
+                    } catch (e2) {
+                        if (!/Backend request failed: (404|400)/.test(String(e2 && e2.message))) throw e2;
+                        res = await nhRest('rpc/check_attempt', { method: 'POST', timeoutMs: 8000, body: { p_exam_title: examTitle, p_name: name, p_session: session } });
+                        const r0 = Array.isArray(res) ? res[0] : res;
+                        if (r0 && r0.course && nhNormIdentity(r0.course) !== nhNormIdentity(course)) res = [];
+                    }
+                    const row = Array.isArray(res) ? res[0] : res;
+                    if (!row) {
+                        // Snapshot may have been evicted (20-lock cap) or the
+                        // backend insert may have failed after a real attempt
+                        // on this device: the lightweight index still blocks.
+                        const idx = nhReadAttemptIndex().find(x => x && x.examId === chosenExam.id && nhNormIdentity(x.name) === nhNormIdentity(name));
+                        if (idx) return { identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat, examTitle, name, session: idx.session || session, course: idx.course || course, score: 0, total: 0, correct: null, wrong: null, negative: null, percent: null, timeTaken: '', date: idx.ts ? new Date(idx.ts).toLocaleString('en-BD') : '', answers: [], _indexOnly: true };
+                        return null;
+                    }
+                    let snapshot;
+                    if (row.details && typeof row.details === 'object' && Array.isArray(row.details.answers)) {
+                        snapshot = row.details;
+                        snapshot.identity = identity;
+                        snapshot.examId = snapshot.examId || chosenExam.id;
+                        snapshot.title = snapshot.title || chosenExam.title;
+                        snapshot.cat = snapshot.cat || chosenExam.cat;
+                    } else {
+                        snapshot = {
+                            identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat,
+                            examTitle, name, session: row.session || session, course: row.course || course,
+                            score: Number(row.score) || 0, total: Number(row.total) || 0,
+                            correct: null, wrong: null, negative: null, percent: null,
+                            timeTaken: '', date: row.created_at ? new Date(row.created_at).toLocaleString('en-BD') : '',
+                            answers: []
+                        };
+                    }
+                    nhSaveLock(snapshot);
+                    return snapshot;
+                } catch (e) {
+                    lastErr = e;
+                    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 500));
                 }
-                nhSaveLock(snapshot);
-                return snapshot;
-            } catch (e) {
-                console.warn('Previous-attempt check unavailable; allowing attempt', e);
-                return null;
             }
+            // Fail closed: if the previous-attempt check cannot be verified
+            // (slow network / backend down), do NOT start a fresh attempt.
+            console.warn('Previous-attempt check unavailable; blocking start', lastErr);
+            return { _unavailable: true };
         }
         async function startRegisteredExam() {
     const nameInput = document.getElementById('std-name') ? document.getElementById('std-name').value.trim() : '';
@@ -4006,6 +4080,8 @@ async function nhLoadExamVisibility() {
             if (startBtn) { startBtn.disabled = true; startBtn.innerText = '⏳ যাচাই হচ্ছে...'; }
             const _qPromise = nhFetchBackendQuestions(chosenExam.id, nhExamQCount(chosenExam));
             const previousAttempt = await nhCheckPreviousAttempt(chosenExam, nameInput, sessionInput, courseInput);
+            if (previousAttempt && previousAttempt._unavailable) { if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; } alert('⚠️ যাচাই করা যায়নি, ইন্টারনেট চেক করে আবার চেষ্টা করুন।'); return; }
+            if (previousAttempt && previousAttempt._indexOnly) { if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; } alert('⚠️ আপনি ইতিমধ্যে এই পরীক্ষায় অংশগ্রহণ করেছেন।'); return; }
             if (previousAttempt) { if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; } nhShowSavedResult(previousAttempt); return; }
             activeExamId = chosenExam.id;
             if (startBtn) { startBtn.innerText = '⏳ প্রশ্ন লোড হচ্ছে...'; }
@@ -4185,6 +4261,21 @@ async function nhLoadExamVisibility() {
 
             const _answers = nhCollectSubmittedAnswers();
             document.querySelectorAll('#quiz-container input').forEach(i => { i.disabled = true; });
+            // Re-check at submit: the same student may have submitted from
+            // another tab/device after this attempt started.
+            try {
+                const _prev = await nhCheckPreviousAttempt({ id: activeExamId, title: activeExamTitle, cat: activeExamCat }, candidateInfo.name, candidateInfo.session, candidateInfo.course);
+                if (_prev && _prev._unavailable) throw new Error('previous-check-unavailable');
+                if (_prev && _prev._indexOnly) { alert('⚠️ আপনি ইতিমধ্যে এই পরীক্ষায় অংশগ্রহণ করেছেন।'); return; }
+                if (_prev) { nhShowSavedResult(_prev); return; }
+            } catch (e) {
+                console.warn('Submit re-check failed; answers kept for retry', e);
+                examSubmitted = false;
+                document.querySelectorAll('#quiz-container input').forEach(i => { i.disabled = false; });
+                if (timeLeft > 0) startExamTimer();
+                alert('⚠️ যাচাই করা যায়নি, ইন্টারনেট চেক করে আবার Submit করুন। আপনার উত্তরগুলো রয়ে গেছে।');
+                return;
+            }
             try {
                 if (!activeExamId) throw new Error('No active exam');
                 let result;
@@ -6568,6 +6659,6 @@ document.addEventListener('contextmenu', event => {
 })();
 </script>
 <script>(function(){function go(){if(window.__nhManualNav)return;var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';var z=document.getElementById('exam-zone-list-wrap');if(z)z.style.display='none';document.documentElement.dataset.nhDeeplink='1';try{var u=new URL(location.href);u.searchParams.delete('examId');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(err){}}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
-<script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
+<script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);setTimeout(async function(){try{var q=JSON.parse(localStorage.getItem('nh_pending_attempts_v1')||'[]');if(!Array.isArray(q)||!q.length||typeof nhInsertExamAttempt!=='function')return;localStorage.setItem('nh_pending_attempts_v1','[]');for(var i=0;i<q.length;i++){try{await nhInsertExamAttempt(q[i]);}catch(e){}}}catch(e){}},2500);});</script>
 <script>window.nhDownloadIndexHtml=async function(btn){if(btn&&btn.disabled)return;var old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Downloading…';}try{var url=(location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://nursehubbd.github.io/');var r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);var blob=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}catch(e){alert('Download হয়নি। Internet connection check করে আবার চেষ্টা করুন।');}finally{if(btn){btn.disabled=false;btn.textContent=old;}}};</script>
 </body></html>
