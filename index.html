@@ -1411,12 +1411,12 @@ Calculate BMI
 </div>
 
 </div>
-</div>
 <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mt-3">
 <h4 class="font-bold text-slate-800 text-sm font-en mb-1">🗂️ Saved Exams on Homepage</h4>
 <div id="admin-exam-list" class="nh-playlist mt-2"><p class="text-xs text-slate-400 p-3 text-center bg-white rounded-lg border">Loading exams…</p>
 </div>
 <input type="text" id="generated-link-box" readonly="" placeholder="Short exam link will appear here..." class="w-full mt-3 p-2.5 bg-white border border-teal-300 rounded-lg text-xs font-en text-slate-700">
+</div>
 </div>
 </div>
 
@@ -2949,15 +2949,38 @@ localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams)
         }
 
         // Database Field Update & Toggle Function
-function toggleExamVisibility(examId) {
-    if (!window.isAdminLoggedIn) return;
+async function toggleExamVisibility(examId) {
+    if (!window.isAdminLoggedIn && !window.nhAdminPanelUnlocked) { alert('Admin login করে আবার চেষ্টা করুন।'); return; }
     const idx = publishedExams.findIndex(e => e.id === examId);
-    if (idx !== -1) {
-        publishedExams[idx].is_hidden = publishedExams[idx].is_hidden === 1 ? 0 : 1;
-        localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
-        updateAdminUI();
-        renderHomepageExams();
+    if (idx === -1) return;
+    publishedExams[idx].is_hidden = publishedExams[idx].is_hidden === 1 ? 0 : 1;
+    try { localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams)); } catch (e) {}
+    updateAdminUI();
+    renderHomepageExams();
+    // Persist for ALL visitors (localStorage alone only hides on this device).
+    try {
+        await nhRest('exam_visibility?on_conflict=exam_id', { method: 'POST', admin: true,
+            prefer: 'resolution=merge-duplicates,return=minimal',
+            body: { exam_id: examId, is_hidden: publishedExams[idx].is_hidden === 1, updated_at: new Date().toISOString() } });
+    } catch (e) {
+        alert('⚠️ Hide শুধু এই device-এ হয়েছে। সবার জন্য hide করতে Supabase-এ exam-visibility SQL run করতে হবে।');
     }
+}
+async function nhLoadExamVisibility() {
+    try {
+        const rows = await nhRest('exam_visibility?select=exam_id,is_hidden', { timeoutMs: 8000 });
+        if (!Array.isArray(rows) || !rows.length) return;
+        let changed = false;
+        rows.forEach(function(r) {
+            const ex = publishedExams.find(function(e) { return e.id === r.exam_id; });
+            if (ex) { const v = r.is_hidden ? 1 : 0; if (ex.is_hidden !== v) { ex.is_hidden = v; changed = true; } }
+        });
+        if (changed) {
+            try { localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams)); } catch (e) {}
+            renderHomepageExams();
+            if (window.isAdminLoggedIn && typeof renderAdminSavedExams === 'function') renderAdminSavedExams();
+        }
+    } catch (e) { /* table not created yet: local state only */ }
 }
 
         let currentActivePlaylist = null;
@@ -5249,10 +5272,10 @@ function updateAdminUI() {
 
                 const _deletedTitles = nhDeletedExamTitleSet();
                 const uniqueExams = Object.keys(examCounts).filter(exName => !_deletedTitles.has(exName));
-                let optionsHtml = `<option value="ALL">🌐 All Exams • ${allResults.length}</option>`;
+                let optionsHtml = `<option value="ALL">🌐 All Exams - ${allResults.length}</option>`;
                 uniqueExams.forEach(exName => {
                     const isSel = exName === selectedExam ? 'selected' : '';
-                    optionsHtml += `<option value="${exName.replace(/"/g, '&quot;')}" ${isSel}>${nhShortExamLabel(exName)} • ${examCounts[exName]}</option>`;
+                    optionsHtml += `<option value="${exName.replace(/"/g, '&quot;')}" ${isSel}>${nhShortExamLabel(exName)} - ${examCounts[exName]}</option>`;
                 });
                 filterSelect.innerHTML = optionsHtml;
                 if (selectedExam !== 'ALL' && !uniqueExams.includes(selectedExam)) {
@@ -6105,6 +6128,7 @@ document.addEventListener('contextmenu', event => {
         // Initialize App on Load
         applyHomepageCoreVisibility();
         renderHomepageExams();
+        if (typeof nhLoadExamVisibility === 'function') nhLoadExamVisibility();
         var __nhIdle = window.requestIdleCallback ? function(fn){ requestIdleCallback(fn, { timeout: 1200 }); } : function(fn){ setTimeout(fn, 60); };
         __nhIdle(function(){
             renderCustomTools();
