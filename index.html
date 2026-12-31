@@ -5023,6 +5023,14 @@ function updateAdminUI() {
             if (!window.isAdminLoggedIn) return;
             if (!confirm("আপনি কি নিশ্চিতভাবে এই পরীক্ষাটি হোমপেজ থেকে ডিলিট করতে চান?")) return;
             if (editingExamId === examId) cancelExamEditMode();
+            const _delExam = publishedExams.find(e => e.id === examId);
+            if (_delExam) {
+                try {
+                    const _titles = nhSafeParse('nurseHubDeletedExamTitles_v1', null) || [];
+                    const _full = `${_delExam.title} (${_delExam.cat})`;
+                    if (Array.isArray(_titles) && _titles.indexOf(_full) === -1) { _titles.push(_full); localStorage.setItem('nurseHubDeletedExamTitles_v1', JSON.stringify(_titles)); }
+                } catch (e) {}
+            }
             nhMarkExamDeleted(examId);
             publishedExams = publishedExams.filter(e => e.id !== examId);
             localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
@@ -5159,6 +5167,54 @@ function updateAdminUI() {
             return 999999;
         }
 
+        // Short label for the Admin results filter dropdown. The option VALUE
+        // stays the full exam title (results are matched by it); only the
+        // visible text is shortened so each option fits on one/two lines.
+        function nhShortExamLabel(fullTitle) {
+            let t = String(fullTitle || '').trim();
+            t = t.replace(/\s*\((Academic|Admission Test|Licensing|BPSC)\)\s*$/i, '');
+            t = t.replace(/\bBoard MCQ\b/gi, '');
+            t = t.replace(/\b20\d\d\s*[-\u2013]\s*20\d\d\b/g, '');
+            t = t.replace(/\bSupplementary\b/gi, 'Supp.');
+            const swaps = [
+                [/^The Art and Science of Midwifery/i, 'Art & Science of Midwifery'],
+                [/^Complicated Maternity Experience/i, 'Complicated Maternity'],
+                [/^Complexities of Maternity Experience/i, 'Complexities of Maternity'],
+                [/^Research and Evidence Based Midwifery/i, 'Research & Evidence Based'],
+                [/^Medical & Surgical Nursing/i, 'Medical & Surgical'],
+                [/^Supplementary MCQ 2026/i, 'Supp. MCQ 2026'],
+                [/Diploma in Midwifery/gi, 'DM'],
+                [/^BPSC Senior Staff Nurse Model Test$/i, 'BPSC Model Test']
+            ];
+            swaps.forEach(([re, rep]) => { t = t.replace(re, rep); });
+            t = t.replace(/\s{2,}/g, ' ').replace(/\s+([,)])/g, '$1').trim();
+            if (t.length > 42) {
+                const cut = t.slice(0, 42);
+                t = cut.slice(0, Math.max(cut.lastIndexOf(' '), 20)).trim() + '\u2026';
+            }
+            return t || String(fullTitle || '');
+        }
+
+        // Full titles ("Title (Category)") of exams the admin deleted.
+        // The results filter is built from candidate results, so a deleted
+        // exam kept showing there as long as it had candidates. Built-in
+        // exams are matched via defaultExams + the deleted-id tombstones;
+        // custom exams record their title at delete time (see deleteExam).
+        function nhDeletedExamTitleSet() {
+            const set = new Set();
+            try {
+                (typeof defaultExams !== 'undefined' ? defaultExams : []).forEach(d => {
+                    if (d && typeof nhDeletedExamIds !== 'undefined' && nhDeletedExamIds.indexOf(d.id) !== -1) {
+                        set.add(`${d.title} (${d.cat})`);
+                        set.add(String(d.title || '').trim());
+                    }
+                });
+                const stored = nhSafeParse('nurseHubDeletedExamTitles_v1', null);
+                if (Array.isArray(stored)) stored.forEach(t => { if (typeof t === 'string' && t) set.add(t); });
+            } catch (e) {}
+            return set;
+        }
+
         function getCleanFilteredResults() {
             const tombs = getTombstones();
             let allResults = nhSafeParse('nurseHubAdminResults',null) || [];
@@ -5191,11 +5247,12 @@ function updateAdminUI() {
                     });
                 }
 
-                const uniqueExams = Object.keys(examCounts);
-                let optionsHtml = `<option value="ALL">🌐 All Exams Together — ${allResults.length} Candidate )</option>`;
+                const _deletedTitles = nhDeletedExamTitleSet();
+                const uniqueExams = Object.keys(examCounts).filter(exName => !_deletedTitles.has(exName));
+                let optionsHtml = `<option value="ALL">🌐 All Exams • ${allResults.length}</option>`;
                 uniqueExams.forEach(exName => {
                     const isSel = exName === selectedExam ? 'selected' : '';
-                    optionsHtml += `<option value="${exName.replace(/"/g, '&quot;')}" ${isSel}>📝 ${exName} (${examCounts[exName]} Candidate)</option>`;
+                    optionsHtml += `<option value="${exName.replace(/"/g, '&quot;')}" ${isSel}>${nhShortExamLabel(exName)} • ${examCounts[exName]}</option>`;
                 });
                 filterSelect.innerHTML = optionsHtml;
                 if (selectedExam !== 'ALL' && !uniqueExams.includes(selectedExam)) {
@@ -5244,8 +5301,8 @@ function renderAdminResults() {
     const badge = document.getElementById('adm-filtered-res-badge');
     if (badge) {
         badge.innerText = selectedExam === 'ALL'
-            ? `Showing All Exams: ${indexedList.length} Candidates`
-            : `${selectedExam}: ${indexedList.length} Candidates`;
+            ? `All Exams: ${indexedList.length} Candidates`
+            : `${nhShortExamLabel(selectedExam)}: ${indexedList.length} Candidates`;
     }
 
     if (indexedList.length === 0) {
