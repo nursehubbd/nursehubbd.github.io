@@ -77,7 +77,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
         /* Hardware-Accelerated Virtual Rendering for 100+ Questions */
         #quiz-container > div, #nh-answer-review > div {
             content-visibility: auto;
-            contain-intrinsic-size: auto 160px;
+            contain-intrinsic-size: auto 300px;
         }
         #home-exam-list > div {
             content-visibility: auto;
@@ -338,6 +338,8 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 @media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-score{font-size:24px}.nh-res-lab{width:44px;font-size:11px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
 .nh-rt-pos-total b{display:inline}
 </style>
+<script>window.nhSafeParse=function(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}};window.isAdminLoggedIn=false;</script>
+<style>.justify-end{justify-content:flex-end}.border-l-4{border-left-width:4px}.tracking-\[2px\]{letter-spacing:2px}.-mb-1{margin-bottom:-.25rem}.text-\[12\.5px\]{font-size:12.5px}button:disabled{opacity:.6;cursor:not-allowed}@media(min-width:640px){.sm\:block{display:block!important}}@media(min-width:768px){.md\:text-\[12px\]{font-size:12px!important}}@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}</style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
 
@@ -484,7 +486,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 </div>
 
 <div id="results" class="tab-content hidden" style="display:none">
-<div <="" id="nh-result-portal-wrapper" class="space-y-6 text-slate-800">
+<div id="nh-result-portal-wrapper" class="space-y-6 text-slate-800">
 
 <div class="bg-white p-5 md:p-7 rounded-2xl shadow-md border border-slate-200 space-y-5">
 <div class="border-b border-slate-100 pb-4 flex flex-col md:flex-row justify-between items-center gap-3 text-center md:text-left no-print">
@@ -567,7 +569,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 <span class="bg-indigo-700 text-white text-[10px] font-en font-bold px-2.5 py-0.5 rounded uppercase">Admin Control</span>
 <h3 class="text-base md:text-lg font-extrabold text-indigo-950 font-en mt-1">⚙️ Publish &amp; Manage Exam Results (PDF &amp; Coding)</h3>
 </div>
-<span id="nh-res-total-badge" class="bg-indigo-900 text-white text-xs font-en font-bold px-3 py-1 rounded-xl">Saved Results: 1</span>
+<span id="nh-res-total-badge" class="bg-indigo-900 text-white text-xs font-en font-bold px-3 py-1 rounded-xl">Saved Results: 0</span>
 </div>
 <div class="grid grid-cols-2 md:grid-cols-3 gap-2 text-[11px]">
 <div>
@@ -1478,7 +1480,7 @@ Calculate BMI
 <div class="flex flex-col gap-2.5 text-xs">
 <div>
 <label class="block font-bold text-slate-600 mb-0.5">📚 Select Exam:</label>
-<select id="adm-res-exam-filter" onchange="renderAdminResults()" class="block w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold text-slate-800 focus:border-teal-600 focus:outline-none"><option value="ALL">🌐 All Exams Together — 2 Candidate )</option><option value="নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test)">📝 নার্সিং ভর্তি প্রস্তুতি ২০২৬-২৭ (Admission Test) (1 Candidate)</option><option value="Psychiatric Nursing (3rd Year) (Academic)">📝 Psychiatric Nursing (3rd Year) (Academic) (1 Candidate)</option><option value="BPSC Senior Staff Nurse Model Test (BPSC)">📝 BPSC Senior Staff Nurse Model Test (BPSC) (0 Candidate)</option><option value="BNMC Licensing Model Test (Licensing)">📝 BNMC Licensing Model Test (Licensing) (0 Candidate)</option></select>
+<select id="adm-res-exam-filter" onchange="renderAdminResults()" class="block w-full px-2 py-1.5 rounded-md border border-slate-300 bg-white font-semibold text-slate-800 focus:border-teal-600 focus:outline-none"><option value="ALL">🌐 All Exams Together</option></select>
 </div>
 <div>
 <label class="block font-bold text-slate-600 mb-0.5">🏆 Sort Order:</label>
@@ -1493,7 +1495,7 @@ Calculate BMI
 </div>
 </div>
 <div class="flex flex-wrap justify-between items-center gap-1.5 pt-2 border-t border-slate-200">
-<span id="adm-filtered-res-badge" class="bg-teal-800 text-white text-[11px] font-bold px-2 py-1 rounded-md">Showing All Exams: 2 Candidates</span>
+<span id="adm-filtered-res-badge" class="bg-teal-800 text-white text-[11px] font-bold px-2 py-1 rounded-md">Showing All Exams: 0 Candidates</span>
 <div class="flex flex-wrap gap-1.5">
 <button type="button" onclick="downloadResultSheetPNG()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-2 py-1 rounded-md text-[11px] transition">
 🖼️ Download Photo
@@ -1519,25 +1521,13 @@ Calculate BMI
 <th class="px-1 py-2 text-center">✖</th>
 </tr>
 </thead>
-<tbody id="admin-results-tbody" class="divide-y divide-slate-200 text-xs font-en bg-white"><tr class="hover:bg-slate-50 text-xs font-en">
-<td class="px-1.5 py-2"><span class="text-slate-400 font-bold">1</span></td>
-<td class="px-1.5 py-2 break-words"><div class="font-bold text-slate-800 text-xs">Sonali</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">Pabna • Gvt Haji Jamal Uddin Degree collage</div></td>
-<td class="px-1.5 py-2"><div class="font-extrabold text-emerald-700 whitespace-nowrap">89.00 / 100</div><div class="text-indigo-700 font-semibold text-[10px]">⏱ 27:25</div></td>
-<td class="px-1.5 py-2 text-slate-500 text-[10px] leading-tight whitespace-nowrap"><div>7 Oct</div><div>7:23 AM</div></td>
-<td class="px-1 py-2 text-center">
-<button type="button" onclick="deleteAdminResultItem(0)" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-bold text-xs" title="Permanently Delete">✖</button>
-</td>
-</tr><tr class="hover:bg-slate-50 text-xs font-en">
-<td class="px-1.5 py-2"><span class="text-slate-400 font-bold">2</span></td>
-<td class="px-1.5 py-2 break-words"><div class="font-bold text-slate-800 text-xs">Rakib</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">2020-21 • Diploma in Nursing Science &amp; Midwifery</div></td>
-<td class="px-1.5 py-2"><div class="font-extrabold text-emerald-700 whitespace-nowrap">16.20 / 20</div><div class="text-indigo-700 font-semibold text-[10px]">⏱ 01:50</div></td>
-<td class="px-1.5 py-2 text-slate-500 text-[10px] leading-tight whitespace-nowrap"><div>6 Oct</div><div>11:50 PM</div></td>
-<td class="px-1 py-2 text-center">
-<button type="button" onclick="deleteAdminResultItem(1)" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded font-bold text-xs" title="Permanently Delete">✖</button>
-</td>
-</tr></tbody>
+<tbody id="admin-results-tbody" class="divide-y divide-slate-200 text-xs font-en bg-white"></tbody>
 </table>
 </div>
+</div>
+<div class="bg-white p-3 rounded-xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+<div><h3 class="text-[15px] font-bold text-slate-800 font-en">⬇️ Website Backup</h3><p class="text-[11px] text-slate-500 font-en">Download the current live index.html</p></div>
+<button type="button" id="nh-download-index-btn" onclick="nhDownloadIndexHtml(this)" class="bg-teal-700 hover:bg-teal-800 disabled:opacity-60 text-white font-bold px-4 py-2.5 rounded-xl text-xs font-en shadow-sm">⬇️ Download index.html</button>
 </div>
 </div>
 </div>
@@ -1551,7 +1541,7 @@ window.nhDefaultResultDB = [];
         // Initialize Clean Result Database
         (function initResultDatabase() {
             const deletedResultIds = new Set(['res_1790698412720']);
-            const savedLocal = (JSON.parse(localStorage.getItem('nurseHubResultsDB_v7')) || []).filter(item => item && !deletedResultIds.has(item.id));
+            const savedLocal = (nhSafeParse('nurseHubResultsDB_v7',null) || []).filter(item => item && !deletedResultIds.has(item.id));
             const bakedIn = (window.nhDefaultResultDB || []).filter(item => item && !deletedResultIds.has(item.id));
             const mergedMap = new Map();
             [...savedLocal, ...bakedIn].forEach(item => {
@@ -2383,7 +2373,7 @@ var SUPABASE_URL = "https://hcquvvpqskgvhjbubqaw.supabase.co";
 var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_-qWPmgi7OCPvoqQ_IH1ZaQ_vlz6Ks_h";
 
 function nhGetSession() {
-    try { return JSON.parse(localStorage.getItem('nh_supabase_session')) || null; } catch (e) { return null; }
+    try { return nhSafeParse('nh_supabase_session',null) || null; } catch (e) { return null; }
 }
 function nhSaveSession(sess) {
     if (sess && sess.access_token) {
@@ -2434,6 +2424,7 @@ async function nhRest(path, options) {
     if (options.prefer) headers['Prefer'] = options.prefer;
     if (options.countOnly) { headers['Prefer'] = 'count=exact'; headers['Range'] = '0-0'; }
     var _ctrl = null, _timer = null;
+    options.timeoutMs = options.timeoutMs || 10000;
     if (options.timeoutMs && typeof AbortController !== 'undefined') {
         _ctrl = new AbortController();
         _timer = setTimeout(function() { _ctrl.abort(); }, options.timeoutMs);
@@ -2487,7 +2478,7 @@ async function nhLoadVisitorStats() {
 
         function getTombstones() {
             try {
-                const raw = JSON.parse(localStorage.getItem('nh_sync_tombstones_v5'));
+                const raw = nhSafeParse('nh_sync_tombstones_v5',null);
                 if (raw && typeof raw === 'object') {
                     return {
                         deletedFbIds: raw.deletedFbIds || {},
@@ -2518,7 +2509,7 @@ async function nhLoadVisitorStats() {
 
 async function nhInsertFeedback(item) {
     await nhRest('feedback_submissions', { method: 'POST', prefer: 'return=minimal', body: {
-        type: item.type === 'Issue' ? 'Issue' : 'Review',
+        type: (item.type === 'Issue' || item.type === 'Report a Problem') ? 'Issue' : 'Review',
         name: String(item.name || '').trim().slice(0, 100),
         rating: String(item.rating || '').slice(0, 50) || null,
         message: String(item.message || '').trim().slice(0, 2000)
@@ -2603,7 +2594,7 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
                     type: r.type, name: r.name, rating: r.rating || '', message: r.message,
                     date: new Date(r.created_at).toLocaleString('en-BD') };
             });
-            const localFb = JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || [];
+            const localFb = nhSafeParse('nurseHubVisitorFeedback_v1',null) || [];
             const seen = {};
             backendFb.forEach(function(i) { seen[i.id] = true; seen[String(i.name) + '_' + String(i.message)] = true; });
             const mergedFb = backendFb.concat(localFb.filter(function(i) {
@@ -2622,7 +2613,7 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
                     timeTaken: Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'),
                     date: new Date(r.created_at).toLocaleString('en-BD') };
             });
-            const localEx = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            const localEx = nhSafeParse('nurseHubAdminResults',null) || [];
             const exKey = function(i) {
                 const tp = String(i.timeTaken || '').split(':');
                 const secs = tp.length === 2 ? (parseInt(tp[0]) || 0) * 60 + (parseInt(tp[1]) || 0) : 0;
@@ -2646,8 +2637,8 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
     if (showAlertOnComplete || (localStorage.getItem('nurseHubVisitorFeedback_v1') || '') !== _fbBefore) renderAdminFeedback();
     if (typeof renderAdminResults === 'function' && (showAlertOnComplete || (localStorage.getItem('nurseHubAdminResults') || '') !== _exBefore)) renderAdminResults();
     if (showAlertOnComplete) {
-        const fbCount = (JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || []).length;
-        const resCount = (JSON.parse(localStorage.getItem('nurseHubAdminResults')) || []).length;
+        const fbCount = (nhSafeParse('nurseHubVisitorFeedback_v1',null) || []).length;
+        const resCount = (nhSafeParse('nurseHubAdminResults',null) || []).length;
         alert('✅ Backend sync সম্পন্ন হয়েছে!\n\n• বর্তমান পরীক্ষার রেজাল্ট: ' + resCount + 'টি\n• বর্তমান রিভিউ/অভিযোগ: ' + fbCount + 'টি');
     }
 }
@@ -2727,7 +2718,7 @@ function saveWebhookUrl() {
             };
 
             localStorage.setItem('nh_last_feedback_ts', String(nowTs));
-            let feedbackList = JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || [];
+            let feedbackList = nhSafeParse('nurseHubVisitorFeedback_v1',null) || [];
             feedbackList.unshift(feedbackItem);
             localStorage.setItem('nurseHubVisitorFeedback_v1', JSON.stringify(feedbackList));
 
@@ -2742,7 +2733,7 @@ function saveWebhookUrl() {
 
         function renderAdminFeedback() {
             const tombs = getTombstones();
-            let list = JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || [];
+            let list = nhSafeParse('nurseHubVisitorFeedback_v1',null) || [];
             list = list.filter(item => {
                 const k = getFeedbackKey(item);
                 const sig = String((item.name || '') + '_' + (item.message || '')).trim();
@@ -2787,7 +2778,7 @@ function saveWebhookUrl() {
         }
 
         async function deleteFeedbackItem(index) {
-            let list = JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || [];
+            let list = nhSafeParse('nurseHubVisitorFeedback_v1',null) || [];
             const removed = list[index];
             if (!removed) return;
 
@@ -2807,7 +2798,7 @@ function saveWebhookUrl() {
 
         async function clearVisitorFeedback() {
             if (!confirm("আপনি কি নিশ্চিতভাবে সব রিভিউ এবং রিপোর্ট স্থায়ীভাবে মুছে ফেলতে চান? (মুছে ফেললে এগুলো আর কখনোই ফিরে আসবে না)")) return;
-            const list = JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || [];
+            const list = nhSafeParse('nurseHubVisitorFeedback_v1',null) || [];
             const tombs = getTombstones();
             const nowTs = Date.now();
             tombs.clearFbBeforeTs = nowTs;
@@ -2837,7 +2828,7 @@ function saveWebhookUrl() {
         /*__VISIBILITY_BANK_END__*/
 
         // Clean out old helper plugin cards so everything runs natively at maximum speed
-        var rawSavedTools = JSON.parse(localStorage.getItem('nurseHubCustomTools_v1')) || [...defaultCustomTools];
+        var rawSavedTools = nhSafeParse('nurseHubCustomTools_v1',null) || [...defaultCustomTools]; if(!Array.isArray(rawSavedTools)) rawSavedTools=[...defaultCustomTools];
         var customTools = rawSavedTools.filter(t => {
             if (!t || !t.title) return false;
             const low = t.title.toLowerCase();
@@ -2849,11 +2840,11 @@ function saveWebhookUrl() {
         // Admin-deleted exam ids (tombstones). Without this, the defaultExams
         // merge below re-adds any deleted built-in exam on every refresh.
         var nhDeletedExamIds = [];
-        try { var _nhDel = JSON.parse(localStorage.getItem('nurseHubDeletedExams_v1')); if (Array.isArray(_nhDel)) nhDeletedExamIds = _nhDel.filter(function(id){ return typeof id === 'string' && id; }); } catch (e) { nhDeletedExamIds = []; }
+        try { var _nhDel = nhSafeParse('nurseHubDeletedExams_v1',null); if (Array.isArray(_nhDel)) nhDeletedExamIds = _nhDel.filter(function(id){ return typeof id === 'string' && id; }); } catch (e) { nhDeletedExamIds = []; }
         function nhSaveDeletedExamIds() { try { localStorage.setItem('nurseHubDeletedExams_v1', JSON.stringify(nhDeletedExamIds)); } catch (e) {} }
         function nhMarkExamDeleted(examId) { if (examId && nhDeletedExamIds.indexOf(examId) === -1) { nhDeletedExamIds.push(examId); nhSaveDeletedExamIds(); } }
         function nhUnmarkExamDeleted(examId) { var i = nhDeletedExamIds.indexOf(examId); if (i !== -1) { nhDeletedExamIds.splice(i, 1); nhSaveDeletedExamIds(); } }
-        var publishedExams = JSON.parse(localStorage.getItem('nurseHubPublishedExams_v7')) || [...defaultExams];
+        var publishedExams = nhSafeParse('nurseHubPublishedExams_v7',null) || [...defaultExams]; if(!Array.isArray(publishedExams)||!publishedExams.length) publishedExams=[...defaultExams];
         publishedExams = publishedExams.filter(function(e){ return e && nhDeletedExamIds.indexOf(e.id) === -1; });
 publishedExams = publishedExams.map(function(exam) {
     if (!exam || !exam.title) return exam;
@@ -2868,7 +2859,7 @@ publishedExams=publishedExams.filter(function(e){return e&&!/^exam_supp2026_d33[
 defaultExams.forEach(function(d){ if(nhDeletedExamIds.indexOf(d.id)!==-1) return; var ex=publishedExams.find(function(e){return e.id===d.id;}); if(!ex) publishedExams.push(Object.assign({},d)); else if(d.nameCollegeOnly){ ex.nameCollegeOnly=true; ex.title=d.title; ex.cat=d.cat; ex.duration=d.duration; ex.qCount=d.qCount; ex.topicName=d.topicName; } });
 publishedExams = publishedExams.map(function(e,i){return {e:e,i:i};}).sort(function(a,b){ var ra=defaultExams.findIndex(function(d){return d.id===a.e.id;}), rb=defaultExams.findIndex(function(d){return d.id===b.e.id;}); if(rb!==ra) return rb-ra; var da=Date.parse(a.e.createdAt)||0, db=Date.parse(b.e.createdAt)||0; return db!==da ? db-da : b.i-a.i; }).map(function(x){return x.e;});
 localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
-        var coreVisibility = JSON.parse(localStorage.getItem('nurseHubCoreVisibility_v1')) || { ...defaultCoreVisibility };
+        var coreVisibility = nhSafeParse('nurseHubCoreVisibility_v1',null) || { ...defaultCoreVisibility };
 
         var coreHomeItemsMeta = [
             { key: 'liveExamsBox', elId: 'home-exams-section', title: 'Live Exams Section', icon: '📝' },
@@ -3205,15 +3196,15 @@ function toggleExamVisibility(examId) {
             const selEl = document.getElementById('exam-selector');
             if (!catEl || !selEl || !Array.isArray(publishedExams) || !publishedExams.length) return;
             const cats = [...new Set(publishedExams.filter(e=>e.is_hidden!==1).map(e=>e.cat))];
-            const curExam = publishedExams.find(e=>e.id===selectedExamIdForSession) || publishedExams[0];
-            if (!catEl.options.length) catEl.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+            const curExam = publishedExams.find(e=>e.id===selectedExamIdForSession && e.is_hidden!==1) || publishedExams.find(e=>e.is_hidden!==1) || publishedExams[0];
+            catEl.innerHTML = cats.map(c=>`<option value="${nhEsc(c)}">${nhEsc(c)}</option>`).join('');
             catEl.value = curExam.cat;
             nhFillExamOptions(curExam.cat, curExam.id);
         }
         function nhFillExamOptions(cat, examId) {
             const selEl = document.getElementById('exam-selector');
             const list = publishedExams.filter(e=>e.is_hidden!==1 && e.cat===cat);
-            selEl.innerHTML = list.map(e=>`<option value="${e.id}">${e.title} (${nhExamQCount(e)} Qs)</option>`).join('');
+            selEl.innerHTML = list.map(e=>`<option value="${nhEsc(e.id)}">${nhEsc(e.title)} (${nhExamQCount(e)} Qs)</option>`).join('');
             if (examId) selEl.value = examId;
         }
         function nhOnCategoryChange(cat) {
@@ -3223,14 +3214,16 @@ function toggleExamVisibility(examId) {
         }
         function openExamFromHome(examId) {
             if(!window.__nhInit&&typeof nhClearResultView==='function')nhClearResultView();
+            const found = publishedExams.find(e => e.id === examId && e.is_hidden !== 1) || publishedExams.find(e => e.is_hidden !== 1) || publishedExams[0];
+            if (!found) return;
+            examId = found.id;
             selectedExamIdForSession = examId; try{sessionStorage.setItem('nhExamId',examId);}catch(e){}
-            const found = publishedExams.find(e => e.id === examId);
             const selEl = document.getElementById('exam-selector');
             const catEl = document.getElementById('exam-category-selector');
             if (selEl && Array.isArray(publishedExams) && found) {
                 const cats = [...new Set(publishedExams.filter(e=>e.is_hidden!==1).map(e=>e.cat))];
-                if (catEl) { catEl.innerHTML = cats.map(c=>`<option value="${c}">${c}</option>`).join(''); catEl.value = found.cat; }
-                selEl.innerHTML = publishedExams.filter(e => e.is_hidden !== 1 && e.cat === found.cat).map(e => `<option value="${e.id}">${e.title} (${nhExamQCount(e)} Qs)</option>`).join('');
+                if (catEl) { catEl.innerHTML = cats.map(c=>`<option value="${nhEsc(c)}">${nhEsc(c)}</option>`).join(''); catEl.value = found.cat; }
+                selEl.innerHTML = publishedExams.filter(e => e.is_hidden !== 1 && e.cat === found.cat).map(e => `<option value="${nhEsc(e.id)}">${nhEsc(e.title)} (${nhExamQCount(e)} Qs)</option>`).join('');
                 selEl.value = examId;
             }
             const admBox = document.getElementById('admission-extra-fields');
@@ -3324,17 +3317,14 @@ function toggleExamVisibility(examId) {
             // so a brief buffering delay does not block the exam start.
             for (let attempt = 0; attempt < 2; attempt++) {
                 try {
-                    const rows = await Promise.race([
-                        nhRest('exam_questions?exam_key=eq.' + encodeURIComponent(examId) + '&select=q_index,payload&order=q_index.asc&limit=1000'),
-                        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 15000))
-                    ]);
+                    const rows = await nhRest('exam_questions?exam_key=eq.' + encodeURIComponent(examId) + '&select=q_index,payload&order=q_index.asc&limit=1000', { timeoutMs: 8000 });
                     if (!Array.isArray(rows) || rows.length !== expectedCount) throw new Error('incomplete questions');
                     const questions = rows.map(r => r.payload);
                     if (!questions.every(q => q && q.q && Array.isArray(q.options))) throw new Error('invalid questions');
                     return questions;
                 } catch (e) {
                     console.warn('Backend questions attempt ' + (attempt + 1) + ' failed', e);
-                    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 800));
+                    if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 400));
                 }
             }
             return null;
@@ -3364,7 +3354,7 @@ function toggleExamVisibility(examId) {
             return [examId, examTitle, name, session, course].map(nhNormIdentity).join('|');
         }
         function nhReadLocks() {
-            try { const o = JSON.parse(localStorage.getItem('nh_one_attempt_locks_v1')); return (o && typeof o === 'object') ? o : {}; }
+            try { const o = nhSafeParse('nh_one_attempt_locks_v1',null); return (o && typeof o === 'object') ? o : {}; }
             catch (e) { return {}; }
         }
         function nhSaveLock(snapshot) {
@@ -3775,9 +3765,7 @@ function toggleExamVisibility(examId) {
             if (local) return local;
             try {
                 const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
-                const rpc = nhRest('rpc/check_attempt', { method: 'POST', body: { p_exam_title: examTitle, p_name: name, p_session: session } });
-                const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000));
-                const res = await Promise.race([rpc, timeout]);
+                const res = await nhRest('rpc/check_attempt', { method: 'POST', timeoutMs: 4000, body: { p_exam_title: examTitle, p_name: name, p_session: session } });
                 const row = Array.isArray(res) ? res[0] : res;
                 if (!row) return null;
                 // Identity also includes college/course; RPC matches title+name+session.
@@ -3852,13 +3840,12 @@ function toggleExamVisibility(examId) {
 
             const startBtn = document.getElementById('nh-start-exam-btn');
             if (startBtn) { startBtn.disabled = true; startBtn.innerText = '⏳ যাচাই হচ্ছে...'; }
+            const _qPromise = nhFetchBackendQuestions(chosenExam.id, nhExamQCount(chosenExam));
             const previousAttempt = await nhCheckPreviousAttempt(chosenExam, nameInput, sessionInput, courseInput);
-            if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; }
-            if (previousAttempt) { nhShowSavedResult(previousAttempt); return; }
-
+            if (previousAttempt) { if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; } nhShowSavedResult(previousAttempt); return; }
             activeExamId = chosenExam.id;
-            if (startBtn) { startBtn.disabled = true; startBtn.innerText = '⏳ প্রশ্ন লোড হচ্ছে...'; }
-            const backendQuestions = await nhFetchBackendQuestions(chosenExam.id, nhExamQCount(chosenExam));
+            if (startBtn) { startBtn.innerText = '⏳ প্রশ্ন লোড হচ্ছে...'; }
+            const backendQuestions = await _qPromise;
             if (startBtn) { startBtn.disabled = false; startBtn.innerHTML = 'Start Exam ➡️'; }
             if (!backendQuestions) {
                 alert('⚠️ প্রশ্ন লোড হয়নি, ইন্টারনেট চেক করে আবার চেষ্টা করুন');
@@ -4008,16 +3995,13 @@ function toggleExamVisibility(examId) {
 
         function startExamTimer() {
             clearInterval(examTimerInterval);
+            window._nhExamDeadline = Date.now() + Math.max(0, timeLeft) * 1000;
             updateTimerUI();
             examTimerInterval = setInterval(() => {
-                if (timeLeft <= 0) {
-                    clearInterval(examTimerInterval);
-                    submitExam();
-                } else {
-                    timeLeft--;
-                    updateTimerUI();
-                }
-            }, 1000);
+                timeLeft = Math.max(0, Math.ceil((window._nhExamDeadline - Date.now()) / 1000));
+                updateTimerUI();
+                if (timeLeft <= 0) { clearInterval(examTimerInterval); submitExam(); }
+            }, 500);
         }
 
         function updateTimerUI() {
@@ -4035,9 +4019,13 @@ function toggleExamVisibility(examId) {
             clearInterval(examTimerInterval);
             examSubmitted = true;
 
+            const _answers = nhCollectSubmittedAnswers();
+            document.querySelectorAll('#quiz-container input').forEach(i => { i.disabled = true; });
             try {
                 if (!activeExamId) throw new Error('No active exam');
-                const result = await nhRest('rpc/score_exam', { method: 'POST', body: { p_exam_key: String(activeExamId), p_answers: nhCollectSubmittedAnswers() } });
+                let result;
+                try { result = await nhRest('rpc/score_exam', { method: 'POST', timeoutMs: 10000, body: { p_exam_key: String(activeExamId), p_answers: _answers } }); }
+                catch (e1) { result = await nhRest('rpc/score_exam', { method: 'POST', timeoutMs: 10000, body: { p_exam_key: String(activeExamId), p_answers: _answers } }); }
                 if (!result || !Array.isArray(result.details) || result.details.length !== activeQuestions.length) throw new Error('Bad scoring response');
                 // Inject server-returned correct answers/explanations, then the
                 // existing rendering below displays them and applies negMark as today.
@@ -4052,7 +4040,7 @@ function toggleExamVisibility(examId) {
             } catch (e) {
                 console.warn('Server scoring failed; answers kept for retry', e);
                 examSubmitted = false;
-                if (timeLeft > 0) startExamTimer();
+                if (timeLeft > 0) { document.querySelectorAll('#quiz-container input').forEach(i => { i.disabled = false; }); startExamTimer(); }
                 alert('⚠️ Result তৈরি হয়নি, ইন্টারনেট চেক করে আবার Submit করুন। আপনার উত্তরগুলো রয়ে গেছে।');
                 return;
             }
@@ -4662,7 +4650,9 @@ function updateAdminUI() {
     if(topicInput) topicInput.value = found.topicName || '';
     
     document.getElementById('adm-exam-title').value = found.title || '';
-    document.getElementById('adm-neg-mark').value = String(parseFloat(found.negMark) || 0);
+    const _negSel=document.getElementById('adm-neg-mark'); const _negVal=String(parseFloat(found.negMark)||0); if(!Array.from(_negSel.options).some(o=>o.value===_negVal)){const _o=document.createElement('option');_o.value=_negVal;_o.textContent='-'+_negVal;_negSel.appendChild(_o);} _negSel.value=_negVal;
+    const _durSel=document.getElementById('adm-exam-duration'); const _durVal=parseInt(found.duration)||60; if(_durSel){ if(Array.from(_durSel.options).some(o=>o.value===String(_durVal))){_durSel.value=String(_durVal);document.getElementById('adm-exam-custom-time')?.classList.add('hidden');}else{_durSel.value='custom';const _ct=document.getElementById('adm-exam-custom-time');if(_ct){_ct.value=_durVal;_ct.classList.remove('hidden');}} }
+    const _admT=document.getElementById('adm-admission-toggle'); if(_admT){_admT.checked=!!found.isAdmissionFields; toggleAdmissionFields();}
     document.getElementById('bulk-q-input').value = convertQuestionsArrayToText(found.questions || []);
 
     document.getElementById('adm-exam-edit-banner')?.classList.remove('hidden');
@@ -4732,6 +4722,7 @@ function updateAdminUI() {
         function renderAdminSavedExams() {
     const listEl = document.getElementById('admin-exam-list');
     if (!listEl) return;
+    const _openCatsEarly = new Set(Array.from(listEl.querySelectorAll('.nh-folder.open .nh-folder-name')).map(el => el.textContent.trim()));
     listEl.innerHTML = '';
 
     if (publishedExams.length === 0) {
@@ -4741,7 +4732,7 @@ function updateAdminUI() {
 
     const _badge = document.getElementById('total-exams-badge');
     if (_badge) _badge.innerText = `Saved Exams: ${publishedExams.length}`;
-    const _openCats = new Set(Array.from(listEl.querySelectorAll('.nh-folder.open .nh-folder-name')).map(el => el.textContent.trim()));
+    const _openCats = _openCatsEarly;
     const _catOrder = ['Academic','Licensing','BPSC','Admission Test'];
     const _cats = [...new Set(publishedExams.map(e => e.cat || 'Other'))]
         .sort((a,b) => ((_catOrder.indexOf(a)<0?99:_catOrder.indexOf(a)) - (_catOrder.indexOf(b)<0?99:_catOrder.indexOf(b))));
@@ -4913,6 +4904,7 @@ function updateAdminUI() {
             return parsed;
         }
 
+        function toggleAdmissionFields() { const t=document.getElementById('adm-admission-toggle'); const b=document.getElementById('admission-fields-box'); if(b) b.style.display=t&&t.checked?'block':'none'; }
         function publishExamToHomepage() {
     if (!window.isAdminLoggedIn) return;
     const targetCat = document.getElementById('adm-course').value; 
@@ -4947,16 +4939,10 @@ function updateAdminUI() {
             cancelExamEditMode();
             updateAdminUI();
             renderHomepageExams();
-            alert(`✅ "${examTitle}" সফলভাবে এডিট ও আপডেট হয়েছে!`);
+            alert(`✅ "${examTitle}" এডিট হয়েছে! প্রশ্ন বদলে থাকলে Backend-এ আবার Upload না করলে শিক্ষার্থীরা পুরনো প্রশ্নই পাবে।`);
             return;
         }
     }
-function toggleAdmissionFields() {
-    const toggle = document.getElementById('adm-admission-toggle');
-    const box = document.getElementById('admission-fields-box');
-    if (box) box.style.display = toggle && toggle.checked ? 'block' : 'none';
-}
-
     const newExam = {
     id: "exam_" + Date.now(),
     title: examTitle || `${targetCat} Model Test`,
@@ -5102,7 +5088,7 @@ function toggleAdmissionFields() {
         }
 
         async function saveStudentResultToAdmin(record) {
-            let results = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            let results = nhSafeParse('nurseHubAdminResults',null) || [];
             results.unshift(record);
             localStorage.setItem('nurseHubAdminResults', JSON.stringify(results));
             if (window.isAdminLoggedIn) renderAdminResults();
@@ -5126,7 +5112,7 @@ function toggleAdmissionFields() {
 
         function getCleanFilteredResults() {
             const tombs = getTombstones();
-            let allResults = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            let allResults = nhSafeParse('nurseHubAdminResults',null) || [];
 
             allResults = allResults.filter(item => {
                 if (!item) return false;
@@ -5249,7 +5235,7 @@ function renderAdminResults() {
 }
 
         async function deleteAdminResultItem(index) {
-            let results = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            let results = nhSafeParse('nurseHubAdminResults',null) || [];
             const removed = results[index];
             if (!removed) return;
 
@@ -5269,7 +5255,7 @@ function renderAdminResults() {
 
         async function clearAdminResults() {
             if (!confirm("আপনি কি নিশ্চিতভাবে সব শিক্ষার্থীর রেজাল্ট স্থায়ীভাবে মুছে ফেলতে চান? (মুছে ফেললে এগুলো আর কখনোই ফিরে আসবে না)")) return;
-            const results = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            const results = nhSafeParse('nurseHubAdminResults',null) || [];
             const tombs = getTombstones();
             const nowTs = Date.now();
             tombs.clearResBeforeTs = nowTs;
@@ -5295,7 +5281,7 @@ function renderAdminResults() {
 
             if (!confirm(`আপনি কি নিশ্চিতভাবে শুধু "${selectedExam}" পরীক্ষার সব রেজাল্ট স্থায়ীভাবে মুছে ফেলতে চান?`)) return;
 
-            let results = JSON.parse(localStorage.getItem('nurseHubAdminResults')) || [];
+            let results = nhSafeParse('nurseHubAdminResults',null) || [];
             const tombs = getTombstones();
 
             const remaining = [];
@@ -6043,7 +6029,6 @@ document.addEventListener('contextmenu', event => {
             } catch (e) {}
         })();
     </script>
-</div>
 <footer class="mt-10 bg-slate-900 text-slate-200 rounded-2xl p-6 md:p-8 no-print">
 <div class="text-sm leading-relaxed">
 <div>
@@ -6090,4 +6075,5 @@ document.addEventListener('contextmenu', event => {
 </script>
 <script>(function(){function go(){if(window.__nhManualNav)return;var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';var z=document.getElementById('exam-zone-list-wrap');if(z)z.style.display='none';document.documentElement.dataset.nhDeeplink='1';try{var u=new URL(location.href);u.searchParams.delete('examId');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(err){}}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
 <script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);});</script>
+<script>window.nhDownloadIndexHtml=async function(btn){if(btn&&btn.disabled)return;var old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Downloading…';}try{var url=(location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://nursehubbd.github.io/');var r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);var blob=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}catch(e){alert('Download হয়নি। Internet connection check করে আবার চেষ্টা করুন।');}finally{if(btn){btn.disabled=false;btn.textContent=old;}}};</script>
 </body></html>
