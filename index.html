@@ -253,7 +253,9 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-a-tf{font-size:14px;font-weight:900}
 .nh-a-tf.ok{color:#15803d}.nh-a-tf.bad{color:#dc2626}
 .nh-a-badge{background:#16a34a;color:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1.5}
-.nh-a-unans{display:inline-block;margin:8px 0 2px 34px;background:#fef3c7;color:#b45309;border-radius:999px;padding:3px 12px;font-size:12.5px;font-weight:800;line-height:1.5}
+.nh-a-badge.bad{background:#dc2626}
+.nh-a-mark.neutral{color:#111827}
+.nh-a-unans{display:block;margin:4px 0 0;color:#b45309;font-size:12px;font-weight:700;line-height:1.5}
 .nh-a-exp{margin-top:14px;padding-left:12px;border-left:4px solid #0d9488;color:#52657a;font-size:13.5px;line-height:1.65;text-align:left}
 .nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
 </style>
@@ -3313,8 +3315,8 @@ function toggleExamVisibility(examId) {
                 box.classList.remove('hidden');
                 return;
             }
-            // Design A marking: minimal accent bar. Correct is always green
-            // (ticked, wrong-ticked or unanswered); a wrong tick is red.
+            // Design A marking: minimal accent bar. MCQ correct green, wrong tick red.
+            // TF: T always green, F always red; black check/cross shows tick result.
             const mark = (state) => state
                 ? `<span class="nh-a-mark ${state}">${state === 'ok' ? '\u2713' : '\u2717'}</span>` : '';
             box.innerHTML = snapshot.answers.map((item, i) => {
@@ -3328,12 +3330,9 @@ function toggleExamVisibility(examId) {
                             const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                             const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                             const ok = sTxt !== null && sTxt === cTxt;
-                            const state = sTxt === null || ok ? 'ok' : 'bad';
-                            const right = sTxt === null
-                                ? `<span class="nh-a-right"><span class="nh-a-badge">\u09b8\u09a0\u09bf\u0995: ${cTxt}</span></span>`
-                                : ok
-                                    ? `<span class="nh-a-right"><span class="nh-a-tf ok">${sTxt}</span><span class="nh-a-mark ok">\u2713</span></span>`
-                                    : `<span class="nh-a-right"><span class="nh-a-tf bad">${sTxt}</span><span class="nh-a-mark bad">\u2717</span><span class="nh-a-badge">\u09b8\u09a0\u09bf\u0995: ${cTxt}</span></span>`;
+                            // Fix2: T is always green, F is always red (never green).
+                            const state = cTxt === 'F' ? 'bad' : 'ok';
+                            const right = `<span class="nh-a-right"><span class="nh-a-badge ${state}">${cTxt}</span>${sTxt === null ? '' : `<span class="nh-a-mark neutral">${ok ? '\u2713' : '\u2717'}</span>`}</span>`;
                             return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                         }
                         const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
@@ -3728,21 +3727,21 @@ function toggleExamVisibility(examId) {
                         if (txtEl) { txtEl.className = 'nh-a-txt'; txtEl.style.cssText = ''; }
                         badge.className = 'nh-a-right';
                         badge.style.cssText = '';
+                        // Fix2: T always green, F always red; black check/cross = tick result.
+                        const tfState = correctVal === 'F' ? 'bad' : 'ok';
+                        row.className = 'nh-a-row ' + tfState;
                         if (selected) {
                             if (selected.value === correctVal) {
                                 qCorrectStems++;
                                 rawEarnedPoints += pointPerStem;
-                                row.className = 'nh-a-row ok';
-                                badge.innerHTML = `<span class="nh-a-tf ok">${correctVal}</span><span class="nh-a-mark ok">✓</span>`;
+                                badge.innerHTML = `<span class="nh-a-badge ${tfState}">${correctVal}</span><span class="nh-a-mark neutral">✓</span>`;
                             } else {
                                 qWrongStems++;
                                 totalNegDeduction += negPerStem;
-                                row.className = 'nh-a-row bad';
-                                badge.innerHTML = `<span class="nh-a-tf bad">${selected.value}</span><span class="nh-a-mark bad">✗</span><span class="nh-a-badge">সঠিক: ${correctVal}</span>`;
+                                badge.innerHTML = `<span class="nh-a-badge ${tfState}">${correctVal}</span><span class="nh-a-mark neutral">✗</span>`;
                             }
                         } else {
-                            row.className = 'nh-a-row ok';
-                            badge.innerHTML = `<span class="nh-a-badge">সঠিক: ${correctVal}</span>`;
+                            badge.innerHTML = `<span class="nh-a-badge ${tfState}">${correctVal}</span>`;
                             qHasUnanswered = true;
                         }
                     });
@@ -4062,12 +4061,8 @@ function toggleExamVisibility(examId) {
                         const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                         const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                         const ok = sTxt !== null && sTxt === cTxt;
-                        const state = sTxt === null || ok ? 'ok' : 'bad';
-                        const right = sTxt === null
-                            ? `<span class="nh-a-right"><span class="nh-a-badge">সঠিক: ${cTxt}</span></span>`
-                            : ok
-                                ? `<span class="nh-a-right"><span class="nh-a-tf ok">${sTxt}</span><span class="nh-a-mark ok">✓</span></span>`
-                                : `<span class="nh-a-right"><span class="nh-a-tf bad">${sTxt}</span><span class="nh-a-mark bad">✗</span><span class="nh-a-badge">সঠিক: ${cTxt}</span></span>`;
+                        const state = cTxt === 'F' ? 'bad' : 'ok';
+                        const right = `<span class="nh-a-right"><span class="nh-a-badge ${state}">${cTxt}</span>${sTxt === null ? '' : `<span class="nh-a-mark neutral">${ok ? '✓' : '✗'}</span>`}</span>`;
                         return `<div class="nh-a-row ${state}">${letterEl(letter)}<span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                     }
                     const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
@@ -4129,7 +4124,8 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 .nh-a-right { flex:none; margin-left:auto; display:inline-flex; align-items:center; gap:9px; white-space:nowrap; }
 .nh-a-tf { font-size:13.5px; font-weight:900; } .nh-a-tf.ok { color:#15803d; } .nh-a-tf.bad { color:#dc2626; }
 .nh-a-badge { background:#16a34a; color:#fff; border-radius:6px; padding:3px 9px; font-size:11.5px; font-weight:800; white-space:nowrap; line-height:1.5; }
-.nh-a-unans { display:inline-block; margin:0 0 8px 34px; background:#fef3c7; color:#b45309; border-radius:999px; padding:3px 12px; font-size:12px; font-weight:800; line-height:1.5; }
+.nh-a-badge.bad { background:#dc2626; } .nh-a-mark.neutral { color:#111827; }
+.nh-a-unans { display:block; margin:-4px 0 6px; color:#b45309; font-size:11.5px; font-weight:700; line-height:1.5; }
 .nh-a-exp { margin-top:13px; padding-left:12px; border-left:4px solid #0d9488; color:#52657a; font-size:13px; line-height:1.65; }
 .nh-a-exp b { display:block; color:#0f766e; margin-bottom:2px; }
 .foot { text-align:center; color:#64748b; font-size:11.5px; margin-top:14px; }
@@ -4139,7 +4135,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 <div class="exam">${nhEsc(snap.examTitle || snap.title || '')}</div>
 <div class="meta">${nhEsc(snap.name || '')}${snap.session ? ' • ' + nhEsc(snap.session) : ''}${scoreLine ? ' • ' + nhEsc(scoreLine) : ''} • মোট ${snap.answers.length}টি প্রশ্ন</div>
 </div>
-<div class="legend"><span class="lg-ok">✓ সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">✗ লাল</span> = ভুল উত্তর</div>
+<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর / T &nbsp;·&nbsp; <span class="lg-bad">লাল</span> = ভুল উত্তর / F</div>
 ${qsHtml}
 <p class="foot">মোট ${snap.answers.length}টি প্রশ্নের সম্পূর্ণ উত্তরপত্র • NurseHub BD • Learn • Share • Grow</p>
 <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
