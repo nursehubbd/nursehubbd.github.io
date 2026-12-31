@@ -303,20 +303,21 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-top{display:flex;gap:16px;align-items:center;text-align:left}
 .nh-res-info{flex:1;min-width:0}
 .nh-res-row{display:flex;align-items:baseline;gap:10px;min-width:0;padding:5px 0;border-bottom:1px solid #e2e8f0}
-.nh-res-lab{flex:none;width:50px;font-size:12px;font-weight:750;color:#64748b;line-height:1.35}
+.nh-res-lab{flex:none;width:66px;white-space:nowrap;font-size:12px;font-weight:750;color:#64748b;line-height:1.35}
 .nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date{flex:1;min-width:0;font-size:14px;font-weight:850;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
 .nh-res-time b,.nh-res-date{font-family:'Inter',sans-serif;font-weight:800}
 .nh-res-status{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:13.5px;font-weight:850;color:#0f766e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .nh-res-status.fair{color:#b45309}
 .nh-res-status.review{color:#dc2626}
-.nh-res-seal{flex:none;position:relative;width:122px;height:122px;border-radius:50%;background:#f0fdfa;border:3px solid #0d9488;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.nh-res-seal::before{content:"";position:absolute;inset:5px;border:1.5px solid #99f6e4;border-radius:50%;pointer-events:none}
-.nh-res-seal::after{content:"";position:absolute;inset:19px;border-radius:50%;background:#f0fdfa;pointer-events:none}
-.nh-res-seal-ring{position:absolute;inset:11px;border-radius:50%;background:conic-gradient(from -90deg,#0d9488 calc(var(--p,0)*1%),#e2e8f0 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));pointer-events:none}
-.nh-res-score-label{position:relative;z-index:1;font-size:10.5px;font-weight:800;color:#64748b;line-height:1.3}
-.nh-res-score{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:25px;letter-spacing:-.5px;white-space:nowrap;max-width:82px;font-weight:850;color:#06263d;line-height:1.12;margin-top:2px}
-.nh-res-total{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b;line-height:1.3}
-.nh-res-pct{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:12px;font-weight:850;color:#0d9488;line-height:1.3;margin-top:1px}
+/* Option B segmented seal: 24 segments (10deg each, 5deg gaps).
+   --a is the exact filled angle computed in nhSetResultRing so the
+   teal share of segment material equals the percentage exactly,
+   including a partly-filled last segment. Percent only inside. */
+.nh-res-seal{flex:none;position:relative;width:122px;height:122px;border-radius:50%;display:flex;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-seal::before{content:"";position:absolute;inset:16px;border:1.5px solid #99f6e4;border-radius:50%;background:#f0fdfa;pointer-events:none}
+.nh-res-seal-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#0d9488 calc(var(--a,0)*1deg),#e2e8f0 0);-webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px)),repeating-conic-gradient(from -90deg,#000 0deg 10deg,transparent 10deg 15deg);-webkit-mask-composite:source-in;mask-image:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px)),repeating-conic-gradient(from -90deg,#000 0deg 10deg,transparent 10deg 15deg);mask-composite:intersect;pointer-events:none}
+.nh-res-pct{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:27px;letter-spacing:-.5px;white-space:nowrap;font-weight:850;color:#06263d;line-height:1.1}
+.nh-res-score-line{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:14px;font-weight:850;color:#0d9488;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:15px;text-align:left}
 .nh-res-stat{position:relative;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px 7px;display:flex;flex-direction:column}
 .nh-res-stat::before{content:"";width:18px;height:3.5px;border-radius:2px;background:#06263d;margin-bottom:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -348,7 +349,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-lb-empty{font-size:12px;font-weight:700;color:#64748b;padding:4px 2px 7px}
 .nh-res-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:10px;font-size:11.5px;font-weight:850;color:#06263d;text-align:left}
 .nh-res-foot span:last-child{font-family:'Inter',sans-serif;color:#0d9488;white-space:nowrap}
-@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::after{inset:17px}.nh-res-score{font-size:22px;max-width:74px}.nh-res-lab{width:44px;font-size:11px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
+@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::before{inset:14px}.nh-res-pct{font-size:23px}.nh-res-lab{width:60px;font-size:11px}.nh-res-score-line{font-size:12.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
 .nh-rt-pos-total b{display:inline}
 </style>
 <script>window.nhSafeParse=function(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}};window.isAdminLoggedIn=false;</script>
@@ -748,11 +749,12 @@ Start Exam ➡️
 <p class="nh-res-title" id="res-exam-title-banner"></p></div>
 <div class="nh-res-frame-in">
 <div class="nh-res-top">
-<div class="nh-res-seal"><span class="nh-res-seal-ring" id="res-progress-bar"></span><span class="nh-res-score-label">প্রাপ্ত নম্বর</span><span class="nh-res-score" id="res-ring-score">0.00</span><span class="nh-res-total" id="res-ring-total">/ 0</span><span class="nh-res-pct" id="res-grade-line"></span></div>
+<div class="nh-res-seal"><span class="nh-res-seal-ring" id="res-progress-bar"></span><span class="nh-res-pct" id="res-grade-line">0%</span></div>
 <div class="nh-res-info">
 <div class="nh-res-row"><span class="nh-res-lab">নাম</span><span class="nh-res-name font-en" id="res-std-name"></span></div>
 <div class="nh-res-row"><span class="nh-res-lab" id="res-college-label">কলেজ</span><span class="nh-res-college font-en" id="res-college-name"></span></div>
 <div class="nh-res-row"><span class="nh-res-lab">সময়</span><span class="nh-res-time"><b id="res-time-taken"></b></span></div>
+<div class="nh-res-row"><span class="nh-res-lab">প্রাপ্ত নম্বর</span><span class="nh-res-score-line" id="res-score-line">-</span></div>
 <div class="nh-res-row"><span class="nh-res-lab font-en">Status</span><span class="nh-res-status" id="res-status"></span></div>
 <div class="nh-res-row"><span class="nh-res-lab">তারিখ</span><span class="nh-res-date" id="res-date"></span></div>
 <span class="hidden"><span><span id="res-session-label">সেশন</span><span id="res-std-session"></span></span><span><span id="res-course-label">কোর্স</span><span id="res-std-course"></span></span><span id="score-text"></span></span>
@@ -3447,11 +3449,22 @@ async function nhLoadExamVisibility() {
             const idx = Number(value);
             return (item.options && item.options[idx] !== undefined) ? item.options[idx] : String(value);
         }
+        // Segmented seal (Option B): 24 segments of 10deg with 5deg gaps.
+        // Convert percent to the exact filled angle so teal segment
+        // material / total segment material == percent, with the last
+        // segment partly filled when needed. No minimum fill.
+        function nhSegmentAngle(percent) {
+            const pct = Math.max(0, Math.min(100, Number(percent) || 0));
+            if (pct >= 100) return 360;
+            const filled = pct * 2.4; // percent of 240deg of segment material
+            const full = Math.floor(filled / 10);
+            return full * 15 + (filled - full * 10);
+        }
         function nhSetResultRing(score, total, percent) {
-            const sc = document.getElementById('res-ring-score'); if (sc) sc.innerText = Number(score || 0).toFixed(2);
-            const tt = document.getElementById('res-ring-total'); if (tt) tt.innerText = '/ ' + (total || 0);
+            const sl = document.getElementById('res-score-line');
+            if (sl) sl.innerText = Number(score || 0).toFixed(2) + ' / ' + (total || 0);
             const bar = document.getElementById('res-progress-bar');
-            if (bar) { const pct = Math.max(0, Math.min(100, Number(percent) || 0)); bar.style.setProperty('--p', Math.max(pct, pct > 0 ? 4 : 0)); }
+            if (bar) bar.style.setProperty('--a', nhSegmentAngle(percent));
         }
         // Status tiers (English, as the owner asked): Excellent / Good /
         // Fair / Need Review. Chip colour follows the tier.
@@ -4361,14 +4374,15 @@ async function nhLoadExamVisibility() {
                 || ((_resSlbl === 'কলেজ' || _resSlbl === 'College') && session !== '-' && _normVal(session) === _normVal(course)));
             const _statusColor = /need review/i.test(statusText) ? '#dc2626' : /fair/i.test(statusText) ? '#b45309' : '#0f766e';
             const _row = (lbl, val, color) => '<div class="irow"><span class="ilbl">' + lbl + '</span><span class="ival"' + (color ? ' style="color:' + color + '"' : '') + '>' + val + '</span></div>';
-            const infoRows = _resNc
-                ? _row('নাম', name) + _row('কলেজ', session) + _row('সময়', timeTaken) + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate)
-                : _row('নাম', name) + _row(_resSlbl, session) + _row(_resClbl, course) + _row('সময়', timeTaken) + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate);
             const _scoreParts = String(_scoreOnly || '').split('/').map(x => x.trim());
             const _scoreNum = _scoreParts[0] || correctPts;
             const _scoreTot = _scoreParts[1] || totalQs;
             const _pctTxt = sanitizeInput(document.getElementById('res-grade-line')?.innerText || '');
             const _pctNum = Math.max(0, Math.min(100, parseFloat(_pctTxt) || 0));
+            const _segAngle = (typeof nhSegmentAngle === 'function') ? nhSegmentAngle(_pctNum) : _pctNum * 3.6;
+            const infoRows = _resNc
+                ? _row('নাম', name) + _row('কলেজ', session) + _row('সময়', timeTaken) + _row('প্রাপ্ত নম্বর', _scoreNum + ' / ' + _scoreTot, '#0d9488') + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate)
+                : _row('নাম', name) + _row(_resSlbl, session) + _row(_resClbl, course) + _row('সময়', timeTaken) + _row('প্রাপ্ত নম্বর', _scoreNum + ' / ' + _scoreTot, '#0d9488') + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate);
             const _posTxt = String(document.getElementById('nh-rt-position')?.innerText || '');
             const _posM = _posTxt.match(/(\d+)তম[\s\S]*?(\d+)\s*জন/);
             const positionBar = _posM
@@ -4379,8 +4393,6 @@ async function nhLoadExamVisibility() {
                 ? '<div class="lb"><div class="lb-head"><span class="lb-bar"></span><span>Leaderboard</span><span class="lb-pill">Top 5</span></div>' +
                   _top5.map((r, i) => '<div class="lb-row r' + (i + 1) + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + sanitizeInput(r.candidate_name || '-') + '</span><span class="lb-score">' + (Number(r.score) || 0).toFixed(2) + '</span></div>').join('') + '</div>'
                 : '';
-            const _scoreLen = String(_scoreNum).length;
-            const _scoreFont = _scoreLen <= 4 ? 44 : _scoreLen === 5 ? 38 : _scoreLen === 6 ? 33 : 29;
 
             const printWin = window.open('', '_blank');
             if (!printWin) {
@@ -4417,14 +4429,10 @@ async function nhLoadExamVisibility() {
                         .exam-name { font-size: 15.5px; font-weight: 700; color: #e0f2fe; margin-top: 14px; line-height: 1.4; }
                         .body { padding: 26px 30px 22px; display: flex; flex-direction: column; flex: 1; }
                         .top { display: flex; align-items: center; gap: 34px; }
-                        .seal { flex: none; position: relative; width: 176px; height: 176px; border-radius: 50%; background: #f0fdfa; border: 3px solid #0d9488; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-                        .seal::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid #99f6e4; border-radius: 50%; }
-                        .seal::after { content: ""; position: absolute; inset: 27px; border-radius: 50%; background: #f0fdfa; }
-                        .seal-ring { position: absolute; inset: 15px; border-radius: 50%; background: conic-gradient(from -90deg, #0d9488 calc(var(--p,0)*1%), #e2e8f0 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }
-                        .seal .sl { position: relative; z-index: 1; font-size: 13px; font-weight: 700; color: #64748b; }
-                        .seal .sn { position: relative; z-index: 1; font-size: ${_scoreFont}px; font-weight: 800; color: #06263d; line-height: 1.1; letter-spacing: -1px; white-space: nowrap; max-width: 122px; }
-                        .seal .st { position: relative; z-index: 1; font-size: 17px; font-weight: 700; color: #64748b; }
-                        .seal .sp { position: relative; z-index: 1; font-size: 17px; font-weight: 800; color: #0d9488; }
+                        .seal { flex: none; position: relative; width: 176px; height: 176px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; }
+                        .seal::before { content: ""; position: absolute; inset: 24px; border: 1.5px solid #99f6e4; border-radius: 50%; background: #f0fdfa; }
+                        .seal-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -90deg, #0d9488 calc(var(--a,0)*1deg), #e2e8f0 0); -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - 19px), #000 calc(100% - 18px)), repeating-conic-gradient(from -90deg, #000 0deg 10deg, transparent 10deg 15deg); -webkit-mask-composite: source-in; mask-image: radial-gradient(farthest-side, transparent calc(100% - 19px), #000 calc(100% - 18px)), repeating-conic-gradient(from -90deg, #000 0deg 10deg, transparent 10deg 15deg); mask-composite: intersect; }
+                        .seal .sp { position: relative; z-index: 1; font-size: 42px; font-weight: 800; color: #06263d; line-height: 1.1; letter-spacing: -1px; white-space: nowrap; }
                         .info { flex: 1; min-width: 0; }
                         .irow { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
                         .ilbl { flex: none; width: 74px; font-size: 14px; font-weight: 700; color: #64748b; }
@@ -4474,7 +4482,7 @@ async function nhLoadExamVisibility() {
                         </div>
                         <div class="body">
                             <div class="top">
-                                <div class="seal"><span class="seal-ring" style="--p:${Math.max(_pctNum, _pctNum > 0 ? 4 : 0)}"></span><span class="sl">প্রাপ্ত নম্বর</span><span class="sn">${_scoreNum}</span><span class="st">/ ${_scoreTot}</span><span class="sp">${_pctTxt}</span></div>
+                                <div class="seal"><span class="seal-ring" style="--a:${_segAngle}"></span><span class="sp">${_pctTxt}</span></div>
                                 <div class="info">${infoRows}</div>
                             </div>
                             <div class="stats-grid">
