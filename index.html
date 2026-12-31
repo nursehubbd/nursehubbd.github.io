@@ -319,7 +319,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-seal-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from -90deg,#0d9488 calc(var(--a,0)*1deg),#e2e8f0 0);-webkit-mask-image:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px)),repeating-conic-gradient(from -90deg,#000 0deg 10deg,transparent 10deg 15deg);-webkit-mask-composite:source-in;mask-image:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px)),repeating-conic-gradient(from -90deg,#000 0deg 10deg,transparent 10deg 15deg);mask-composite:intersect;pointer-events:none}
 .nh-res-pct{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:27px;letter-spacing:-.5px;white-space:nowrap;font-weight:850;color:#06263d;line-height:1.1}
 .nh-res-score-line{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:14px;font-weight:850;color:#0d9488;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
-.nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:15px;text-align:left}
+.nh-res-stats{display:grid;grid-template-columns:minmax(0,.94fr) minmax(0,1fr) minmax(0,1.16fr) minmax(0,.94fr);gap:7px;margin-top:15px;text-align:left}
 .nh-res-stat{position:relative;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px 7px;display:flex;flex-direction:column}
 .nh-res-stat::before{content:"";width:18px;height:3.5px;border-radius:2px;background:#06263d;margin-bottom:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-stat:nth-child(2)::before{background:#0d9488}
@@ -336,13 +336,13 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-wrong-break{margin-top:5px}
 .nh-res-wrong-bar{height:5px;border-radius:3px;background:#fef3c7;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-wrong-bar span{display:block;height:100%;background:#dc2626;border-radius:3px}
-.nh-res-wrong-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1px 3px;margin-top:4px;font-family:'Inter',sans-serif;font-size:8px;font-weight:800;color:#06263d;line-height:1.25;white-space:nowrap}
+.nh-res-wrong-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1px 3px;margin-top:4px;font-family:'Inter',sans-serif;font-size:8.5px;font-weight:800;color:#06263d;line-height:1.25;white-space:nowrap}
 .nh-res-wrong-line .wl{display:inline-flex;align-items:center;gap:3px;min-width:0;flex:1 1 auto}.nh-res-wrong-line .amt{flex:none;margin-left:auto}
 .nh-res-wrong-line .dot{flex:none;width:5px;height:5px;border-radius:50%}
 .nh-res-wrong-line .dot.red{background:#dc2626}
 .nh-res-wrong-line .dot.amber{background:#d97706}
-.nh-res-wrong-line .cnt.red,.nh-res-wrong-line .amt.red{color:#dc2626}
-.nh-res-wrong-line .cnt.amber,.nh-res-wrong-line .amt.amber{color:#d97706}
+.nh-res-wrong-line .amt.red{color:#dc2626}
+.nh-res-wrong-line .amt.amber{color:#d97706}
 .nh-res-posbar{margin-top:13px}
 .nh-res-lb{margin-top:13px;border:1px solid #ccfbf1;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:14px;padding:11px 13px 7px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-lb-head{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:850;color:#06263d;margin-bottom:5px}
@@ -362,7 +362,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-lb-empty{font-size:12px;font-weight:700;color:#64748b;padding:4px 2px 7px}
 .nh-res-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:10px;font-size:11.5px;font-weight:850;color:#06263d;text-align:left}
 .nh-res-foot span:last-child{font-family:'Inter',sans-serif;color:#0d9488;white-space:nowrap}
-@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::before{inset:14px}.nh-res-pct{font-size:23px}.nh-res-lab{width:60px;font-size:11px}.nh-res-score-line{font-size:12.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-of-type{font-size:17px}.nh-res-wrong-tile p:last-of-type{font-size:15px}.nh-res-wrong-line{font-size:7.5px;gap:2px}}
+@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::before{inset:14px}.nh-res-pct{font-size:23px}.nh-res-lab{width:60px;font-size:11px}.nh-res-score-line{font-size:12.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-of-type{font-size:17px}.nh-res-wrong-tile p:last-of-type{font-size:15px}.nh-res-wrong-line{font-size:8.2px;gap:2px}}
 .nh-rt-pos-total b{display:inline}
 </style>
 <script>window.nhSafeParse=function(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}};window.isAdminLoggedIn=false;</script>
@@ -776,7 +776,7 @@ Start Exam ➡️
 <div class="nh-res-stats" id="res-stat-grid">
 <div class="nh-res-stat"><p>সব প্রশ্ন</p><p id="res-total">0</p></div>
 <div class="nh-res-stat"><p>প্রাপ্ত নম্বর</p><p id="res-correct">0</p></div>
-<div class="nh-res-stat nh-res-wrong-tile" id="res-wrong-tile"><p>ভুল উত্তর</p><p style="color:#dc2626" id="res-wrong">0</p><div class="nh-res-wrong-break" id="res-wrong-break" hidden><div class="nh-res-wrong-bar"><span id="res-wrong-bar-best" style="width:0%"></span></div><div class="nh-res-wrong-line"><span class="wl"><span class="dot red"></span>Best Ans&nbsp;<span class="cnt red" id="res-wrong-best-count">0</span></span><span class="amt red" id="res-wrong-best-amt">-0.00</span></div><div class="nh-res-wrong-line"><span class="wl"><span class="dot amber"></span>True/False&nbsp;<span class="cnt amber" id="res-wrong-tf-count">0</span></span><span class="amt amber" id="res-wrong-tf-amt">-0.00</span></div></div></div>
+<div class="nh-res-stat nh-res-wrong-tile" id="res-wrong-tile"><p>ভুল উত্তর</p><p style="color:#dc2626" id="res-wrong">0</p><div class="nh-res-wrong-break" id="res-wrong-break" hidden><div class="nh-res-wrong-bar"><span id="res-wrong-bar-best" style="width:0%"></span></div><div class="nh-res-wrong-line"><span class="wl"><span class="dot red"></span>Best Ans</span><span class="amt red" id="res-wrong-best-amt">-0.00</span></div><div class="nh-res-wrong-line"><span class="wl"><span class="dot amber"></span>True/False</span><span class="amt amber" id="res-wrong-tf-amt">-0.00</span></div></div></div>
 <div class="nh-res-stat"><p>উত্তর দেননি</p><p id="res-unans">0</p></div>
 <div class="nh-res-stat" id="res-neg-box"><p>নেগেটিভ কর্তন</p><p id="res-neg">0</p></div>
 </div>
@@ -3631,7 +3631,7 @@ async function nhLoadExamVisibility() {
             const box = document.getElementById('res-neg-box');
             const grid = document.getElementById('res-stat-grid');
             if (box) box.style.display = show ? '' : 'none';
-            if (grid) { grid.style.gridTemplateColumns = 'repeat(' + (show ? 5 : 4) + ',minmax(0,1fr))'; }
+            if (grid) { grid.style.gridTemplateColumns = show ? 'minmax(0,.9fr) minmax(0,.96fr) minmax(0,1.14fr) minmax(0,.9fr) minmax(0,.96fr)' : 'minmax(0,.94fr) minmax(0,1fr) minmax(0,1.16fr) minmax(0,.94fr)'; }
         }
 
         // ONE counting rule for the whole result (boxes, filters, map,
@@ -3721,9 +3721,10 @@ async function nhLoadExamVisibility() {
             });
             return { correctPts, wrong, unans, ok, partial, bestWrong, tfWrongStems, tfWrongMarks, wrongMarks: bestWrong + tfWrongMarks };
         }
-        // Demo4 wrong tile: big "-14.40" (marks lost to wrong answers),
-        // split bar, Best Ans count/-marks, True/False wrong-stem
-        // count/-marks (1/stems per stem, e.g. 0.20). No "নম্বর" word.
+        // Wrong tile: big "-14.40" (marks lost to wrong answers),
+        // split bar, one value per line: Best Ans -marks and
+        // True/False -marks (1/stems per stem, e.g. 0.20).
+        // No count beside the marks, no "নম্বর" word.
         // Pass nulls when the breakdown is unknown (old snapshot without
         // answers): tile falls back to the plain wrong-question count.
         function nhSetWrongTile(bestWrong, tfWrongStems, tfWrongMarks, fallbackCount) {
@@ -3734,7 +3735,7 @@ async function nhLoadExamVisibility() {
             if (bestWrong == null || tfWrongStems == null || tfWrongMarks == null) {
                 val.innerText = fallbackCount != null ? fallbackCount : '-';
                 if (brk) brk.hidden = true;
-                if (tile) { delete tile.dataset.bestCount; delete tile.dataset.bestMarks; delete tile.dataset.tfStems; delete tile.dataset.tfMarks; delete tile.dataset.lost; }
+                if (tile) { delete tile.dataset.bestMarks; delete tile.dataset.tfMarks; delete tile.dataset.lost; }
                 return;
             }
             const bestMarks = Number(bestWrong) || 0;
@@ -3743,17 +3744,13 @@ async function nhLoadExamVisibility() {
             const fmt = (v) => (v > 0.0005 ? '-' : '') + v.toFixed(2);
             val.innerText = fmt(lost);
             const set = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
-            set('res-wrong-best-count', bestWrong);
             set('res-wrong-best-amt', fmt(bestMarks));
-            set('res-wrong-tf-count', tfWrongStems);
             set('res-wrong-tf-amt', fmt(tfMarks));
             const bar = document.getElementById('res-wrong-bar-best');
             if (bar) bar.style.width = (lost > 0 ? (bestMarks / lost * 100) : 0) + '%';
             if (brk) brk.hidden = false;
             if (tile) {
-                tile.dataset.bestCount = bestWrong;
                 tile.dataset.bestMarks = bestMarks.toFixed(2);
-                tile.dataset.tfStems = tfWrongStems;
                 tile.dataset.tfMarks = tfMarks.toFixed(2);
                 tile.dataset.lost = lost.toFixed(2);
             }
@@ -4642,9 +4639,9 @@ async function nhLoadExamVisibility() {
                 const correctPts = _txt('res-correct') || '0';
                 const wrongAns = _txt('res-wrong') || '0';
                 const _wt = document.getElementById('res-wrong-tile');
-                const _wrongBreak = (_wt && _wt.dataset.bestCount != null) ? {
-                    bestCount: _wt.dataset.bestCount, bestMarks: _wt.dataset.bestMarks,
-                    tfStems: _wt.dataset.tfStems, tfMarks: _wt.dataset.tfMarks, lost: _wt.dataset.lost
+                const _wrongBreak = (_wt && _wt.dataset.bestMarks != null) ? {
+                    bestMarks: _wt.dataset.bestMarks,
+                    tfMarks: _wt.dataset.tfMarks, lost: _wt.dataset.lost
                 } : null;
                 const unansAns = _txt('res-unans') || '0';
                 const _negBox = document.getElementById('res-neg-box');
@@ -4871,12 +4868,16 @@ async function nhLoadExamVisibility() {
                 ];
                 if (_showNeg) stats.push(['নেগেটিভ কর্তন', negDed, '#d97706', '#d97706']);
                 const gap = 18;
-                const tileW = (W - PAD * 2 - gap * (stats.length - 1)) / stats.length;
+                const tileWeights = stats.length === 5 ? [.9, .96, 1.14, .9, .96] : [.94, 1, 1.16, .94];
+                const tileUnit = (W - PAD * 2 - gap * (stats.length - 1)) / tileWeights.reduce((a, b) => a + b, 0);
+                let tileX = PAD;
                 stats.forEach(([lbl, val, bar, color], i) => {
-                    const tx = PAD + i * (tileW + gap);
+                    const tileW = tileUnit * tileWeights[i];
+                    const tx = tileX;
+                    tileX += tileW + gap;
                     if (i === 2 && _wrongBreak) {
-                        // Demo4 wrong tile: -lost, split bar, Best Ans /
-                        // True/False lines. No "নম্বর" word.
+                        // Wrong tile: -lost, split bar, one value per
+                        // Best Ans / True/False line. No "নম্বর" word.
                         ctx.fillStyle = '#fffafa';
                         rr(tx, y, tileW, statsH, 26); ctx.fill();
                         ctx.strokeStyle = '#fecaca';
@@ -4903,12 +4904,12 @@ async function nhLoadExamVisibility() {
                             ctx.fillStyle = '#dc2626';
                             rr(tx + 22, barY, Math.max(11, (tileW - 44) * _bestN / _lostN), 11, 5); ctx.fill();
                         }
-                        const wLine = (dotColor, label, count, countColor, amt, amtColor, ly) => {
+                        const wLine = (dotColor, label, amt, amtColor, ly) => {
                             const amtTxt = (parseFloat(amt) > 0 ? '-' : '') + amt;
-                            let fs = 22;
+                            let fs = 24;
                             const need = () => {
                                 ctx.font = '800 ' + fs + 'px ' + FONT;
-                                return 16 + ctx.measureText(label + ' ').width + ctx.measureText(count).width + 10 + ctx.measureText(amtTxt).width;
+                                return 16 + ctx.measureText(label + ' ').width + 10 + ctx.measureText(amtTxt).width;
                             };
                             while (fs > 12 && need() > tileW - 40) fs -= 1;
                             ctx.font = '800 ' + fs + 'px ' + FONT;
@@ -4919,16 +4920,13 @@ async function nhLoadExamVisibility() {
                             ctx.textAlign = 'left';
                             ctx.fillStyle = '#06263d';
                             ctx.fillText(label + ' ', tx + 42, ly);
-                            const lw = ctx.measureText(label + ' ').width;
-                            ctx.fillStyle = countColor;
-                            ctx.fillText(count, tx + 42 + lw, ly);
                             ctx.textAlign = 'right';
                             ctx.fillStyle = amtColor;
                             ctx.fillText(amtTxt, tx + tileW - 20, ly);
                             ctx.textAlign = 'left';
                         };
-                        wLine('#dc2626', 'Best Ans', _wrongBreak.bestCount, '#dc2626', _wrongBreak.bestMarks, '#dc2626', barY + 38);
-                        wLine('#d97706', 'True/False', _wrongBreak.tfStems, '#d97706', _wrongBreak.tfMarks, '#d97706', barY + 70);
+                        wLine('#dc2626', 'Best Ans', _wrongBreak.bestMarks, '#dc2626', barY + 38);
+                        wLine('#d97706', 'True/False', _wrongBreak.tfMarks, '#d97706', barY + 70);
                         return;
                     }
                     ctx.fillStyle = '#f8fafc';
