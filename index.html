@@ -1542,9 +1542,9 @@ Calculate BMI
 <div>
 <table class="w-full table-fixed text-left border-collapse rounded-xl overflow-hidden border border-slate-200 text-[11px]">
 <thead>
-<colgroup><col style="width:6%"><col style="width:40%"><col style="width:24%"><col style="width:20%"><col style="width:10%"></colgroup>
+<colgroup><col style="width:13%"><col style="width:34%"><col style="width:23%"><col style="width:19%"><col style="width:11%"></colgroup>
 <tr class="bg-[#0b2a4a] text-white text-[10px] uppercase tracking-wide font-en">
-<th class="px-1.5 py-2">#</th>
+<th class="px-1 py-2 text-center">#</th>
 <th class="px-1.5 py-2">Candidate</th>
 <th class="px-1.5 py-2">Score</th>
 <th class="px-1.5 py-2">Date</th>
@@ -3502,6 +3502,41 @@ async function nhLoadExamVisibility() {
                 }
             } catch (e) { console.warn('One-attempt lock save failed', e); }
         }
+        // Admin-delete retake: if the owner deletes a candidate's result
+        // in Admin, the backend exam_attempts row is gone. On the
+        // student's phone the device lock would still block a retake, so
+        // nhCheckPreviousAttempt verifies the locked attempt still exists
+        // in the backend; a definitively missing row clears the device
+        // lock for that exam and the student may sit it again.
+        function nhClearDeviceAttempt(examId) {
+            try {
+                const locks = nhReadLocks();
+                const removedIds = [];
+                Object.keys(locks).forEach(k => {
+                    if (locks[k] && locks[k].examId === examId) { removedIds.push(k); delete locks[k]; }
+                });
+                localStorage.setItem('nh_one_attempt_locks_v1', JSON.stringify(locks));
+                const idx = nhReadAttemptIndex().filter(x => x && x.examId !== examId);
+                localStorage.setItem('nh_attempted_exams_v1', JSON.stringify(idx));
+                try {
+                    const mark = JSON.parse(sessionStorage.getItem('nhResultView') || 'null');
+                    if (mark && removedIds.indexOf(mark.identity) !== -1) sessionStorage.removeItem('nhResultView');
+                } catch (e) {}
+            } catch (e) { console.warn('Device attempt clear failed', e); }
+        }
+        function nhPendingAttemptFor(snapshot) {
+            // An attempt whose backend insert is still queued must NOT be
+            // treated as admin-deleted just because no row exists yet.
+            try {
+                const q = nhSafeParse('nh_pending_attempts_v1', null) || [];
+                if (!Array.isArray(q)) return false;
+                return q.some(r => r &&
+                    nhNormIdentity(r.name) === nhNormIdentity(snapshot.name) &&
+                    nhNormIdentity(r.session) === nhNormIdentity(snapshot.session) &&
+                    nhNormIdentity(r.course) === nhNormIdentity(snapshot.course) &&
+                    nhNormIdentity(r.examTitle) === nhNormIdentity(snapshot.examTitle));
+            } catch (e) { return false; }
+        }
         // Refresh-restore: remember (this tab session only) that a result is
         // being viewed, so reloading the page reopens the same result
         // instead of dropping back to the exam form. Only the identity key
@@ -3992,20 +4027,9 @@ async function nhLoadExamVisibility() {
             nhRenderAnswerReview(snapshot);
             window.scrollTo(0, 0);
         }
-        async function nhCheckPreviousAttempt(chosenExam, name, session, course) {
-            const identity = nhIdentityKey(chosenExam.id, chosenExam.title, name, session, course);
-            const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
-            // Device rule first: this phone already took this exam (under
-            // ANY name) -> previous result, no second attempt. Checked
-            // before the backend, so it holds even offline.
-            const local = nhLocalPreviousAttempt(chosenExam.id) || nhReadLocks()[identity];
-            if (local) return local;
-            const devIdx = nhDeviceIndexEntry(chosenExam.id);
-            if (devIdx) {
-                // Snapshot evicted (20-lock cap) but the device index
-                // remains: still one attempt only on this phone.
-                return { identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat, examTitle, name: devIdx.name || name, session: devIdx.session || session, course: devIdx.course || course, score: 0, total: 0, correct: null, wrong: null, negative: null, percent: null, timeTaken: '', date: devIdx.ts ? new Date(devIdx.ts).toLocaleString('en-BD') : '', answers: [], _indexOnly: true };
-            }
+        async function nhFetchAttemptRow(examId, examTitle, name, session, course) {
+            // Earliest backend attempt for this identity, or null when the
+            // backend definitively has none. Throws when unverifiable.
             let lastErr = null;
             for (let attempt = 0; attempt < 2; attempt++) {
                 try {
@@ -4016,43 +4040,84 @@ async function nhLoadExamVisibility() {
                         // and returns the EARLIEST attempt. Until the owner
                         // runs one-attempt-fix.sql it does not exist (404),
                         // so fall back to the original RPC in that case only.
-                        res = await nhRest('rpc/check_attempt_v2', { method: 'POST', timeoutMs: 8000, body: { p_exam_id: chosenExam.id, p_exam_title: examTitle, p_name: name, p_session: session, p_course: course } });
+                        res = await nhRest('rpc/check_attempt_v2', { method: 'POST', timeoutMs: 8000, body: { p_exam_id: examId, p_exam_title: examTitle, p_name: name, p_session: session, p_course: course } });
                     } catch (e2) {
                         if (!/Backend request failed: (404|400)/.test(String(e2 && e2.message))) throw e2;
                         res = await nhRest('rpc/check_attempt', { method: 'POST', timeoutMs: 8000, body: { p_exam_title: examTitle, p_name: name, p_session: session } });
                         const r0 = Array.isArray(res) ? res[0] : res;
                         if (r0 && r0.course && nhNormIdentity(r0.course) !== nhNormIdentity(course)) res = [];
                     }
-                    const row = Array.isArray(res) ? res[0] : res;
-                    if (!row) return null; // device index already checked above
-                    let snapshot;
-                    if (row.details && typeof row.details === 'object' && Array.isArray(row.details.answers)) {
-                        snapshot = row.details;
-                        snapshot.identity = identity;
-                        snapshot.examId = snapshot.examId || chosenExam.id;
-                        snapshot.title = snapshot.title || chosenExam.title;
-                        snapshot.cat = snapshot.cat || chosenExam.cat;
-                    } else {
-                        snapshot = {
-                            identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat,
-                            examTitle, name, session: row.session || session, course: row.course || course,
-                            score: Number(row.score) || 0, total: Number(row.total) || 0,
-                            correct: null, wrong: null, negative: null, percent: null,
-                            timeTaken: '', date: row.created_at ? new Date(row.created_at).toLocaleString('en-BD') : '',
-                            answers: []
-                        };
-                    }
-                    nhSaveLock(snapshot);
-                    return snapshot;
+                    return (Array.isArray(res) ? res[0] : res) || null;
                 } catch (e) {
                     lastErr = e;
                     if (attempt === 0) await new Promise(resolve => setTimeout(resolve, 500));
                 }
             }
-            // Fail closed: if the previous-attempt check cannot be verified
-            // (slow network / backend down), do NOT start a fresh attempt.
-            console.warn('Previous-attempt check unavailable; blocking start', lastErr);
-            return { _unavailable: true };
+            throw lastErr || new Error('attempt check unavailable');
+        }
+        async function nhCheckPreviousAttempt(chosenExam, name, session, course) {
+            const identity = nhIdentityKey(chosenExam.id, chosenExam.title, name, session, course);
+            const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
+            // Device rule first: this phone already took this exam (under
+            // ANY name) -> previous result, no second attempt.
+            const local = nhLocalPreviousAttempt(chosenExam.id) || nhReadLocks()[identity];
+            const devIdx = local ? null : nhDeviceIndexEntry(chosenExam.id);
+            const devicePrev = local || (devIdx ? { identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat, examTitle, name: devIdx.name || name, session: devIdx.session || session, course: devIdx.course || course, score: 0, total: 0, correct: null, wrong: null, negative: null, percent: null, timeTaken: '', date: devIdx.ts ? new Date(devIdx.ts).toLocaleString('en-BD') : '', answers: [], _indexOnly: true } : null);
+            if (devicePrev) {
+                // Admin-delete retake: if the owner deleted this result in
+                // Admin, its backend row is gone and the student may sit
+                // the exam again from this phone. Only a definitively
+                // missing row unlocks; a queued insert or an unverifiable
+                // check (offline / backend down) keeps the lock, so the
+                // one-attempt rule still holds offline.
+                if (!nhPendingAttemptFor(devicePrev)) {
+                    try {
+                        const lockedRow = await nhFetchAttemptRow(chosenExam.id, devicePrev.examTitle || examTitle, devicePrev.name, devicePrev.session, devicePrev.course);
+                        if (!lockedRow) {
+                            nhClearDeviceAttempt(chosenExam.id);
+                            // Fall through to the identity check below: the
+                            // entered name may still have an attempt from
+                            // another device.
+                        } else {
+                            return devicePrev;
+                        }
+                    } catch (e) {
+                        return devicePrev;
+                    }
+                } else {
+                    return devicePrev;
+                }
+            }
+            let row;
+            try {
+                row = await nhFetchAttemptRow(chosenExam.id, examTitle, name, session, course);
+            } catch (e) {
+                // Fail closed: if the previous-attempt check cannot be
+                // verified (slow network / backend down), do NOT start a
+                // fresh attempt.
+                console.warn('Previous-attempt check unavailable; blocking start', e);
+                return { _unavailable: true };
+            }
+            if (!row) return null;
+            let snapshot;
+            if (row.details && typeof row.details === 'object' && Array.isArray(row.details.answers)) {
+                snapshot = row.details;
+                snapshot.identity = identity;
+                snapshot.examId = snapshot.examId || chosenExam.id;
+                snapshot.title = snapshot.title || chosenExam.title;
+                snapshot.cat = snapshot.cat || chosenExam.cat;
+            } else {
+                snapshot = {
+                    identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat,
+                    examTitle, name, session: row.session || session, course: row.course || course,
+                    score: Number(row.score) || 0, total: Number(row.total) || 0,
+                    correct: null, wrong: null, negative: null, percent: null,
+                    timeTaken: '', date: row.created_at ? new Date(row.created_at).toLocaleString('en-BD') : '',
+                    answers: []
+                };
+            }
+            nhSaveLock(snapshot);
+            return snapshot;
         }
         async function startRegisteredExam() {
     const nameInput = document.getElementById('std-name') ? document.getElementById('std-name').value.trim() : '';
@@ -5819,15 +5884,15 @@ function renderAdminResults() {
         tr.className = 'hover:bg-slate-50 text-[11px] font-en align-top';
         
         const rankBadge = sortMode === 'merit'
-            ? `<span class="bg-amber-100 text-amber-900 border border-amber-300 font-extrabold px-2 py-0.5 rounded text-[11px]">#${i + 1}</span>`
+            ? `<span class="inline-block whitespace-nowrap bg-amber-100 text-amber-900 border border-amber-300 font-extrabold py-0.5 rounded text-[10px]" style="padding-left:2px;padding-right:2px">#${i + 1}</span>`
             : `<span class="text-slate-400 font-bold">${i + 1}</span>`;
 
         const _d=new Date(r.date); const _dateHtml=isNaN(_d)?sanitizeInput(r.date||'-'):'<div>'+_d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+'</div><div>'+_d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})+'</div>';
         const _sess=String(r.session||'').trim(), _course=String(r.course||'').trim();
         const _sessCollege = (!_sess || _sess.toLowerCase()===_course.toLowerCase()) ? (_course||_sess||'-') : (!_course ? _sess : _sess+' • '+_course);
         tr.innerHTML = `
-            <td class="px-1.5 py-2">${rankBadge}</td>
-            <td class="px-1.5 py-2 break-words"><div class="font-bold text-slate-800 text-xs leading-tight">${sanitizeInput(r.name) || '-'}</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">${sanitizeInput(_sessCollege)}</div></td>
+            <td class="px-1 py-2 text-center overflow-hidden">${rankBadge}</td>
+            <td class="px-1.5 py-2 break-words min-w-0"><div class="font-bold text-slate-800 text-xs leading-tight">${sanitizeInput(r.name) || '-'}</div><div class="text-teal-700 font-semibold text-[10px] leading-tight">${sanitizeInput(_sessCollege)}</div></td>
             <td class="px-1.5 py-2"><div class="font-extrabold text-emerald-700 whitespace-nowrap">${sanitizeInput(r.score ?? '-')}</div><div class="text-indigo-700 font-semibold text-[10px] whitespace-nowrap">⏱ ${sanitizeInput(r.timeTaken || '-')}</div></td>
             <td class="px-1.5 py-2 text-slate-500 text-[10px] leading-tight whitespace-nowrap">${_dateHtml}</td>
             <td class="px-1 py-2 text-center">
@@ -5857,7 +5922,16 @@ function renderAdminResults() {
             localStorage.setItem('nurseHubAdminResults', JSON.stringify(results));
             renderAdminResults();
 
-            await pushToAutoCloud('delete_result', k);
+            // The backend row must really go: its absence is what lets
+            // the student retake from the same phone. Surface a failure
+            // instead of silently leaving the row (and the lock) behind.
+            const backendId = removed.backendId || removed.id;
+            if (typeof nhIsUuid === 'function' && nhIsUuid(backendId)) {
+                try { await nhBackendDelete('exam_attempts', backendId); }
+                catch (e) { alert('⚠️ Backend থেকে রেজাল্ট মুছতে পারেনি। Internet check করে Sync করে আবার Delete করুন — না হলে শিক্ষার্থী আবার পরীক্ষা দিতে পারবে না।'); }
+            } else {
+                await pushToAutoCloud('delete_result', k);
+            }
         }
 
         async function clearAdminResults() {
