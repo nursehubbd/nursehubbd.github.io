@@ -279,6 +279,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-rt-num:active{transform:scale(.92)}
 .nh-rt-num.bad{background:#dc2626}
 .nh-rt-num.unans{background:#cbd5e1;color:#475569}
+.nh-rt-num.partial{background:#d97706}
 @media print{.nh-rt{display:none!important}}
 #quiz-container>div,#nh-answer-review>div{scroll-margin-top:calc(var(--nh-nav-h,118px) + 64px)}
 #quiz-container.nh-all-rendered>div,#nh-answer-review.nh-all-rendered>div{content-visibility:visible;contain-intrinsic-size:none}
@@ -691,11 +692,12 @@ Start Exam ➡️
 </div>
 <div class="grid grid-cols-4 gap-2 text-center mb-3" id="res-stat-grid">
 <div class="bg-slate-50 p-2 rounded-xl border"><p class="text-[10px] leading-tight text-slate-500">মোট প্রশ্ন</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-total">0</p></div>
-<div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><p class="text-[10px] leading-tight text-emerald-700">সঠিক পয়েন্ট</p><p class="text-lg font-extrabold leading-tight text-emerald-700 font-en" id="res-correct">0</p></div>
-<div class="bg-rose-50 p-2 rounded-xl border border-rose-200"><p class="text-[10px] leading-tight text-rose-700">ভুল উত্তর</p><p class="text-lg font-extrabold leading-tight text-rose-700 font-en" id="res-wrong">0</p></div>
+<div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><p class="text-[10px] leading-tight text-emerald-700">প্রাপ্ত পয়েন্ট</p><p class="text-lg font-extrabold leading-tight text-emerald-700 font-en" id="res-correct">0</p></div>
+<div class="bg-rose-50 p-2 rounded-xl border border-rose-200"><p class="text-[10px] leading-tight text-rose-700">ভুল আছে (প্রশ্ন)</p><p class="text-lg font-extrabold leading-tight text-rose-700 font-en" id="res-wrong">0</p></div>
 <div class="bg-slate-100 p-2 rounded-xl border border-slate-300"><p class="text-[10px] leading-tight text-slate-600">উত্তর দেননি</p><p class="text-lg font-extrabold leading-tight text-slate-700 font-en" id="res-unans">0</p></div>
 <div class="bg-amber-50 p-2 rounded-xl border border-amber-200" id="res-neg-box"><p class="text-[10px] leading-tight text-amber-800">নেগেটিভ কর্তন</p><p class="text-lg font-extrabold leading-tight text-amber-800 font-en" id="res-neg">0</p></div>
 </div>
+<p id="res-breakdown" class="hidden text-center text-[11px] font-bold text-slate-500 mb-3"></p>
 <div id="nh-attempt-notice" class="hidden mb-3 p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold text-center"></div>
 <div class="flex flex-wrap justify-center gap-2 mb-1 no-print">
 <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
@@ -3335,30 +3337,62 @@ function toggleExamVisibility(examId) {
             if (grid) { grid.style.gridTemplateColumns = 'repeat(' + (show ? 5 : 4) + ',minmax(0,1fr))'; }
         }
 
+        // ONE counting rule for the whole result (boxes, filters, map,
+        // labels, download card, print sheet):
+        //  unans   = answered NOTHING in this question (TF: every stem blank)
+        //  partial = answered some stems, left some blank (TF only)
+        //  wrong   = at least one answered stem/option is wrong
+        //  ok      = everything answered, nothing wrong
+        // Status is a partition: ok + partial(no wrong) + bad(any wrong)
+        // + unans = total questions. A partial question with a wrong stem
+        // counts under "bad" and is labelled partial, never "unanswered".
         function nhQuestionFlags(item) {
             const isTF = item.type === 'tf' || Array.isArray(item.correct);
             if (isTF) {
-                let wrong = false, unans = false;
+                let wrong = false, answered = 0;
+                const totalStems = (item.options || []).length;
                 (item.options || []).forEach((_, oi) => {
                     const sv = Array.isArray(item.student) ? item.student[oi] : null;
                     const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                     const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
-                    if (sTxt === null) unans = true;
-                    else if (sTxt !== cTxt) wrong = true;
+                    if (sTxt !== null) { answered++; if (sTxt !== cTxt) wrong = true; }
                 });
-                return { wrong, unans, status: wrong ? 'bad' : unans ? 'unans' : 'ok' };
+                const unans = answered === 0;
+                const partial = answered > 0 && answered < totalStems;
+                return { wrong, unans, partial, ok: !wrong && !partial && !unans,
+                         status: unans ? 'unans' : wrong ? 'bad' : partial ? 'partial' : 'ok' };
             }
             const unans = item.student === null || item.student === undefined || item.student === '';
             const wrong = !unans && Number(item.student) !== Number(item.correct);
-            return { wrong, unans, status: wrong ? 'bad' : unans ? 'unans' : 'ok' };
+            return { wrong, unans, partial: false, ok: !unans && !wrong,
+                     status: wrong ? 'bad' : unans ? 'unans' : 'ok' };
+        }
+        function nhQuestionLabel(item) {
+            const f = nhQuestionFlags(item);
+            if (f.unans) return 'উত্তর দেননি';
+            if (f.partial && f.wrong) return 'আংশিক উত্তর দিয়েছেন — ভুল আছে';
+            if (f.partial) return 'আংশিক উত্তর দিয়েছেন';
+            return '';
+        }
+        function nhSetBreakdown(st, total) {
+            const el = document.getElementById('res-breakdown');
+            if (!el) return;
+            if (!st) { el.classList.add('hidden'); el.textContent = ''; return; }
+            el.textContent = 'সম্পূর্ণ সঠিক ' + st.ok + 'টি · আংশিক সঠিক ' + st.partial +
+                'টি · ভুল আছে ' + st.wrong + 'টি · উত্তর দেননি ' + st.unans +
+                'টি = মোট ' + total + 'টি প্রশ্ন';
+            el.classList.remove('hidden');
         }
         function nhFmtPercent(v) { const n = Number(v) || 0; return (Math.round(n * 10) / 10).toString().replace(/\.0$/, ''); }
         function nhResultStats(answers) {
-            let correctPts = 0, wrong = 0, unans = 0;
+            let correctPts = 0, wrong = 0, unans = 0, ok = 0, partial = 0;
             (answers || []).forEach(item => {
                 const isTF = item.type === 'tf' || Array.isArray(item.correct);
                 const f = nhQuestionFlags(item);
-                if (f.wrong) wrong++; else if (f.unans) unans++;
+                if (f.wrong) wrong++;
+                if (f.status === 'unans') unans++;
+                else if (f.status === 'ok') ok++;
+                else if (f.status === 'partial') partial++;
                 if (isTF) {
                     const n = (item.options || []).length || 5;
                     (item.options || []).forEach((_, oi) => {
@@ -3369,7 +3403,7 @@ function toggleExamVisibility(examId) {
                     });
                 } else if (item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === Number(item.correct)) correctPts += 1;
             });
-            return { correctPts, wrong, unans };
+            return { correctPts, wrong, unans, ok, partial };
         }
         function nhReviewItems() {
             const review = document.getElementById('nh-answer-review');
@@ -3486,7 +3520,7 @@ function toggleExamVisibility(examId) {
                 '<span class="nh-rt-pos-txt" id="nh-rt-position">আপনার পজিশন: <b>— / —</b></span></div>' +
                 '<div class="nh-rt-chips">' +
                 '<button type="button" class="nh-rt-chip on" onclick="nhReviewFilter(\'all\',this)">সব (' + flags.length + ')</button>' +
-                '<button type="button" class="nh-rt-chip bad" onclick="nhReviewFilter(\'bad\',this)">শুধু ভুল (' + wrongN + ')</button>' +
+                '<button type="button" class="nh-rt-chip bad" onclick="nhReviewFilter(\'bad\',this)">ভুল আছে (' + wrongN + ')</button>' +
                 '<button type="button" class="nh-rt-chip unans" onclick="nhReviewFilter(\'unans\',this)">উত্তর দেননি (' + unansN + ')</button></div>' +
                 '<div class="nh-rt-map">' + flags.map((f, i) =>
                     '<button type="button" class="nh-rt-num ' + f.status + '" onclick="nhReviewJump(' + i + ')">' + (i + 1) + '</button>').join('') + '</div>';
@@ -3533,10 +3567,8 @@ function toggleExamVisibility(examId) {
                         return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${mk}</div>`;
                     }).join('') + '</div>';
                 }
-                const _unans = isTF
-                    ? (item.options || []).some((_, oi) => { const sv = Array.isArray(item.student) ? item.student[oi] : null; return !(sv === true || sv === false || sv === 'T' || sv === 'F'); })
-                    : (item.student === null || item.student === undefined || item.student === '');
-                const unansHtml = _unans ? '<span class="nh-a-unans">\u0989\u09a4\u09cd\u09a4\u09b0 \u09a6\u09c7\u09a8\u09a8\u09bf</span>' : '';
+                const _lbl = nhQuestionLabel(item);
+                const unansHtml = _lbl ? '<span class="nh-a-unans">' + _lbl + '</span>' : '';
                 const _f = nhQuestionFlags(item);
                 return `
                 <div data-nh-qindex="${i}" data-nh-wrong="${_f.wrong ? 1 : 0}" data-nh-unans="${_f.unans ? 1 : 0}" style="padding:16px;background:#ffffff;border-radius:18px;border:1px solid #e6edf3;text-align:left;box-shadow:0 1px 3px rgba(15,42,67,.05);">
@@ -3597,6 +3629,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('score-text').innerText = `প্রাপ্ত নম্বর: ${score.toFixed(2)} / ${total}`;
             const pb = document.getElementById('res-progress-bar'); if (pb) pb.style.width = Math.min(100, percent) + '%';
             const gl = document.getElementById('res-grade-line'); if (gl) gl.innerText = 'Score: ' + nhFmtPercent(percent) + '% • ' + (percent >= 80 ? 'Excellent' : percent >= 60 ? 'Good' : percent >= 40 ? 'Keep Practising' : 'Needs More Practice');
+            nhSetBreakdown(_stats, total);
             nhRenderAnswerReview(snapshot);
             window.scrollTo(0, 0);
         }
@@ -3904,6 +3937,8 @@ function toggleExamVisibility(examId) {
             let rawEarnedPoints = 0;
             let wrongCountDisplay = 0;
             let unansweredCountDisplay = 0;
+            let okCountDisplay = 0;
+            let partialCountDisplay = 0;
             let totalNegDeduction = 0;
 
             activeQuestions.forEach((item, qIndex) => {
@@ -3917,7 +3952,7 @@ function toggleExamVisibility(examId) {
                     const numStems = item.options.length || 5;
                     const pointPerStem = 1 / numStems;
                     const negPerStem = activeExamNegMark > 0 ? (activeExamNegMark / numStems) : 0;
-                    let qCorrectStems = 0; let qWrongStems = 0; let qHasUnanswered = false;
+                    let qCorrectStems = 0; let qWrongStems = 0; let qHasUnanswered = false; let qAnsweredStems = 0;
 
                     item.options.forEach((_, sIndex) => {
                         const selected = document.querySelector(`input[name="q${qIndex}_s${sIndex}"]:checked`);
@@ -3944,6 +3979,7 @@ function toggleExamVisibility(examId) {
                         // Answered right = green, answered wrong = red,
                         // unanswered = neutral background colour.
                         if (selected) {
+                            qAnsweredStems++;
                             if (selected.value === correctVal) {
                                 qCorrectStems++;
                                 rawEarnedPoints += pointPerStem;
@@ -3962,14 +3998,19 @@ function toggleExamVisibility(examId) {
                         }
                     });
 
-                    if (qHasUnanswered && qBlock && !qBlock.querySelector('.nh-a-unans')) {
+                    const _qLbl = qAnsweredStems === 0 ? 'উত্তর দেননি'
+                        : qHasUnanswered ? (qWrongStems > 0 ? 'আংশিক উত্তর দিয়েছেন — ভুল আছে' : 'আংশিক উত্তর দিয়েছেন') : '';
+                    if (_qLbl && qBlock && !qBlock.querySelector('.nh-a-unans')) {
                         const _u = document.createElement('span');
                         _u.className = 'nh-a-unans';
-                        _u.textContent = 'উত্তর দেননি';
+                        _u.textContent = _qLbl;
                         const _qt = qBlock.querySelector('p');
                         if (_qt) _qt.after(_u); else qBlock.prepend(_u);
                     }
-                    if (qWrongStems > 0) wrongCountDisplay++; else if (qHasUnanswered) unansweredCountDisplay++;
+                    if (qWrongStems > 0) wrongCountDisplay++;
+                    if (qAnsweredStems === 0) unansweredCountDisplay++;
+                    else if (qWrongStems === 0 && qHasUnanswered) partialCountDisplay++;
+                    else if (qWrongStems === 0) okCountDisplay++;
                     expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
                     expBox.className = item.exp ? "nh-a-exp" : "hidden";
                 } else {
@@ -4004,6 +4045,7 @@ function toggleExamVisibility(examId) {
 
                     if (selected) {
                         if (parseInt(selected.value) === item.ans) {
+                            okCountDisplay++;
                             rawEarnedPoints += 1;
                             expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
                             expBox.className = item.exp ? "nh-a-exp" : "hidden";
@@ -4053,6 +4095,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-unans').innerText = unansweredCountDisplay;
             document.getElementById('res-neg').innerText = totalNegDeduction > 0 ? `-${totalNegDeduction.toFixed(2)}` : '0.00';
             nhToggleNegBox(activeExamNegMark > 0);
+            nhSetBreakdown({ ok: okCountDisplay, partial: partialCountDisplay, wrong: wrongCountDisplay, unans: unansweredCountDisplay }, activeQuestions.length);
             document.getElementById('score-text').innerText = `প্রাপ্ত নম্বর: ${finalScore.toFixed(2)} / ${activeQuestions.length}`;
             const _pb=document.getElementById('res-progress-bar'); if(_pb) _pb.style.width=Math.min(100,percentage)+'%';
             const _gl=document.getElementById('res-grade-line'); if(_gl) _gl.innerText='Score: '+nhFmtPercent(percentage)+'% • '+(percentage>=80?'Excellent':percentage>=60?'Good':percentage>=40?'Keep Practising':'Needs More Practice');
@@ -4068,7 +4111,7 @@ function toggleExamVisibility(examId) {
                 examTitle: `${activeExamTitle} (${activeExamCat})`,
                 name: candidateInfo.name, session: candidateInfo.session, course: candidateInfo.course,
                 score: Number(finalScore.toFixed(2)), total: activeQuestions.length,
-                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay, unanswered: unansweredCountDisplay,
+                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay, unanswered: unansweredCountDisplay, okCount: okCountDisplay, partialCount: partialCountDisplay,
                 negative: Number(totalNegDeduction.toFixed(2)), percent: Number(percentage.toFixed(1)),
                 timeTaken: formattedTimeTaken, date: new Date().toLocaleString('en-BD'),
                 answers: activeQuestions.map((item, qIndex) => {
@@ -4208,11 +4251,11 @@ function toggleExamVisibility(examId) {
                                     <span class="st-num" style="color:#1e293b;">${totalQs}</span>
                                 </div>
                                 <div class="stat-box" style="background:#ecfdf5;border-color:#a7f3d0;">
-                                    <span class="st-title" style="color:#047857;">সঠিক পয়েন্ট (Correct)</span>
+                                    <span class="st-title" style="color:#047857;">প্রাপ্ত পয়েন্ট (Points)</span>
                                     <span class="st-num" style="color:#047857;">${correctPts}</span>
                                 </div>
                                 <div class="stat-box" style="background:#fff1f2;border-color:#fecdd3;">
-                                    <span class="st-title" style="color:#be123c;">ভুল উত্তর (Wrong)</span>
+                                    <span class="st-title" style="color:#be123c;">ভুল আছে এমন প্রশ্ন (Wrong)</span>
                                     <span class="st-num" style="color:#be123c;">${wrongAns}</span>
                                 </div>
                                 <div class="stat-box" style="background:#f1f5f9;border-color:#cbd5e1;">
@@ -4221,6 +4264,7 @@ function toggleExamVisibility(examId) {
                                 </div>
                                 ${_showNeg ? `<div class="stat-box" style="background:#fffbeb;border-color:#fde68a;"><span class="st-title" style="color:#b45309;">নেগেটিভ কর্তন (Neg)</span><span class="st-num" style="color:#b45309;">${negDed}</span></div>` : ''}
                             </div>
+                            ${document.getElementById('res-breakdown')?.textContent ? `<p style="text-align:center;font-size:12px;font-weight:700;color:#475569;margin:-8px 0 18px;">${sanitizeInput(document.getElementById('res-breakdown').textContent)}</p>` : ''}
 
                             <div class="footer">
                                 <div>
@@ -4296,10 +4340,8 @@ function toggleExamVisibility(examId) {
                         ? `<span class="nh-a-mark ${state}">${state === 'bad' ? '✗' : '✓'}</span>` : '';
                     return `<div class="nh-a-row ${state}">${letterEl(letter)}<span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                 }).join('');
-                const _unans = isTF
-                    ? (item.options || []).some((_, oi) => { const sv = Array.isArray(item.student) ? item.student[oi] : null; return !(sv === true || sv === false || sv === 'T' || sv === 'F'); })
-                    : (item.student === null || item.student === undefined || item.student === '');
-                const unansHtml = _unans ? '<span class="nh-a-unans">উত্তর দেননি</span>' : '';
+                const _lbl = nhQuestionLabel(item);
+                const unansHtml = _lbl ? '<span class="nh-a-unans">' + _lbl + '</span>' : '';
                 return `<div class="q">
                     <p class="qt">${i + 1}. ${nhEsc(item.q)}</p>
                     ${unansHtml}
@@ -4359,7 +4401,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 <div class="exam">${nhEsc(snap.examTitle || snap.title || '')}</div>
 <div class="meta">${nhEsc(snap.name || '')}${snap.session ? ' • ' + nhEsc(snap.session) : ''}${scoreLine ? ' • ' + nhEsc(scoreLine) : ''} • মোট ${snap.answers.length}টি প্রশ্ন</div>
 </div>
-<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">লাল ✗</span> = ভুল উত্তর &nbsp;·&nbsp; Background ✓/T/F = উত্তর দেননি, সঠিক উত্তর দেখানো হয়েছে</div>
+<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">লাল ✗</span> = ভুল উত্তর &nbsp;·&nbsp; Background ✓/T/F = ওই stem-এর উত্তর দেননি, সঠিক উত্তর দেখানো হয়েছে · আংশিক উত্তর = কিছু stem বাকি</div>
 ${qsHtml}
 <p class="foot">মোট ${snap.answers.length}টি প্রশ্নের সম্পূর্ণ উত্তরপত্র • NurseHub BD • Learn • Share • Grow</p>
 <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
