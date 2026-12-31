@@ -330,6 +330,22 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-stat:nth-child(4) p:last-child{color:#64748b}
 .nh-res-stat:nth-child(5) p:last-child{color:#d97706}
 .nh-res-posbar{margin-top:13px}
+.nh-res-lb{margin-top:13px;border:1px solid #ccfbf1;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:14px;padding:11px 13px 7px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-lb-head{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:850;color:#06263d;margin-bottom:5px}
+.nh-res-lb-bar{flex:none;width:4px;height:20px;border-radius:999px;background:#0d9488}
+.nh-res-lb-pill{flex:none;font-size:10.5px;font-weight:800;color:#0d9488;background:#f0fdfa;border:1.5px solid #5eead4;border-radius:999px;padding:2px 9px;line-height:1.35}
+.nh-res-lb-head .live{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-family:'Inter',sans-serif;font-size:9.5px;font-weight:850;letter-spacing:.6px;color:#0d9488;border:1.5px solid #5eead4;border-radius:999px;padding:2px 8px}
+.nh-res-lb-head .live::before{content:"";width:7px;height:7px;border-radius:50%;background:#22c55e}
+.nh-res-lb-row{display:flex;align-items:center;gap:10px;padding:6px 2px;border-top:1px solid #e2e8f0}
+.nh-res-lb-row:first-of-type{border-top:0}
+.nh-res-lb-rank{flex:none;width:25px;height:25px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:850;background:#e2e8f0;color:#475569}
+.nh-res-lb-row.r1 .nh-res-lb-rank{background:linear-gradient(145deg,#fde68a,#f59e0b);color:#78350f}
+.nh-res-lb-row.r2 .nh-res-lb-rank{background:linear-gradient(145deg,#f1f5f9,#94a3b8);color:#334155}
+.nh-res-lb-row.r3 .nh-res-lb-rank{background:linear-gradient(145deg,#fed7aa,#d97706);color:#7c2d12}
+.nh-res-lb-name{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-res-lb-row.r1 .nh-res-lb-name{color:#06263d}
+.nh-res-lb-score{flex:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:850;color:#0d9488}
+.nh-res-lb-empty{font-size:12px;font-weight:700;color:#64748b;padding:4px 2px 7px}
 .nh-res-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:10px;font-size:11.5px;font-weight:850;color:#06263d;text-align:left}
 .nh-res-foot span:last-child{font-family:'Inter',sans-serif;color:#0d9488;white-space:nowrap}
 @media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::after{inset:17px}.nh-res-score{font-size:22px;max-width:74px}.nh-res-lab{width:44px;font-size:11px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
@@ -750,6 +766,7 @@ Start Exam ➡️
 <div class="nh-res-stat" id="res-neg-box"><p>নেগেটিভ কর্তন</p><p id="res-neg">0</p></div>
 </div>
 <div class="nh-rt-pos nh-res-posbar"><span class="nh-rt-dot"></span><span class="nh-rt-pos-txt" id="nh-rt-position"><span>আপনার পজিশন: <b>—তম</b></span><span class="nh-rt-pos-total">মোট পরীক্ষার্থী <b>— জন</b></span></span></div>
+<div class="nh-res-lb" id="nh-top5-box"><div class="nh-res-lb-head"><span class="nh-res-lb-bar"></span><span>Leaderboard</span><span class="nh-res-lb-pill">Top 5</span><span class="live">LIVE</span></div><div id="nh-top5-list"><p class="nh-res-lb-empty">লোড হচ্ছে…</p></div></div>
 <div class="nh-res-foot"><span>NurseHub BD</span><span>Learn • Share • Grow</span></div>
 </div></div>
 <div class="p-3 md:p-4 pt-2">
@@ -3615,14 +3632,41 @@ function toggleExamVisibility(examId) {
                 }
             } catch (e) { /* rank RPC not installed yet: keep placeholder */ }
         }
+        window._nhTop5 = [];
+        async function nhFetchTop5(snapshot) {
+            const list = document.getElementById('nh-top5-list');
+            if (!list || typeof nhRest !== 'function') return;
+            const examTitle = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
+            if (!examTitle) return;
+            try {
+                const rows = await nhRest('rpc/exam_top5', { method: 'POST', timeoutMs: 10000, body: { p_exam_title: examTitle } });
+                const top = (Array.isArray(rows) ? rows : []).slice(0, 5);
+                window._nhTop5 = top;
+                list.innerHTML = top.length ? top.map((r, i) =>
+                    '<div class="nh-res-lb-row r' + (i + 1) + '"><span class="nh-res-lb-rank">' + (i + 1) + '</span>' +
+                    '<span class="nh-res-lb-name font-en">' + sanitizeInput(r.candidate_name || '-') + '</span>' +
+                    '<span class="nh-res-lb-score">' + (Number(r.score) || 0).toFixed(2) + '</span></div>').join('')
+                    : '<p class="nh-res-lb-empty">এখনো কোনো ফলাফল নেই</p>';
+            } catch (e) {
+                // exam_top5 RPC not installed yet: hide the box, never break result.
+                window._nhTop5 = [];
+                const box = document.getElementById('nh-top5-box');
+                if (box) box.style.display = 'none';
+            }
+        }
         function nhStartLiveRank(snapshot, delayMs) {
             nhStopLiveRank();
+            window._nhTop5 = [];
+            const _lb = document.getElementById('nh-top5-box');
+            if (_lb) _lb.style.display = '';
+            const _list = document.getElementById('nh-top5-list');
+            if (_list) _list.innerHTML = '<p class="nh-res-lb-empty">লোড হচ্ছে…</p>';
             const _pos = document.getElementById('nh-rt-position');
             if (_pos) _pos.innerHTML = '<span>আপনার পজিশন: <b>—তম</b></span><span class="nh-rt-pos-total">মোট পরীক্ষার্থী <b>— জন</b></span>';
             const run = () => {
                 const box = document.getElementById('result-box');
                 if (!box || box.classList.contains('hidden')) { nhStopLiveRank(); return; }
-                if (!document.hidden) nhFetchLiveRank(snapshot);
+                if (!document.hidden) { nhFetchLiveRank(snapshot); nhFetchTop5(snapshot); }
             };
             setTimeout(run, delayMs || 0);
             __nhRankTimer = setInterval(run, 30000);
@@ -4303,6 +4347,11 @@ function toggleExamVisibility(examId) {
             const positionBar = _posM
                 ? '<div class="posbar"><span class="posdot"></span><span>আপনার পজিশন: ' + _posM[1] + 'তম</span><span class="postotal">মোট পরীক্ষার্থী ' + _posM[2] + ' জন</span></div>'
                 : '';
+            const _top5 = Array.isArray(window._nhTop5) ? window._nhTop5.slice(0, 5) : [];
+            const leaderboard = _top5.length
+                ? '<div class="lb"><div class="lb-head"><span class="lb-bar"></span><span>Leaderboard</span><span class="lb-pill">Top 5</span></div>' +
+                  _top5.map((r, i) => '<div class="lb-row r' + (i + 1) + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + sanitizeInput(r.candidate_name || '-') + '</span><span class="lb-score">' + (Number(r.score) || 0).toFixed(2) + '</span></div>').join('') + '</div>'
+                : '';
             const _scoreLen = String(_scoreNum).length;
             const _scoreFont = _scoreLen <= 4 ? 44 : _scoreLen === 5 ? 38 : _scoreLen === 6 ? 33 : 29;
 
@@ -4365,6 +4414,18 @@ function toggleExamVisibility(examId) {
                         .posbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, #06263d, #084a5f); color: #fff; border-radius: 14px; padding: 16px 22px; margin-top: 22px; font-size: 18px; font-weight: 800; }
                         .posdot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
                         .postotal { margin-left: auto; color: #bfdbfe; font-size: 15.5px; font-weight: 700; }
+                        .lb { margin-top: 22px; border: 1px solid #ccfbf1; background: linear-gradient(180deg, #f0fdfa, #ffffff); border-radius: 14px; padding: 16px 20px 10px; }
+                        .lb-head { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; color: #06263d; margin-bottom: 6px; }
+                        .lb-bar { flex: none; width: 5px; height: 24px; border-radius: 999px; background: #0d9488; }
+                        .lb-pill { flex: none; font-size: 12.5px; font-weight: 800; color: #0d9488; background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 999px; padding: 3px 11px; line-height: 1.35; }
+                        .lb-row { display: flex; align-items: center; gap: 14px; padding: 8px 2px; border-top: 1px solid #e2e8f0; }
+                        .lb-row:first-of-type { border-top: 0; }
+                        .lb-rank { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: #e2e8f0; color: #475569; }
+                        .lb-row.r1 .lb-rank { background: linear-gradient(145deg, #fde68a, #f59e0b); color: #78350f; }
+                        .lb-row.r2 .lb-rank { background: linear-gradient(145deg, #f1f5f9, #94a3b8); color: #334155; }
+                        .lb-row.r3 .lb-rank { background: linear-gradient(145deg, #fed7aa, #d97706); color: #7c2d12; }
+                        .lb-name { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+                        .lb-score { flex: none; font-size: 17px; font-weight: 800; color: #0d9488; }
                         .spacer { flex: 1; }
                         .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 26px; font-size: 14px; }
                         .footer .fb { font-weight: 800; color: #06263d; }
@@ -4397,6 +4458,7 @@ function toggleExamVisibility(examId) {
                                 ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#d97706;">${negDed}</span></div>` : ''}
                             </div>
                             ${positionBar}
+                            ${leaderboard}
                             <div class="spacer"></div>
                             <div class="footer"><span class="fb">NurseHub BD</span><span class="ft">Learn \u2022 Share \u2022 Grow</span></div>
                         </div>
