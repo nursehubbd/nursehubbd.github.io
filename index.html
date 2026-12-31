@@ -265,9 +265,9 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 @keyframes nhRtPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
 .nh-rt-live{flex:none;font-family:'Inter',sans-serif;font-size:9.5px;font-weight:900;letter-spacing:.14em;color:#5eead4;border:1.5px solid #2dd4bf;border-radius:999px;padding:2px 8px}
 .nh-rt-pos-txt{flex:1;min-width:0;display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:800;line-height:1.3;white-space:nowrap}
-.nh-rt-pos-txt b{font-family:'Inter',sans-serif;color:#5eead4}
-.nh-rt-pos-total{margin-left:auto;padding-left:12px;border-left:1px solid rgba(148,197,210,.35);text-align:right;font-weight:650;color:#94c5d2}
-.nh-rt-pos-total b{display:block;color:#fff;font-size:15px}
+.nh-rt-pos-txt b{font-family:'Inter',sans-serif;color:#fff}
+.nh-rt-pos-total{margin-left:auto;text-align:right;font-weight:700;color:#bfe3ec;white-space:nowrap}
+.nh-rt-pos-total b{color:#fff;font-size:14.5px}
 @media(max-width:420px){.nh-rt-pos-txt{font-size:13px;gap:7px}.nh-rt-pos-total{padding-left:8px}.nh-rt-pos-total b{font-size:13.5px}}
 .nh-rt-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
 .nh-rt-chip{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
@@ -284,47 +284,58 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 #quiz-container.nh-all-rendered>div,#nh-answer-review.nh-all-rendered>div{content-visibility:visible;contain-intrinsic-size:none}
 .nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
 
-/* Result smart design: accent card, code pill, seal right, tinted stat tiles */
-.nh-res-frame{position:relative;margin:10px 10px 0;border:1px solid #e2e8f0;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(6,38,61,.08)}
-.nh-res-frame::before{content:"";position:absolute;top:0;left:14px;right:14px;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#0d9488,#2dd4bf);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.nh-res-frame-in{padding:14px 14px 12px}
-.nh-res-top{display:flex;gap:12px;align-items:center;text-align:left}
+/* Result page = 2nd PDF demo: gradient header, seal left, info right,
+   stat tiles, position bar, online note box, footer. */
+.nh-res-frame{position:relative;margin:0;border:0;border-radius:0;background:#fff;overflow:hidden}
+.nh-res-head{background:linear-gradient(90deg,#06263d,#084a5f);color:#fff;padding:15px 16px 13px;position:relative;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#0d9488,#2dd4bf)}
+.nh-res-hrow{display:flex;align-items:center;gap:11px}
+.nh-res-logo{flex:none;width:40px;height:40px;background:#fff;border-radius:11px;position:relative}
+.nh-res-logo::before{content:"";position:absolute;left:16.5px;top:8px;width:7px;height:24px;border-radius:3px;background:#0d9488}
+.nh-res-logo::after{content:"";position:absolute;left:8px;top:16.5px;width:24px;height:7px;border-radius:3px;background:#0d9488}
+.nh-res-brand{font-family:'Inter',sans-serif;font-size:23px;font-weight:850;line-height:1.12;color:#fff}
+.nh-res-brand .hub{color:#5eead4}
+.nh-res-brand .bd{color:#5eead4;font-size:13px;vertical-align:7px;margin-left:3px}
+.nh-res-sub{font-family:'Inter',sans-serif;font-size:10.5px;color:#bfdbfe;margin-top:1px;white-space:nowrap}
+.nh-res-badge{margin-left:auto;flex:none;background:#0d9488;color:#fff;padding:5px 14px;border-radius:999px;font-size:12.5px;font-weight:850;line-height:1.4}
+.nh-res-title{font-family:'Inter',sans-serif;font-size:13.5px;font-weight:750;color:#e0f2fe;margin-top:11px;line-height:1.4;overflow-wrap:anywhere}
+.nh-res-frame-in{padding:16px 16px 13px}
+.nh-res-top{display:flex;gap:16px;align-items:center;text-align:left}
 .nh-res-info{flex:1;min-width:0}
-.nh-res-code-row{display:flex;align-items:center;gap:8px;min-width:0}
-.nh-res-chip{flex:none;display:inline-block;background:#ecfdf5;color:#0d9488;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:850;line-height:1.25;padding:3px 10px;border-radius:999px}
-.nh-res-meta-txt{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.nh-res-title{margin-top:7px;overflow-wrap:anywhere}
-.nh-res-title-main{display:block;font-size:17px;font-weight:850;color:#0f172a;line-height:1.25}
-.nh-res-title-sub{display:block;font-size:12.5px;font-weight:800;color:#334155;line-height:1.3;margin-top:1px}
-.nh-res-meta{margin-top:7px}
-.nh-res-row{display:flex;align-items:baseline;gap:8px;min-width:0;padding:3.5px 0;border-bottom:1px solid #e2e8f0}
-.nh-res-row:last-child{border-bottom:0}
-.nh-res-lab{flex:none;width:44px;font-size:11px;font-weight:750;color:#64748b;line-height:1.35}
-.nh-res-name,.nh-res-college,.nh-res-time{flex:1;min-width:0;font-size:13.5px;font-weight:850;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
-.nh-res-time b{font-family:'Inter',sans-serif;font-weight:850}
-.nh-res-status{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:850;color:#0f766e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
+.nh-res-row{display:flex;align-items:baseline;gap:10px;min-width:0;padding:5px 0;border-bottom:1px solid #e2e8f0}
+.nh-res-lab{flex:none;width:50px;font-size:12px;font-weight:750;color:#64748b;line-height:1.35}
+.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date{flex:1;min-width:0;font-size:14px;font-weight:850;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
+.nh-res-time b,.nh-res-date{font-family:'Inter',sans-serif;font-weight:800}
+.nh-res-status{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:13.5px;font-weight:850;color:#0f766e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .nh-res-status.fair{color:#b45309}
 .nh-res-status.review{color:#dc2626}
-.nh-res-seal{flex:none;position:relative;width:112px;height:112px;border-radius:50%;background:#f0fdfa;border:3px solid #0d9488;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-seal{flex:none;position:relative;width:122px;height:122px;border-radius:50%;background:#f0fdfa;border:3px solid #0d9488;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-seal::before{content:"";position:absolute;inset:5px;border:1.5px solid #99f6e4;border-radius:50%;pointer-events:none}
 .nh-res-seal-ring{position:absolute;inset:11px;border-radius:50%;background:conic-gradient(from -90deg,#0d9488 calc(var(--p,0)*1%),#e2e8f0 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));pointer-events:none}
-.nh-res-score-label{position:relative;font-size:10px;font-weight:800;color:#64748b;line-height:1.3}
-.nh-res-score{position:relative;font-family:'Inter',sans-serif;font-size:25px;font-weight:850;color:#06263d;line-height:1.12;margin-top:2px}
-.nh-res-total{position:relative;font-family:'Inter',sans-serif;font-size:11px;font-weight:750;color:#64748b;line-height:1.3}
-.nh-res-pct{position:relative;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:850;color:#0d9488;line-height:1.3;margin-top:1px}
-.nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:11px;text-align:left}
-.nh-res-stat{position:relative;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 9px 6px;display:flex;flex-direction:column}
-.nh-res-stat::before{content:"";width:16px;height:3px;border-radius:2px;background:#06263d;margin-bottom:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-score-label{position:relative;font-size:10.5px;font-weight:800;color:#64748b;line-height:1.3}
+.nh-res-score{position:relative;font-family:'Inter',sans-serif;font-size:27px;font-weight:850;color:#06263d;line-height:1.12;margin-top:2px}
+.nh-res-total{position:relative;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b;line-height:1.3}
+.nh-res-pct{position:relative;font-family:'Inter',sans-serif;font-size:12px;font-weight:850;color:#0d9488;line-height:1.3;margin-top:1px}
+.nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:15px;text-align:left}
+.nh-res-stat{position:relative;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px 7px;display:flex;flex-direction:column}
+.nh-res-stat::before{content:"";width:18px;height:3.5px;border-radius:2px;background:#06263d;margin-bottom:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-stat:nth-child(2)::before{background:#0d9488}
 .nh-res-stat:nth-child(3)::before{background:#dc2626}
 .nh-res-stat:nth-child(4)::before{background:#64748b}
 .nh-res-stat:nth-child(5)::before{background:#d97706}
 .nh-res-stat p:first-child{font-size:10.5px;font-weight:750;color:#64748b;line-height:1.3;white-space:nowrap}
-.nh-res-stat p:last-child{font-family:'Inter',sans-serif;font-size:17px;font-weight:850;color:#06263d;line-height:1.3;align-self:flex-end}
+.nh-res-stat p:last-child{font-family:'Inter',sans-serif;font-size:20px;font-weight:850;color:#06263d;line-height:1.3;align-self:flex-start;margin-top:2px}
 .nh-res-stat:nth-child(2) p:last-child{color:#0d9488}
 .nh-res-stat:nth-child(4) p:last-child{color:#64748b}
 .nh-res-stat:nth-child(5) p:last-child{color:#d97706}
-@media(max-width:380px){.nh-res-frame{margin:8px 8px 0}.nh-res-frame-in{padding:12px 11px 10px}.nh-res-top{gap:9px}.nh-res-seal{width:102px;height:102px}.nh-res-score{font-size:23px}.nh-res-title-main{font-size:15.5px}.nh-res-lab{width:40px;font-size:10.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-status{font-size:12px}.nh-res-stat{padding:7px 7px 5px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:15px}}
+.nh-res-posbar{margin-top:13px}
+.nh-res-note{margin-top:13px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:12px 14px;text-align:left}
+.nh-res-note b{display:block;font-size:13.5px;font-weight:850;color:#06263d}
+.nh-res-note a{display:block;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:800;color:#0d9488;margin-top:3px;text-decoration:none;overflow-wrap:anywhere}
+.nh-res-note span{display:block;font-size:11.5px;font-weight:600;color:#64748b;margin-top:3px;line-height:1.5}
+.nh-res-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:10px;font-size:11.5px;font-weight:850;color:#06263d;text-align:left}
+.nh-res-foot span:last-child{font-family:'Inter',sans-serif;color:#0d9488;white-space:nowrap}
+@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-score{font-size:24px}.nh-res-lab{width:44px;font-size:11px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
 .nh-rt-pos-total b{display:inline}
 </style>
 </head>
@@ -717,20 +728,20 @@ Start Exam ➡️
 <div id="active-exam-area" class="hidden">
 
 <div id="result-box" class="hidden mb-3 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
-<div class="nh-res-frame"><div class="nh-res-frame-in">
+<div class="nh-res-frame">
+<div class="nh-res-head"><div class="nh-res-hrow"><span class="nh-res-logo"></span><div><div class="nh-res-brand">Nurse<span class="hub">Hub</span><span class="bd">BD</span></div><div class="nh-res-sub">Admission • Academic • Licensing • BPSC</div></div><span class="nh-res-badge">রেজাল্ট শিট</span></div>
+<p class="nh-res-title" id="res-exam-title-banner"></p></div>
+<div class="nh-res-frame-in">
 <div class="nh-res-top">
+<div class="nh-res-seal"><span class="nh-res-seal-ring" id="res-progress-bar"></span><span class="nh-res-score-label">প্রাপ্ত নম্বর</span><span class="nh-res-score" id="res-ring-score">0.00</span><span class="nh-res-total" id="res-ring-total">/ 0</span><span class="nh-res-pct" id="res-grade-line"></span></div>
 <div class="nh-res-info">
-<div class="nh-res-code-row"><span class="nh-res-chip" id="res-exam-code">ফলাফল</span><span class="nh-res-meta-txt" id="res-exam-meta"></span></div>
-<p class="nh-res-title font-en" id="res-exam-title-banner"></p>
-<div class="nh-res-meta">
 <div class="nh-res-row"><span class="nh-res-lab">নাম</span><span class="nh-res-name font-en" id="res-std-name"></span></div>
 <div class="nh-res-row"><span class="nh-res-lab" id="res-college-label">কলেজ</span><span class="nh-res-college font-en" id="res-college-name"></span></div>
 <div class="nh-res-row"><span class="nh-res-lab">সময়</span><span class="nh-res-time"><b id="res-time-taken"></b></span></div>
 <div class="nh-res-row"><span class="nh-res-lab font-en">Status</span><span class="nh-res-status" id="res-status"></span></div>
-</div>
+<div class="nh-res-row"><span class="nh-res-lab">তারিখ</span><span class="nh-res-date" id="res-date"></span></div>
 <span class="hidden"><span><span id="res-session-label">সেশন</span><span id="res-std-session"></span></span><span><span id="res-course-label">কোর্স</span><span id="res-std-course"></span></span><span id="score-text"></span></span>
 </div>
-<div class="nh-res-seal"><span class="nh-res-seal-ring" id="res-progress-bar"></span><span class="nh-res-score-label">প্রাপ্ত নম্বর</span><span class="nh-res-score" id="res-ring-score">0.00</span><span class="nh-res-total" id="res-ring-total">/ 0</span><span class="nh-res-pct" id="res-grade-line"></span></div>
 </div>
 <div class="nh-res-stats" id="res-stat-grid">
 <div class="nh-res-stat"><p>সব প্রশ্ন</p><p id="res-total">0</p></div>
@@ -739,6 +750,9 @@ Start Exam ➡️
 <div class="nh-res-stat"><p>উত্তর দেননি</p><p id="res-unans">0</p></div>
 <div class="nh-res-stat" id="res-neg-box"><p>নেগেটিভ কর্তন</p><p id="res-neg">0</p></div>
 </div>
+<div class="nh-rt-pos nh-res-posbar"><span class="nh-rt-dot"></span><span class="nh-rt-pos-txt" id="nh-rt-position"><span>আপনার পজিশন: <b>—তম</b></span><span class="nh-rt-pos-total">মোট পরীক্ষার্থী <b>— জন</b></span></span></div>
+<div class="nh-res-note"><b>অনলাইন রেজাল্ট শিট</b><a href="https://nursehubbd.github.io/">https://nursehubbd.github.io/</a><span>এটি অনলাইন মডেল টেস্টের ফলাফল, প্রতিষ্ঠানের অফিসিয়াল ট্রান্সক্রিপ্ট নয়।</span></div>
+<div class="nh-res-foot"><span>NurseHub BD</span><span>Learn • Share • Grow</span></div>
 </div></div>
 <div class="p-3 md:p-4 pt-2">
 <p id="res-breakdown" class="hidden text-center text-[11px] font-bold text-slate-500 mb-3"></p>
@@ -749,7 +763,6 @@ Start Exam ➡️
 </div>
 <div id="nh-review-tools" class="nh-rt hidden no-print"></div>
 <div id="nh-answer-review" class="hidden mt-3 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
-<p class="text-center text-[10px] text-slate-400 mt-2">NurseHub BD • Learn • Share • Grow</p>
 </div>
 </div>
 
@@ -3429,36 +3442,17 @@ function toggleExamVisibility(examId) {
             val.title = val.innerText;
         }
         function nhSetResultCode(title) {
-            const chip = document.getElementById('res-exam-code'); if (!chip) return;
+            // Result page matches the PDF sheet: full exam title in the
+            // gradient header, no code pill / split title.
             const banner = document.getElementById('res-exam-title-banner');
             const full = String((banner && banner.innerText) || title || '').trim();
-            if (banner) banner.dataset.full = full;
-            const codeM = full.match(/\(([A-Z]{1,3}\d{3})\)/);
-            const catM = full.match(/\((Academic|Admission[^)]*|Licensing[^)]*|BPSC[^)]*)\)\s*$/i);
-            const typeM = full.match(/\b(Final|Supplementary)\b/i);
-            const yearM = full.match(/\b(20\d{2})\s*[-\u2013]\s*(20\d{2})\b/) || full.match(/\b(20\d{2})\b/);
-            chip.innerText = codeM ? codeM[1] : 'ফলাফল';
-            const meta = document.getElementById('res-exam-meta');
-            if (meta) {
-                const parts = [];
-                if (typeM) parts.push(typeM[1][0].toUpperCase() + typeM[1].slice(1).toLowerCase());
-                if (yearM) parts.push(yearM[2] ? yearM[1] + '\u2013' + yearM[2] : yearM[1]);
-                meta.innerText = parts.join(' \u2022 ');
-                meta.style.display = parts.length ? '' : 'none';
-            }
-            if (banner && full) {
-                let main = full, rest = '';
-                if (codeM) { main = full.slice(0, codeM.index).trim(); rest = full.slice(codeM.index + codeM[0].length).trim(); }
-                else if (typeM && typeM.index > 0) { main = full.slice(0, typeM.index).trim(); rest = full.slice(typeM.index).trim(); }
-                rest = rest.replace(/\b(Final|Supplementary)\b/i, '').replace(/\b20\d{2}\s*[-\u2013]\s*20\d{2}\b/, '').replace(/\b20\d{2}\b/, '');
-                if (catM) rest = rest.replace(catM[0], '');
-                rest = rest.replace(/^[\s\-\u2013\u2022]+|[\s\-\u2013\u2022]+$/g, '').replace(/\s+/g, ' ').trim();
-                main = main.replace(/[\s\-\u2013]+$/, '').trim() || full;
-                const sub = (rest && rest.toLowerCase() !== main.toLowerCase()) ? rest + (catM ? ' (' + catM[1] + ')' : '') : (catM && codeM ? '(' + catM[1] + ')' : '');
-                banner.textContent = '';
-                const mEl = document.createElement('span'); mEl.className = 'nh-res-title-main'; mEl.textContent = main; banner.appendChild(mEl);
-                if (sub) { const sEl = document.createElement('span'); sEl.className = 'nh-res-title-sub'; sEl.textContent = sub; banner.appendChild(sEl); }
-            }
+            if (banner) { banner.dataset.full = full; banner.textContent = full; }
+        }
+        function nhSetResultDate(val) {
+            const el = document.getElementById('res-date'); if (!el) return;
+            let d = val ? new Date(val) : new Date();
+            if (isNaN(d.getTime())) d = new Date();
+            el.innerText = d.toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
         }
         function nhToggleNegBox(show) {
             const box = document.getElementById('res-neg-box');
@@ -3628,12 +3622,14 @@ function toggleExamVisibility(examId) {
                     // Never display an impossible position like 11 / 10.
                     const rank = Math.max(1, Math.round(Number(row.rank) || 1));
                     const total = Math.max(rank, Math.round(Number(row.total) || 0));
-                    el.innerHTML = '<span>আপনার পজিশন: <b>' + rank + 'তম</b></span><span class="nh-rt-pos-total">মোট <b>' + total + ' জন</b></span>';
+                    el.innerHTML = '<span>আপনার পজিশন: <b>' + rank + 'তম</b></span><span class="nh-rt-pos-total">মোট পরীক্ষার্থী <b>' + total + ' জন</b></span>';
                 }
             } catch (e) { /* rank RPC not installed yet: keep placeholder */ }
         }
         function nhStartLiveRank(snapshot, delayMs) {
             nhStopLiveRank();
+            const _pos = document.getElementById('nh-rt-position');
+            if (_pos) _pos.innerHTML = '<span>আপনার পজিশন: <b>—তম</b></span><span class="nh-rt-pos-total">মোট পরীক্ষার্থী <b>— জন</b></span>';
             const run = () => {
                 const box = document.getElementById('result-box');
                 if (!box || box.classList.contains('hidden')) { nhStopLiveRank(); return; }
@@ -3649,8 +3645,6 @@ function toggleExamVisibility(examId) {
             const wrongN = flags.filter(f => f.wrong).length;
             const unansN = flags.filter(f => f.unans).length;
             tools.innerHTML =
-                '<div class="nh-rt-pos"><span class="nh-rt-dot"></span><span class="nh-rt-live">LIVE</span>' +
-                '<span class="nh-rt-pos-txt" id="nh-rt-position"><span>আপনার পজিশন: <b>—তম</b></span><span class="nh-rt-pos-total">মোট <b>— জন</b></span></span></div>' +
                 '<div class="nh-rt-chips">' +
                 '<button type="button" class="nh-rt-chip on" onclick="nhReviewFilter(\'all\',this)">সব প্রশ্ন ' + flags.length + '</button>' +
                 '<button type="button" class="nh-rt-chip bad" onclick="nhReviewFilter(\'bad\',this)">ভুল উত্তর ' + wrongN + '</button>' +
@@ -3670,7 +3664,7 @@ function toggleExamVisibility(examId) {
                 box.innerHTML = '<p class="text-sm text-slate-600">এই পুরনো result-এর সম্পূর্ণ উত্তর সংরক্ষিত নেই; শুধু score দেখানো হচ্ছে।</p>';
                 box.classList.remove('hidden');
                 const _t = document.getElementById('nh-review-tools'); if (_t) _t.classList.add('hidden');
-                nhStopLiveRank();
+                nhStartLiveRank(snapshot);
                 return;
             }
             // V3 marking: correct answer always green; wrong tick red; text ink.
@@ -3753,6 +3747,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-std-course').innerText = snapshot.course || '-';
             document.getElementById('res-time-taken').innerText = String(snapshot.timeTaken || snapshot.date || '-').replace(/\s*\(.*\)\s*$/, '');
             nhSetResultStatus(percent);
+            nhSetResultDate(snapshot.date);
             document.getElementById('res-total').innerText = total;
             document.getElementById('res-correct').innerText = snapshot.correct != null ? Number(snapshot.correct).toFixed(2) : score.toFixed(2);
             document.getElementById('res-wrong').innerText = snapshot.wrong != null ? snapshot.wrong : '-';
@@ -4214,6 +4209,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-time-taken').innerText = formattedTimeTaken;
 
             nhSetResultStatus(percentage);
+            nhSetResultDate();
 
             document.getElementById('res-total').innerText = activeQuestions.length;
             document.getElementById('res-correct').innerText = rawEarnedPoints.toFixed(2);
