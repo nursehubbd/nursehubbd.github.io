@@ -283,6 +283,30 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 #quiz-container>div,#nh-answer-review>div{scroll-margin-top:calc(var(--nh-nav-h,118px) + 64px)}
 #quiz-container.nh-all-rendered>div,#nh-answer-review.nh-all-rendered>div{content-visibility:visible;contain-intrinsic-size:none}
 .nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
+
+/* Result top (demo): white compact card, score ring, chips, stat strip */
+.nh-res-top{display:flex;gap:14px;align-items:center;padding:16px 16px 4px;text-align:left}
+.nh-res-ring{flex:none;width:104px;height:104px;position:relative}
+.nh-res-ring svg{width:104px;height:104px;transform:rotate(-90deg)}
+.nh-res-ring-bg{fill:none;stroke:#e2e8f0;stroke-width:10}
+.nh-res-ring-fg{fill:none;stroke:#0d9488;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .7s ease}
+.nh-res-ring-txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+.nh-res-score{font-family:'Inter',sans-serif;font-size:21px;font-weight:850;color:#0f172a}
+.nh-res-total{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b}
+.nh-res-pct{font-family:'Inter',sans-serif;font-size:11.5px;font-weight:850;color:#0d9488;margin-top:2px}
+.nh-res-info{flex:1;min-width:0;border-left:1px solid #e2e8f0;padding-left:14px}
+.nh-res-chip{display:inline-block;background:#ccfbf1;color:#0f766e;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:850}
+.nh-res-title{font-size:15.5px;font-weight:850;color:#0f172a;line-height:1.35;margin-top:8px;overflow-wrap:anywhere}
+.nh-res-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.nh-res-meta span{background:#f8fafc;border:1px solid #e2e8f0;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:750;color:#334155;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nh-res-meta .nh-res-status{background:#f0fdfa;border-color:#99f6e4;color:#0f766e}
+.nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 16px 0;padding:12px 0 4px;border-top:1px solid #e2e8f0;text-align:center}
+.nh-res-stat{padding:0 4px}
+.nh-res-stat+.nh-res-stat{border-left:1px solid #e2e8f0}
+.nh-res-stat p:first-child{font-size:11px;font-weight:750;color:#64748b;line-height:1.3}
+.nh-res-stat p:last-child{font-family:'Inter',sans-serif;font-size:19px;font-weight:850;color:#0f172a;line-height:1.35}
+@media(max-width:380px){.nh-res-ring,.nh-res-ring svg{width:88px;height:88px}.nh-res-score{font-size:18px}.nh-res-title{font-size:14px}.nh-res-info{padding-left:10px}.nh-res-top{gap:10px;padding:14px 12px 2px}.nh-res-stats{margin:12px 10px 0}}
+.nh-rt-pos-total b{display:inline}
 </style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
@@ -673,31 +697,26 @@ Start Exam ➡️
 <div id="exam-zone-list-wrap" class="max-w-xl mx-auto mt-4 bg-white rounded-2xl shadow-md border border-teal-200 p-3.5 md:p-4"><div class="flex items-center justify-between gap-2 mb-3"><h3 class="text-base font-extrabold text-slate-800">📚 সব Exam</h3><span class="text-[11px] font-bold text-slate-500">Category / Course / Year বেছে নিন</span></div><div id="exam-zone-list" class="nh-exam-choose"></div></div>
 <div id="active-exam-area" class="hidden">
 
-<div id="result-box" class="hidden mb-3 bg-white rounded-2xl shadow-2xl border border-teal-100 overflow-hidden">
-<div class="text-white px-4 py-4 text-center relative" style="background:linear-gradient(90deg,#062036,#083a4a)">
-<p class="text-[12px] font-bold" style="color:#94c5d2">প্রাপ্ত নম্বর</p>
-<h3 class="text-3xl md:text-4xl font-extrabold mt-1 leading-tight font-en" id="score-text"></h3>
-<p class="text-[12px] mt-1.5 font-en" style="color:#cbe1eb" id="res-exam-title-banner"></p>
-<div class="max-w-md mx-auto mt-3 rounded-full h-1.5 overflow-hidden" style="background:#1e5064"><div id="res-progress-bar" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#14b8a6"></div></div>
-<p class="text-[12px] font-bold mt-1.5 font-en" style="color:#cbe1eb" id="res-grade-line"></p>
+<div id="result-box" class="hidden mb-3 bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden">
+<div class="nh-res-top">
+<div class="nh-res-ring"><svg viewBox="0 0 104 104"><circle class="nh-res-ring-bg" cx="52" cy="52" r="45"></circle><circle class="nh-res-ring-fg" id="res-ring-fg" cx="52" cy="52" r="45" stroke-dasharray="282.74" stroke-dashoffset="282.74"></circle></svg><div class="nh-res-ring-txt"><span class="nh-res-score" id="res-ring-score">0.00</span><span class="nh-res-total" id="res-ring-total">/ 0</span><span class="nh-res-pct" id="res-grade-line"></span></div></div>
+<div class="nh-res-info">
+<span class="nh-res-chip">ফলাফল</span>
+<p class="nh-res-title font-en" id="res-exam-title-banner"></p>
+<div class="nh-res-meta"><span class="font-en" id="res-std-name"></span><span>সময় <b class="font-en" id="res-time-taken"></b></span><span class="nh-res-status" id="res-status"></span></div>
+<span class="hidden"><span><span id="res-session-label">সেশন</span><span id="res-std-session"></span></span><span><span id="res-course-label">কোর্স</span><span id="res-std-course"></span></span><span id="score-text"></span><span id="res-progress-bar"></span></span>
 </div>
-<div class="p-3 md:p-4">
-<div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 mb-3 grid grid-cols-2 md:grid-cols-5 gap-2 text-xs">
-<div><span class="text-[11px] text-slate-400 block">নাম</span><span class="font-bold text-slate-800 font-en" id="res-std-name"></span></div>
-<div><span class="text-[11px] text-slate-400 block" id="res-session-label">সেশন</span><span class="font-bold text-slate-800 font-en" id="res-std-session"></span></div>
-<div><span class="text-[11px] text-slate-400 block" id="res-course-label">কোর্স</span><span class="font-bold text-slate-800 font-en" id="res-std-course"></span></div>
-<div><span class="text-[11px] text-slate-400 block">সময়</span><span class="font-bold text-slate-800 font-en" id="res-time-taken"></span></div>
-<div><span class="text-[11px] text-slate-400 block">অবস্থা</span><span class="font-bold text-slate-800" id="res-status"></span></div>
 </div>
-<div class="grid grid-cols-4 gap-2 text-center mb-3" id="res-stat-grid">
-<div class="bg-white p-2 rounded-xl border border-slate-200"><p class="text-[11px] leading-tight text-slate-500 font-bold">মোট প্রশ্ন</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-total">0</p></div>
-<div class="bg-white p-2 rounded-xl border border-slate-200"><p class="text-[11px] leading-tight text-slate-500 font-bold">প্রাপ্ত পয়েন্ট</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-correct">0</p></div>
-<div class="bg-white p-2 rounded-xl border border-slate-200"><p class="text-[11px] leading-tight text-slate-500 font-bold">ভুল</p><p class="text-lg font-extrabold leading-tight font-en" style="color:#dc2626" id="res-wrong">0</p></div>
-<div class="bg-white p-2 rounded-xl border border-slate-200"><p class="text-[11px] leading-tight text-slate-500 font-bold">উত্তর দেননি</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-unans">0</p></div>
-<div class="bg-white p-2 rounded-xl border border-slate-200" id="res-neg-box"><p class="text-[11px] leading-tight text-slate-500 font-bold">নেগেটিভ কর্তন</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-neg">0</p></div>
+<div class="nh-res-stats" id="res-stat-grid">
+<div class="nh-res-stat"><p>মোট প্রশ্ন</p><p id="res-total">0</p></div>
+<div class="nh-res-stat"><p>প্রাপ্ত পয়েন্ট</p><p id="res-correct">0</p></div>
+<div class="nh-res-stat"><p>ভুল</p><p style="color:#dc2626" id="res-wrong">0</p></div>
+<div class="nh-res-stat"><p>উত্তর দেননি</p><p id="res-unans">0</p></div>
+<div class="nh-res-stat" id="res-neg-box"><p>নেগেটিভ কর্তন</p><p id="res-neg">0</p></div>
 </div>
+<div class="p-3 md:p-4 pt-2">
 <p id="res-breakdown" class="hidden text-center text-[11px] font-bold text-slate-500 mb-3"></p>
-<div id="nh-attempt-notice" class="hidden mb-3 p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold text-center"></div>
+<div id="nh-attempt-notice" class="hidden mb-3 px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-[13px] font-bold text-center"></div>
 <div class="flex flex-wrap justify-center gap-2 mb-1 no-print">
 <button type="button" onclick="downloadOnePageExamResultCard()" class="text-white px-4 py-2.5 rounded-xl font-extrabold text-[13px] shadow transition" style="background:#0d9488"><span>রেজাল্ট শিট ডাউনলোড</span></button>
 <button type="button" onclick="printFullExamWithQuestions()" class="bg-white px-4 py-2.5 rounded-xl font-extrabold text-[13px] shadow transition" style="color:#062036;border:1.5px solid #062036"><span>উত্তরপত্র ডাউনলোড</span></button>
@@ -3329,6 +3348,12 @@ function toggleExamVisibility(examId) {
             const idx = Number(value);
             return (item.options && item.options[idx] !== undefined) ? item.options[idx] : String(value);
         }
+        function nhSetResultRing(score, total, percent) {
+            const sc = document.getElementById('res-ring-score'); if (sc) sc.innerText = Number(score || 0).toFixed(2);
+            const tt = document.getElementById('res-ring-total'); if (tt) tt.innerText = '/ ' + (total || 0);
+            const fg = document.getElementById('res-ring-fg');
+            if (fg) { const c = 282.74, pct = Math.max(0, Math.min(100, Number(percent) || 0)); fg.style.strokeDashoffset = String(c - c * Math.max(pct, pct > 0 ? 2.5 : 0) / 100); }
+        }
         function nhToggleNegBox(show) {
             const box = document.getElementById('res-neg-box');
             const grid = document.getElementById('res-stat-grid');
@@ -3612,7 +3637,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('bottom-submit-area').classList.add('hidden');
             document.getElementById('result-box').classList.remove('hidden');
             const notice = document.getElementById('nh-attempt-notice');
-            if (notice) { notice.innerText = 'আপনি ইতিমধ্যে এই পরীক্ষায় অংশগ্রহণ করেছেন। আপনার পূর্বের ফলাফল প্রদর্শিত হচ্ছে।'; notice.classList.remove('hidden'); }
+            if (notice) { notice.innerText = 'পূর্বের ফলাফল দেখানো হচ্ছে'; notice.classList.remove('hidden'); }
             document.getElementById('res-exam-title-banner').innerText = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
             document.getElementById('res-std-name').innerText = snapshot.name || '-';
             document.getElementById('res-std-session').innerText = snapshot.session || '-';
@@ -3620,8 +3645,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-std-course').innerText = snapshot.course || '-';
             document.getElementById('res-time-taken').innerText = String(snapshot.timeTaken || snapshot.date || '-').replace(/\s*\(.*\)\s*$/, '');
             const statusEl = document.getElementById('res-status');
-            statusEl.innerText = percent >= 80 ? 'চমৎকার' : percent >= 60 ? 'উত্তীর্ণ' : 'অনুশীলন প্রয়োজন';
-            statusEl.className = 'font-bold text-slate-800';
+            statusEl.innerText = percent >= 80 ? 'চমৎকার' : percent >= 60 ? 'ভালো' : percent >= 40 ? 'মোটামুটি' : 'আরো চেষ্টা করুন';
             document.getElementById('res-total').innerText = total;
             document.getElementById('res-correct').innerText = snapshot.correct != null ? Number(snapshot.correct).toFixed(2) : score.toFixed(2);
             document.getElementById('res-wrong').innerText = snapshot.wrong != null ? snapshot.wrong : '-';
@@ -3629,7 +3653,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-neg').innerText = snapshot.negative != null ? (Number(snapshot.negative) > 0 ? '-' + Number(snapshot.negative).toFixed(2) : '0.00') : '-';
             { const _ex=(typeof publishedExams!=='undefined'&&publishedExams.find(function(e){return e.id===snapshot.examId;})); nhToggleNegBox((_ex&&parseFloat(_ex.negMark)>0)||Number(snapshot.negative)>0); }
             document.getElementById('score-text').innerText = `${score.toFixed(2)} / ${total}`;
-            const pb = document.getElementById('res-progress-bar'); if (pb) pb.style.width = Math.min(100, percent) + '%';
+            nhSetResultRing(score, total, percent);
             const gl = document.getElementById('res-grade-line'); if (gl) gl.innerText = nhFmtPercent(percent) + '%';
             nhSetBreakdown(_stats, total);
             nhRenderAnswerReview(snapshot);
@@ -4082,8 +4106,7 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-time-taken').innerText = formattedTimeTaken;
 
             const statusEl = document.getElementById('res-status');
-            statusEl.innerText = percentage >= 80 ? 'চমৎকার' : percentage >= 60 ? 'উত্তীর্ণ' : 'অনুশীলন প্রয়োজন';
-            statusEl.className = "font-bold text-slate-800";
+            statusEl.innerText = percentage >= 80 ? 'চমৎকার' : percentage >= 60 ? 'ভালো' : percentage >= 40 ? 'মোটামুটি' : 'আরো চেষ্টা করুন';
 
             document.getElementById('res-total').innerText = activeQuestions.length;
             document.getElementById('res-correct').innerText = rawEarnedPoints.toFixed(2);
@@ -4093,7 +4116,7 @@ function toggleExamVisibility(examId) {
             nhToggleNegBox(activeExamNegMark > 0);
             nhSetBreakdown({ ok: okCountDisplay, partial: partialCountDisplay, wrong: wrongCountDisplay, unans: unansweredCountDisplay }, activeQuestions.length);
             document.getElementById('score-text').innerText = `${finalScore.toFixed(2)} / ${activeQuestions.length}`;
-            const _pb=document.getElementById('res-progress-bar'); if(_pb) _pb.style.width=Math.min(100,percentage)+'%';
+            nhSetResultRing(finalScore, activeQuestions.length, percentage);
             const _gl=document.getElementById('res-grade-line'); if(_gl) _gl.innerText=nhFmtPercent(percentage)+'%';
 
             document.getElementById('top-submit-btn').classList.add('hidden');
