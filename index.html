@@ -1325,7 +1325,7 @@ Calculate BMI
 
 <div id="admin-exam-editor-card" class="bg-white p-3 rounded-xl shadow-sm border border-slate-200">
 <div class="nh-folder nh-admin-folder" id="nh-create-exam-folder">
-<button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name" id="adm-exam-form-heading">Create Exam</span><span class="nh-folder-count" id="total-exams-badge">Saved Exams: —</span><span class="nh-folder-chev">▶</span></button>
+<button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name" id="adm-exam-form-heading">Create Exam</span><span class="nh-folder-chev">▶</span></button>
 <div class="nh-folder-body">
 <p class="text-xs text-slate-500 font-en -mb-1">⚡ Create &amp; publish exam to Homepage — click folder to customize</p>
 
@@ -1411,12 +1411,14 @@ Calculate BMI
 </div>
 
 </div>
-<div class="bg-slate-50 p-3 rounded-xl border border-slate-200 mt-3">
-<h4 class="font-bold text-slate-800 text-sm font-en mb-1">🗂️ Saved Exams on Homepage</h4>
-<div id="admin-exam-list" class="nh-playlist mt-2"><p class="text-xs text-slate-400 p-3 text-center bg-white rounded-lg border">Loading exams…</p>
 </div>
-<input type="text" id="generated-link-box" readonly="" placeholder="Short exam link will appear here..." class="w-full mt-3 p-2.5 bg-white border border-teal-300 rounded-lg text-xs font-en text-slate-700">
 </div>
+<div class="nh-folder nh-admin-folder" id="nh-saved-exams-folder">
+<button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">Saved Exams</span><span class="nh-folder-count" id="total-exams-badge">Saved Exams: —</span><span class="nh-folder-chev">▶</span></button>
+<div class="nh-folder-body">
+<div id="admin-exam-list" class="nh-playlist"><p class="text-xs text-slate-400 p-3 text-center bg-white rounded-lg border">Loading exams…</p>
+</div>
+<input type="text" id="generated-link-box" readonly="" placeholder="Short exam link will appear here..." class="w-full p-2.5 bg-white border border-teal-300 rounded-lg text-xs font-en text-slate-700">
 </div>
 </div>
 
