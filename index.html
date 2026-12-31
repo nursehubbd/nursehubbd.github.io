@@ -285,7 +285,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
 
 /* Result page = 2nd PDF demo: gradient header, seal left, info right,
-   stat tiles, position bar, online note box, footer. */
+   stat tiles, position bar, footer. */
 .nh-res-frame{position:relative;margin:0;border:0;border-radius:0;background:#fff;overflow:hidden}
 .nh-res-head{background:linear-gradient(90deg,#06263d,#084a5f);color:#fff;padding:15px 16px 13px;position:relative;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-head::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#0d9488,#2dd4bf)}
@@ -311,11 +311,12 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-status.review{color:#dc2626}
 .nh-res-seal{flex:none;position:relative;width:122px;height:122px;border-radius:50%;background:#f0fdfa;border:3px solid #0d9488;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-seal::before{content:"";position:absolute;inset:5px;border:1.5px solid #99f6e4;border-radius:50%;pointer-events:none}
+.nh-res-seal::after{content:"";position:absolute;inset:19px;border-radius:50%;background:#f0fdfa;pointer-events:none}
 .nh-res-seal-ring{position:absolute;inset:11px;border-radius:50%;background:conic-gradient(from -90deg,#0d9488 calc(var(--p,0)*1%),#e2e8f0 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));pointer-events:none}
-.nh-res-score-label{position:relative;font-size:10.5px;font-weight:800;color:#64748b;line-height:1.3}
-.nh-res-score{position:relative;font-family:'Inter',sans-serif;font-size:27px;font-weight:850;color:#06263d;line-height:1.12;margin-top:2px}
-.nh-res-total{position:relative;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b;line-height:1.3}
-.nh-res-pct{position:relative;font-family:'Inter',sans-serif;font-size:12px;font-weight:850;color:#0d9488;line-height:1.3;margin-top:1px}
+.nh-res-score-label{position:relative;z-index:1;font-size:10.5px;font-weight:800;color:#64748b;line-height:1.3}
+.nh-res-score{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:25px;letter-spacing:-.5px;white-space:nowrap;max-width:82px;font-weight:850;color:#06263d;line-height:1.12;margin-top:2px}
+.nh-res-total{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b;line-height:1.3}
+.nh-res-pct{position:relative;z-index:1;font-family:'Inter',sans-serif;font-size:12px;font-weight:850;color:#0d9488;line-height:1.3;margin-top:1px}
 .nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:15px;text-align:left}
 .nh-res-stat{position:relative;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:9px 10px 7px;display:flex;flex-direction:column}
 .nh-res-stat::before{content:"";width:18px;height:3.5px;border-radius:2px;background:#06263d;margin-bottom:5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -329,13 +330,9 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-stat:nth-child(4) p:last-child{color:#64748b}
 .nh-res-stat:nth-child(5) p:last-child{color:#d97706}
 .nh-res-posbar{margin-top:13px}
-.nh-res-note{margin-top:13px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:14px;padding:12px 14px;text-align:left}
-.nh-res-note b{display:block;font-size:13.5px;font-weight:850;color:#06263d}
-.nh-res-note a{display:block;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:800;color:#0d9488;margin-top:3px;text-decoration:none;overflow-wrap:anywhere}
-.nh-res-note span{display:block;font-size:11.5px;font-weight:600;color:#64748b;margin-top:3px;line-height:1.5}
 .nh-res-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:10px;font-size:11.5px;font-weight:850;color:#06263d;text-align:left}
 .nh-res-foot span:last-child{font-family:'Inter',sans-serif;color:#0d9488;white-space:nowrap}
-@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-score{font-size:24px}.nh-res-lab{width:44px;font-size:11px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
+@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::after{inset:17px}.nh-res-score{font-size:22px;max-width:74px}.nh-res-lab{width:44px;font-size:11px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
 .nh-rt-pos-total b{display:inline}
 </style>
 <script>window.nhSafeParse=function(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}};window.isAdminLoggedIn=false;</script>
@@ -753,7 +750,6 @@ Start Exam ➡️
 <div class="nh-res-stat" id="res-neg-box"><p>নেগেটিভ কর্তন</p><p id="res-neg">0</p></div>
 </div>
 <div class="nh-rt-pos nh-res-posbar"><span class="nh-rt-dot"></span><span class="nh-rt-pos-txt" id="nh-rt-position"><span>আপনার পজিশন: <b>—তম</b></span><span class="nh-rt-pos-total">মোট পরীক্ষার্থী <b>— জন</b></span></span></div>
-<div class="nh-res-note"><b>অনলাইন রেজাল্ট শিট</b><a href="https://nursehubbd.github.io/">https://nursehubbd.github.io/</a><span>এটি অনলাইন মডেল টেস্টের ফলাফল, প্রতিষ্ঠানের অফিসিয়াল ট্রান্সক্রিপ্ট নয়।</span></div>
 <div class="nh-res-foot"><span>NurseHub BD</span><span>Learn • Share • Grow</span></div>
 </div></div>
 <div class="p-3 md:p-4 pt-2">
@@ -4307,6 +4303,8 @@ function toggleExamVisibility(examId) {
             const positionBar = _posM
                 ? '<div class="posbar"><span class="posdot"></span><span>আপনার পজিশন: ' + _posM[1] + 'তম</span><span class="postotal">মোট পরীক্ষার্থী ' + _posM[2] + ' জন</span></div>'
                 : '';
+            const _scoreLen = String(_scoreNum).length;
+            const _scoreFont = _scoreLen <= 4 ? 44 : _scoreLen === 5 ? 38 : _scoreLen === 6 ? 33 : 29;
 
             const printWin = window.open('', '_blank');
             if (!printWin) {
@@ -4345,11 +4343,12 @@ function toggleExamVisibility(examId) {
                         .top { display: flex; align-items: center; gap: 34px; }
                         .seal { flex: none; position: relative; width: 176px; height: 176px; border-radius: 50%; background: #f0fdfa; border: 3px solid #0d9488; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
                         .seal::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid #99f6e4; border-radius: 50%; }
+                        .seal::after { content: ""; position: absolute; inset: 27px; border-radius: 50%; background: #f0fdfa; }
                         .seal-ring { position: absolute; inset: 15px; border-radius: 50%; background: conic-gradient(from -90deg, #0d9488 calc(var(--p,0)*1%), #e2e8f0 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }
-                        .seal .sl { position: relative; font-size: 13px; font-weight: 700; color: #64748b; }
-                        .seal .sn { position: relative; font-size: 44px; font-weight: 800; color: #06263d; line-height: 1.1; }
-                        .seal .st { position: relative; font-size: 17px; font-weight: 700; color: #64748b; }
-                        .seal .sp { position: relative; font-size: 17px; font-weight: 800; color: #0d9488; }
+                        .seal .sl { position: relative; z-index: 1; font-size: 13px; font-weight: 700; color: #64748b; }
+                        .seal .sn { position: relative; z-index: 1; font-size: ${_scoreFont}px; font-weight: 800; color: #06263d; line-height: 1.1; letter-spacing: -1px; white-space: nowrap; max-width: 122px; }
+                        .seal .st { position: relative; z-index: 1; font-size: 17px; font-weight: 700; color: #64748b; }
+                        .seal .sp { position: relative; z-index: 1; font-size: 17px; font-weight: 800; color: #0d9488; }
                         .info { flex: 1; min-width: 0; }
                         .irow { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
                         .ilbl { flex: none; width: 74px; font-size: 14px; font-weight: 700; color: #64748b; }
@@ -4366,10 +4365,6 @@ function toggleExamVisibility(examId) {
                         .posbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, #06263d, #084a5f); color: #fff; border-radius: 14px; padding: 16px 22px; margin-top: 22px; font-size: 18px; font-weight: 800; }
                         .posdot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
                         .postotal { margin-left: auto; color: #bfdbfe; font-size: 15.5px; font-weight: 700; }
-                        .note { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 14px; padding: 18px 22px; margin-top: 22px; }
-                        .note b { display: block; font-size: 16px; color: #06263d; margin-bottom: 6px; }
-                        .note .url { color: #0d9488; font-weight: 800; font-size: 15px; }
-                        .note .disc { display: block; color: #64748b; font-size: 13px; margin-top: 5px; }
                         .spacer { flex: 1; }
                         .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 26px; font-size: 14px; }
                         .footer .fb { font-weight: 800; color: #06263d; }
@@ -4402,11 +4397,6 @@ function toggleExamVisibility(examId) {
                                 ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#d97706;">${negDed}</span></div>` : ''}
                             </div>
                             ${positionBar}
-                            <div class="note">
-                                <b>অনলাইন রেজাল্ট শিট</b>
-                                <span class="url">https://nursehubbd.github.io/</span>
-                                <span class="disc">এটি অনলাইন মডেল টেস্টের ফলাফল, প্রতিষ্ঠানের অফিসিয়াল ট্রান্সক্রিপ্ট নয়।</span>
-                            </div>
                             <div class="spacer"></div>
                             <div class="footer"><span class="fb">NurseHub BD</span><span class="ft">Learn \u2022 Share \u2022 Grow</span></div>
                         </div>
