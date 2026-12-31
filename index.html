@@ -166,9 +166,28 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            body.print-single-card-only #live-exam-paper-wrapper {
+            /* Result-sheet download = main card only, tightly cropped:
+               everything else hidden, no container padding/margin. The
+               exact @page size is injected at print time from the measured
+               card (see downloadOnePageExamResultCard). */
+            body.print-single-card-only { padding: 0 !important; margin: 0 !important; }
+            body.print-single-card-only > div { padding: 0 !important; margin: 0 !important; max-width: none !important; }
+            body.print-single-card-only footer,
+            body.print-single-card-only .tab-content:not(#exam),
+            body.print-single-card-only #exam-registration,
+            body.print-single-card-only #exam-zone-list-wrap,
+            body.print-single-card-only #live-exam-paper-wrapper,
+            body.print-single-card-only #result-box > div:not(.nh-res-frame) {
                 display: none !important;
             }
+            body.print-single-card-only #exam,
+            body.print-single-card-only #active-exam-area {
+                display: block !important; margin: 0 !important; padding: 0 !important;
+            }
+            body.print-single-card-only #result-box {
+                margin: 0 !important; border: 0 !important; border-radius: 0 !important;
+            }
+            body.print-single-card-only .nh-res-frame { width: 100% !important; }
             /* Leaderboard is on-page only: never in PDF/print/download. */
             .nh-res-lb { display: none !important; }
             #result-box, .ncm-result-card {
@@ -2235,16 +2254,27 @@ box.value = `100001, 100002, 100003`;
                     <title>Official Marksheet - NurseHub BD</title>
                     <style>${(document.getElementById('nh-tailwind-prebuilt')||{}).textContent||''}</style>
                     <style>
-                        @page { size: A4 portrait; margin: 8mm; }
-                        body { background: #ffffff; margin: 0; padding: 10px; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                        .ncm-result-card { max-width: 100% !important; padding: 16px !important; border: 1px solid #cbd5e1 !important; box-shadow: none !important; page-break-inside: avoid !important; }
+                        @page { size: 190mm 150mm; margin: 0; }
+                        body { background: #ffffff; margin: 0; padding: 0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+                        .ncm-result-card { width: 190mm; max-width: 100% !important; margin: 0 !important; padding: 16px !important; border: 0 !important; box-shadow: none !important; page-break-inside: avoid !important; }
                     </style>
                 </head>
                 <body>
                     ${outBox.innerHTML}
                     <script>
+                        // Size the PDF page exactly to the card(s): no blank area.
                         window.onload = function() {
-                            setTimeout(function() { window.print(); }, 350);
+                            setTimeout(function() {
+                                var cards = document.querySelectorAll('.ncm-result-card');
+                                var w = 0, h = 0;
+                                cards.forEach(function(c) { w = Math.max(w, c.offsetWidth); h += c.offsetHeight; });
+                                if (w > 0 && h > 0) {
+                                    var st = document.createElement('style');
+                                    st.textContent = '@page { size: ' + (w * 25.4 / 96).toFixed(2) + 'mm ' + ((h + 2) * 25.4 / 96).toFixed(2) + 'mm; margin: 0; }';
+                                    document.head.appendChild(st);
+                                }
+                                setTimeout(function() { window.print(); }, 60);
+                            }, 350);
                         };
                     <\/script>
                 </body>
@@ -4419,10 +4449,29 @@ async function nhLoadExamVisibility() {
                 : '';
             const printWin = window.open('', '_blank');
             if (!printWin) {
-                // Fallback if popup blocked: hide questions via CSS class and print 1 page
+                // Fallback if popup blocked (e.g. Facebook in-app browser):
+                // print only the main result card, page sized exactly to it
+                // so there is no blank area below. Leaderboard is excluded
+                // from the measurement because print CSS hides it.
+                const _frame = document.querySelector('#result-box .nh-res-frame');
+                const _lb = document.getElementById('nh-top5-box');
+                const _lbDisp = _lb ? _lb.style.display : '';
+                if (_lb) _lb.style.display = 'none';
+                const _r = _frame ? _frame.getBoundingClientRect() : null;
+                if (_lb) _lb.style.display = _lbDisp;
+                let _pageStyle = null;
+                if (_r && _r.width > 0 && _r.height > 0) {
+                    _pageStyle = document.createElement('style');
+                    _pageStyle.id = 'nh-result-crop-page';
+                    _pageStyle.textContent = '@page { size: ' + Math.ceil(_r.width) + 'px ' + Math.ceil(_r.height + 2) + 'px; margin: 0; }';
+                    document.head.appendChild(_pageStyle);
+                }
                 document.body.classList.add('print-single-card-only');
                 window.print();
-                setTimeout(() => document.body.classList.remove('print-single-card-only'), 800);
+                setTimeout(() => {
+                    document.body.classList.remove('print-single-card-only');
+                    if (_pageStyle) _pageStyle.remove();
+                }, 1000);
                 return;
             }
 
@@ -4434,10 +4483,10 @@ async function nhLoadExamVisibility() {
                     <title>Result Card - ${name} - NurseHub BD</title>
                     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&display=optional" rel="stylesheet">
                     <style>
-                        @page { size: A4 portrait; margin: 10mm; }
+                        @page { size: 190mm 165mm; margin: 0; }
                         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
                         body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #ffffff; color: #0f172a; margin: 0; padding: 0; }
-                        .card { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; max-width: 720px; margin: 0 auto; page-break-inside: avoid; display: flex; flex-direction: column; min-height: 250mm; }
+                        .card { border: 0; overflow: hidden; width: 190mm; max-width: 100%; margin: 0; page-break-inside: avoid; display: flex; flex-direction: column; }
                         .header { background: linear-gradient(90deg, #06263d, #084a5f); color: #ffffff; padding: 20px 26px 16px; position: relative; }
                         .header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #0d9488, #2dd4bf); }
                         .hrow { display: flex; align-items: center; gap: 14px; }
@@ -4450,7 +4499,7 @@ async function nhLoadExamVisibility() {
                         .sub { font-size: 12px; color: #bfdbfe; margin: 1px 0 0; }
                         .badge { margin-left: auto; flex: none; background: #0d9488; color: #fff; padding: 6px 18px; border-radius: 999px; font-size: 14px; font-weight: 800; }
                         .exam-name { font-size: 15.5px; font-weight: 700; color: #e0f2fe; margin-top: 14px; line-height: 1.4; }
-                        .body { padding: 26px 30px 22px; display: flex; flex-direction: column; flex: 1; }
+                        .body { padding: 26px 30px 22px; display: flex; flex-direction: column; }
                         .top { display: flex; align-items: center; gap: 34px; }
                         .seal { flex: none; position: relative; width: 176px; height: 176px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; }
                         .seal::before { content: ""; position: absolute; inset: 24px; border: 1.5px solid #99f6e4; border-radius: 50%; background: #f0fdfa; }
@@ -4472,8 +4521,7 @@ async function nhLoadExamVisibility() {
                         .posbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, #06263d, #084a5f); color: #fff; border-radius: 14px; padding: 16px 22px; margin-top: 22px; font-size: 18px; font-weight: 800; }
                         .posdot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
                         .postotal { margin-left: auto; color: #bfdbfe; font-size: 15.5px; font-weight: 700; }
-                        .spacer { flex: 1; }
-                        .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 26px; font-size: 14px; }
+                        .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 22px; font-size: 14px; }
                         .footer .fb { font-weight: 800; color: #06263d; }
                         .footer .ft { font-weight: 800; color: #0d9488; }
                     </style>
@@ -4504,13 +4552,29 @@ async function nhLoadExamVisibility() {
                                 ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#d97706;">${negDed}</span></div>` : ''}
                             </div>
                             ${positionBar}
-                            <div class="spacer"></div>
                             <div class="footer"><span class="fb">NurseHub BD</span><span class="ft">Learn \u2022 Share \u2022 Grow</span></div>
                         </div>
                     </div>
                     <script>
+                        // Size the PDF page exactly to the card: no blank area.
                         window.onload = function() {
-                            setTimeout(function() { window.print(); }, 300);
+                            var done = false;
+                            var go = function() {
+                                if (done) return; done = true;
+                                var c = document.querySelector('.card');
+                                if (c && c.offsetWidth > 0 && c.offsetHeight > 0) {
+                                    var st = document.createElement('style');
+                                    st.textContent = '@page { size: ' + (c.offsetWidth * 25.4 / 96).toFixed(2) + 'mm ' + ((c.offsetHeight + 2) * 25.4 / 96).toFixed(2) + 'mm; margin: 0; }';
+                                    document.head.appendChild(st);
+                                }
+                                setTimeout(function() { window.print(); }, 60);
+                            };
+                            if (document.fonts && document.fonts.ready) {
+                                document.fonts.ready.then(function() { setTimeout(go, 120); });
+                                setTimeout(go, 1500);
+                            } else {
+                                setTimeout(go, 300);
+                            }
                         };
                     <\/script>
                 </body>
