@@ -2846,7 +2846,15 @@ function saveWebhookUrl() {
         localStorage.setItem('nurseHubCustomTools_v1', JSON.stringify(customTools));
 
         function nhExamQCount(exam) { if (!exam) return 0; return Number(exam.qCount) || (Array.isArray(exam.questions) ? exam.questions.length : 0); }
+        // Admin-deleted exam ids (tombstones). Without this, the defaultExams
+        // merge below re-adds any deleted built-in exam on every refresh.
+        var nhDeletedExamIds = [];
+        try { var _nhDel = JSON.parse(localStorage.getItem('nurseHubDeletedExams_v1')); if (Array.isArray(_nhDel)) nhDeletedExamIds = _nhDel.filter(function(id){ return typeof id === 'string' && id; }); } catch (e) { nhDeletedExamIds = []; }
+        function nhSaveDeletedExamIds() { try { localStorage.setItem('nurseHubDeletedExams_v1', JSON.stringify(nhDeletedExamIds)); } catch (e) {} }
+        function nhMarkExamDeleted(examId) { if (examId && nhDeletedExamIds.indexOf(examId) === -1) { nhDeletedExamIds.push(examId); nhSaveDeletedExamIds(); } }
+        function nhUnmarkExamDeleted(examId) { var i = nhDeletedExamIds.indexOf(examId); if (i !== -1) { nhDeletedExamIds.splice(i, 1); nhSaveDeletedExamIds(); } }
         var publishedExams = JSON.parse(localStorage.getItem('nurseHubPublishedExams_v7')) || [...defaultExams];
+        publishedExams = publishedExams.filter(function(e){ return e && nhDeletedExamIds.indexOf(e.id) === -1; });
 publishedExams = publishedExams.map(function(exam) {
     if (!exam || !exam.title) return exam;
     if (!Array.isArray(exam.questions)) exam.questions = [];
@@ -2857,7 +2865,7 @@ publishedExams = publishedExams.map(function(exam) {
     return exam;
 });
 publishedExams=publishedExams.filter(function(e){return e&&!/^exam_supp2026_d33[1-5]$/.test(e.id);});
-defaultExams.forEach(function(d){ var ex=publishedExams.find(function(e){return e.id===d.id;}); if(!ex) publishedExams.push(Object.assign({},d)); else if(d.nameCollegeOnly){ ex.nameCollegeOnly=true; ex.title=d.title; ex.cat=d.cat; ex.duration=d.duration; ex.qCount=d.qCount; ex.topicName=d.topicName; } });
+defaultExams.forEach(function(d){ if(nhDeletedExamIds.indexOf(d.id)!==-1) return; var ex=publishedExams.find(function(e){return e.id===d.id;}); if(!ex) publishedExams.push(Object.assign({},d)); else if(d.nameCollegeOnly){ ex.nameCollegeOnly=true; ex.title=d.title; ex.cat=d.cat; ex.duration=d.duration; ex.qCount=d.qCount; ex.topicName=d.topicName; } });
 publishedExams = publishedExams.map(function(e,i){return {e:e,i:i};}).sort(function(a,b){ var ra=defaultExams.findIndex(function(d){return d.id===a.e.id;}), rb=defaultExams.findIndex(function(d){return d.id===b.e.id;}); if(rb!==ra) return rb-ra; var da=Date.parse(a.e.createdAt)||0, db=Date.parse(b.e.createdAt)||0; return db!==da ? db-da : b.i-a.i; }).map(function(x){return x.e;});
 localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
         var coreVisibility = JSON.parse(localStorage.getItem('nurseHubCoreVisibility_v1')) || { ...defaultCoreVisibility };
@@ -4963,6 +4971,7 @@ function toggleAdmissionFields() {
     questions: questions
 };
 
+    nhUnmarkExamDeleted(newExam.id);
     publishedExams.unshift(newExam);
     localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
 
@@ -4979,6 +4988,7 @@ function toggleAdmissionFields() {
             if (!window.isAdminLoggedIn) return;
             if (!confirm("আপনি কি নিশ্চিতভাবে এই পরীক্ষাটি হোমপেজ থেকে ডিলিট করতে চান?")) return;
             if (editingExamId === examId) cancelExamEditMode();
+            nhMarkExamDeleted(examId);
             publishedExams = publishedExams.filter(e => e.id !== examId);
             localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams));
             updateAdminUI();
