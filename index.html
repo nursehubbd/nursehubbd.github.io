@@ -83,7 +83,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
             content-visibility: auto;
             contain-intrinsic-size: 140px;
         }
-        #admin-exam-list > div { content-visibility: auto; contain-intrinsic-size: 52px; }
+        #admin-exam-list > div { content-visibility: visible; }
 
         /* Admin Saved Exams — compact playlist rows */
         .nh-playlist{display:flex;flex-direction:column;gap:6px}
@@ -256,7 +256,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-a-badge{background:#16a34a;color:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1.5}
 .nh-a-badge.bad{background:#dc2626}
 .nh-a-row.neutral{background:transparent;color:#0f172a}
-.nh-a-badge.neutral{background:#e2e8f0;color:#334155}
+.nh-a-badge.neutral{background:transparent;color:#334155}
 .nh-a-mark.neutral{color:#111827}
 .nh-a-unans{display:block;margin:4px 0 0;color:#b45309;font-size:12px;font-weight:700;line-height:1.5}
 .nh-a-exp{margin-top:14px;padding-left:12px;border-left:4px solid #0d9488;color:#52657a;font-size:13.5px;line-height:1.65;text-align:left}
@@ -693,6 +693,7 @@ Start Exam ➡️
 <div class="bg-slate-50 p-2 rounded-xl border"><p class="text-[10px] leading-tight text-slate-500">মোট প্রশ্ন</p><p class="text-lg font-extrabold leading-tight text-slate-800 font-en" id="res-total">0</p></div>
 <div class="bg-emerald-50 p-2 rounded-xl border border-emerald-200"><p class="text-[10px] leading-tight text-emerald-700">সঠিক পয়েন্ট</p><p class="text-lg font-extrabold leading-tight text-emerald-700 font-en" id="res-correct">0</p></div>
 <div class="bg-rose-50 p-2 rounded-xl border border-rose-200"><p class="text-[10px] leading-tight text-rose-700">ভুল উত্তর</p><p class="text-lg font-extrabold leading-tight text-rose-700 font-en" id="res-wrong">0</p></div>
+<div class="bg-slate-100 p-2 rounded-xl border border-slate-300"><p class="text-[10px] leading-tight text-slate-600">উত্তর দেননি</p><p class="text-lg font-extrabold leading-tight text-slate-700 font-en" id="res-unans">0</p></div>
 <div class="bg-amber-50 p-2 rounded-xl border border-amber-200" id="res-neg-box"><p class="text-[10px] leading-tight text-amber-800">নেগেটিভ কর্তন</p><p class="text-lg font-extrabold leading-tight text-amber-800 font-en" id="res-neg">0</p></div>
 </div>
 <div id="nh-attempt-notice" class="hidden mb-3 p-2 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 text-sm font-bold text-center"></div>
@@ -2232,7 +2233,7 @@ box.value = `100001, 100002, 100003`;
         }
 
         // 1. Instant 0ms Navigation Controller (Super-Fast Tab Switching)
-        function showTab(tabId,opts) { if(tabId==='admin' && typeof renderAdminSavedExams==='function'){ setTimeout(renderAdminSavedExams,0); }
+        function showTab(tabId,opts) { if(tabId==='admin' && typeof renderAdminSavedExams==='function'){ renderAdminSavedExams(); }
             const tabs = document.querySelectorAll('.tab-content');
             for (let i = 0; i < tabs.length; i++) tabs[i].classList.add('hidden');
 
@@ -3331,7 +3332,7 @@ function toggleExamVisibility(examId) {
             const box = document.getElementById('res-neg-box');
             const grid = document.getElementById('res-stat-grid');
             if (box) box.style.display = show ? '' : 'none';
-            if (grid) { grid.classList.toggle('grid-cols-4', !!show); grid.classList.toggle('grid-cols-3', !show); }
+            if (grid) { grid.style.gridTemplateColumns = 'repeat(' + (show ? 5 : 4) + ',minmax(0,1fr))'; }
         }
 
         function nhQuestionFlags(item) {
@@ -3350,6 +3351,25 @@ function toggleExamVisibility(examId) {
             const unans = item.student === null || item.student === undefined || item.student === '';
             const wrong = !unans && Number(item.student) !== Number(item.correct);
             return { wrong, unans, status: wrong ? 'bad' : unans ? 'unans' : 'ok' };
+        }
+        function nhFmtPercent(v) { const n = Number(v) || 0; return (Math.round(n * 10) / 10).toString().replace(/\.0$/, ''); }
+        function nhResultStats(answers) {
+            let correctPts = 0, wrong = 0, unans = 0;
+            (answers || []).forEach(item => {
+                const isTF = item.type === 'tf' || Array.isArray(item.correct);
+                const f = nhQuestionFlags(item);
+                if (f.wrong) wrong++; else if (f.unans) unans++;
+                if (isTF) {
+                    const n = (item.options || []).length || 5;
+                    (item.options || []).forEach((_, oi) => {
+                        const sv = Array.isArray(item.student) ? item.student[oi] : null;
+                        const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
+                        const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
+                        if (sTxt !== null && sTxt === cTxt) correctPts += 1 / n;
+                    });
+                } else if (item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === Number(item.correct)) correctPts += 1;
+            });
+            return { correctPts, wrong, unans };
         }
         function nhReviewItems() {
             const review = document.getElementById('nh-answer-review');
@@ -3507,8 +3527,10 @@ function toggleExamVisibility(examId) {
                         }
                         const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
                         const isCor = Number(item.correct) === oi;
-                        const state = isCor ? 'ok' : isSel ? 'bad' : '';
-                        return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${mark(state)}</div>`;
+                        const answered = item.student !== null && item.student !== undefined && item.student !== '';
+                        const state = !answered ? (isCor ? 'neutral' : '') : isCor ? 'ok' : isSel ? 'bad' : '';
+                        const mk = state === 'neutral' ? '<span class="nh-a-mark neutral">\u2713</span>' : mark(state);
+                        return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${mk}</div>`;
                     }).join('') + '</div>';
                 }
                 const _unans = isTF
@@ -3537,8 +3559,18 @@ function toggleExamVisibility(examId) {
             examSubmitted = true;
             clearInterval(examTimerInterval);
             const total = Number(snapshot.total) || (snapshot.answers ? snapshot.answers.length : 0);
-            const score = Number(snapshot.score) || 0;
-            const percent = snapshot.percent != null ? Number(snapshot.percent) : (total ? Math.round(score / total * 100) : 0);
+            let score = Number(snapshot.score) || 0;
+            let _stats = null;
+            if (snapshot.answers && snapshot.answers.length && snapshot.answers.every(a => a.correct !== null && a.correct !== undefined && a.correct !== '')) {
+                _stats = nhResultStats(snapshot.answers);
+                snapshot.correct = Number(_stats.correctPts.toFixed(2));
+                snapshot.wrong = _stats.wrong;
+                snapshot.unanswered = _stats.unans;
+                score = Math.max(0, _stats.correctPts - (Number(snapshot.negative) || 0));
+                snapshot.score = Number(score.toFixed(2));
+            }
+            const percent = total ? score / total * 100 : 0;
+            snapshot.percent = Number(percent.toFixed(1));
             document.getElementById('exam-registration').classList.add('hidden');
             document.getElementById('active-exam-area').classList.remove('hidden');var _zl=document.getElementById('exam-zone-list-wrap');if(_zl)_zl.style.display='none';
             document.getElementById('live-exam-paper-wrapper').classList.add('hidden');
@@ -3554,16 +3586,17 @@ function toggleExamVisibility(examId) {
             document.getElementById('res-std-course').innerText = snapshot.course || '-';
             document.getElementById('res-time-taken').innerText = snapshot.timeTaken || snapshot.date || '-';
             const statusEl = document.getElementById('res-status');
-            statusEl.innerText = percent >= 60 ? `PASSED (${percent}%)` : `NEEDS REVIEW (${percent}%)`;
+            statusEl.innerText = percent >= 60 ? `PASSED (${nhFmtPercent(percent)}%)` : `NEEDS REVIEW (${nhFmtPercent(percent)}%)`;
             statusEl.className = percent >= 60 ? 'font-bold text-emerald-700 font-en' : 'font-bold text-rose-600 font-en';
             document.getElementById('res-total').innerText = total;
             document.getElementById('res-correct').innerText = snapshot.correct != null ? Number(snapshot.correct).toFixed(2) : score.toFixed(2);
             document.getElementById('res-wrong').innerText = snapshot.wrong != null ? snapshot.wrong : '-';
-            document.getElementById('res-neg').innerText = snapshot.negative != null ? '-' + Number(snapshot.negative).toFixed(2) : '-';
+            document.getElementById('res-unans').innerText = snapshot.unanswered != null ? snapshot.unanswered : '-';
+            document.getElementById('res-neg').innerText = snapshot.negative != null ? (Number(snapshot.negative) > 0 ? '-' + Number(snapshot.negative).toFixed(2) : '0.00') : '-';
             { const _ex=(typeof publishedExams!=='undefined'&&publishedExams.find(function(e){return e.id===snapshot.examId;})); nhToggleNegBox((_ex&&parseFloat(_ex.negMark)>0)||Number(snapshot.negative)>0); }
             document.getElementById('score-text').innerText = `প্রাপ্ত নম্বর: ${score.toFixed(2)} / ${total}`;
-            const pb = document.getElementById('res-progress-bar'); if (pb) pb.style.width = percent + '%';
-            const gl = document.getElementById('res-grade-line'); if (gl) gl.innerText = 'Score: ' + percent + '% • ' + (percent >= 80 ? 'Excellent' : percent >= 60 ? 'Good' : percent >= 40 ? 'Keep Practising' : 'Needs More Practice');
+            const pb = document.getElementById('res-progress-bar'); if (pb) pb.style.width = Math.min(100, percent) + '%';
+            const gl = document.getElementById('res-grade-line'); if (gl) gl.innerText = 'Score: ' + nhFmtPercent(percent) + '% • ' + (percent >= 80 ? 'Excellent' : percent >= 60 ? 'Good' : percent >= 40 ? 'Keep Practising' : 'Needs More Practice');
             nhRenderAnswerReview(snapshot);
             window.scrollTo(0, 0);
         }
@@ -3726,7 +3759,12 @@ function toggleExamVisibility(examId) {
 
         // O(1) Instant Answer Counter (Zero Lag even on 100+ Questions)
         function markQuestionAnsweredFast(qIndex) {
-            window._nhAnsweredQuestionSet.add(qIndex);
+            const _item = activeQuestions[qIndex];
+            const _isTF = _item && (_item.type === 'tf' || Array.isArray(_item.tfAns));
+            if (_isTF) {
+                const _all = (_item.options || []).every((_, si) => document.querySelector(`input[name="q${qIndex}_s${si}"]:checked`));
+                if (_all) window._nhAnsweredQuestionSet.add(qIndex); else window._nhAnsweredQuestionSet.delete(qIndex);
+            } else window._nhAnsweredQuestionSet.add(qIndex);
             const statusEl = document.getElementById('answered-status');
             if (statusEl) {
                 statusEl.innerText = 'উত্তর: ' + window._nhAnsweredQuestionSet.size + '/' + activeQuestions.length;
@@ -3865,6 +3903,7 @@ function toggleExamVisibility(examId) {
 
             let rawEarnedPoints = 0;
             let wrongCountDisplay = 0;
+            let unansweredCountDisplay = 0;
             let totalNegDeduction = 0;
 
             activeQuestions.forEach((item, qIndex) => {
@@ -3930,9 +3969,9 @@ function toggleExamVisibility(examId) {
                         const _qt = qBlock.querySelector('p');
                         if (_qt) _qt.after(_u); else qBlock.prepend(_u);
                     }
-                    if (qWrongStems > 0) wrongCountDisplay++;
+                    if (qWrongStems > 0) wrongCountDisplay++; else if (qHasUnanswered) unansweredCountDisplay++;
                     expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
-                    expBox.className = "nh-a-exp";
+                    expBox.className = item.exp ? "nh-a-exp" : "hidden";
                 } else {
                     const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
                     document.querySelectorAll(`input[name="q${qIndex}"]`).forEach((inp, oIndex) => {
@@ -3942,7 +3981,7 @@ function toggleExamVisibility(examId) {
                         if (!lbl) return;
                         const isSel = selected && inp === selected;
                         const isCor = parseInt(inp.value) === item.ans;
-                        const state = isCor ? 'ok' : isSel ? 'bad' : '';
+                        const state = !selected ? (isCor ? 'neutral' : '') : isCor ? 'ok' : isSel ? 'bad' : '';
                         if (lbl.parentElement) lbl.parentElement.className = 'nh-a-opts';
                         lbl.className = 'nh-a-row ' + state;
                         lbl.style.cssText = '';
@@ -3958,7 +3997,7 @@ function toggleExamVisibility(examId) {
                         if (state && !lbl.querySelector('.nh-a-mark')) {
                             const tag = document.createElement('span');
                             tag.className = 'nh-a-mark ' + state;
-                            tag.textContent = isCor ? '✓' : '✗';
+                            tag.textContent = state === 'bad' ? '✗' : '✓';
                             lbl.appendChild(tag);
                         }
                     });
@@ -3967,16 +4006,17 @@ function toggleExamVisibility(examId) {
                         if (parseInt(selected.value) === item.ans) {
                             rawEarnedPoints += 1;
                             expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
-                            expBox.className = "nh-a-exp";
+                            expBox.className = item.exp ? "nh-a-exp" : "hidden";
                         } else {
                             wrongCountDisplay++;
                             totalNegDeduction += activeExamNegMark;
                             expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
-                            expBox.className = "nh-a-exp";
+                            expBox.className = item.exp ? "nh-a-exp" : "hidden";
                         }
                     } else {
+                        unansweredCountDisplay++;
                         expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
-                        expBox.className = "nh-a-exp";
+                        expBox.className = item.exp ? "nh-a-exp" : "hidden";
                         if (qBlock && !qBlock.querySelector('.nh-a-unans')) {
                             const _u = document.createElement('span');
                             _u.className = 'nh-a-unans';
@@ -3989,7 +4029,7 @@ function toggleExamVisibility(examId) {
             });
 
             let finalScore = Math.max(0, rawEarnedPoints - totalNegDeduction);
-            let percentage = Math.round((finalScore / activeQuestions.length) * 100);
+            let percentage = activeQuestions.length ? finalScore / activeQuestions.length * 100 : 0;
 
             document.getElementById('res-exam-title-banner').innerText = `${activeExamTitle} (${activeExamCat})`;
             document.getElementById('res-std-name').innerText = candidateInfo.name;
@@ -4000,21 +4040,22 @@ function toggleExamVisibility(examId) {
 
             const statusEl = document.getElementById('res-status');
             if (percentage >= 60) {
-                statusEl.innerText = `PASSED (${percentage}%)`;
+                statusEl.innerText = `PASSED (${nhFmtPercent(percentage)}%)`;
                 statusEl.className = "font-bold text-emerald-700 font-en";
             } else {
-                statusEl.innerText = `NEEDS REVIEW (${percentage}%)`;
+                statusEl.innerText = `NEEDS REVIEW (${nhFmtPercent(percentage)}%)`;
                 statusEl.className = "font-bold text-rose-600 font-en";
             }
 
             document.getElementById('res-total').innerText = activeQuestions.length;
             document.getElementById('res-correct').innerText = rawEarnedPoints.toFixed(2);
             document.getElementById('res-wrong').innerText = wrongCountDisplay;
-            document.getElementById('res-neg').innerText = `-${totalNegDeduction.toFixed(2)}`;
+            document.getElementById('res-unans').innerText = unansweredCountDisplay;
+            document.getElementById('res-neg').innerText = totalNegDeduction > 0 ? `-${totalNegDeduction.toFixed(2)}` : '0.00';
             nhToggleNegBox(activeExamNegMark > 0);
             document.getElementById('score-text').innerText = `প্রাপ্ত নম্বর: ${finalScore.toFixed(2)} / ${activeQuestions.length}`;
-            const _pb=document.getElementById('res-progress-bar'); if(_pb) _pb.style.width=percentage+'%';
-            const _gl=document.getElementById('res-grade-line'); if(_gl) _gl.innerText='Score: '+percentage+'% • '+(percentage>=80?'Excellent':percentage>=60?'Good':percentage>=40?'Keep Practising':'Needs More Practice');
+            const _pb=document.getElementById('res-progress-bar'); if(_pb) _pb.style.width=Math.min(100,percentage)+'%';
+            const _gl=document.getElementById('res-grade-line'); if(_gl) _gl.innerText='Score: '+nhFmtPercent(percentage)+'% • '+(percentage>=80?'Excellent':percentage>=60?'Good':percentage>=40?'Keep Practising':'Needs More Practice');
 
             document.getElementById('top-submit-btn').classList.add('hidden');
             document.getElementById('bottom-submit-area').classList.add('hidden');
@@ -4027,8 +4068,8 @@ function toggleExamVisibility(examId) {
                 examTitle: `${activeExamTitle} (${activeExamCat})`,
                 name: candidateInfo.name, session: candidateInfo.session, course: candidateInfo.course,
                 score: Number(finalScore.toFixed(2)), total: activeQuestions.length,
-                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay,
-                negative: Number(totalNegDeduction.toFixed(2)), percent: percentage,
+                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay, unanswered: unansweredCountDisplay,
+                negative: Number(totalNegDeduction.toFixed(2)), percent: Number(percentage.toFixed(1)),
                 timeTaken: formattedTimeTaken, date: new Date().toLocaleString('en-BD'),
                 answers: activeQuestions.map((item, qIndex) => {
                     const isTF = item.type === 'tf' || Array.isArray(item.tfAns);
@@ -4076,6 +4117,8 @@ function toggleExamVisibility(examId) {
             const totalQs = sanitizeInput(document.getElementById('res-total')?.innerText || '0');
             const correctPts = sanitizeInput(document.getElementById('res-correct')?.innerText || '0');
             const wrongAns = sanitizeInput(document.getElementById('res-wrong')?.innerText || '0');
+            const unansAns = sanitizeInput(document.getElementById('res-unans')?.innerText || '0');
+            const _showNeg = document.getElementById('res-neg-box')?.style.display !== 'none';
             const negDed = sanitizeInput(document.getElementById('res-neg')?.innerText || '0');
             const issueDate = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
@@ -4138,7 +4181,7 @@ function toggleExamVisibility(examId) {
                         .info-table td { padding: 9px 12px; border: 1px solid #cbd5e1; }
                         .info-table td.lbl { background: #f8fafc; color: #475569; font-weight: 600; width: 32%; }
                         .info-table td.val { font-weight: 700; color: #0f172a; }
-                        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center; margin-bottom: 20px; }
+                        .stats-grid { display: grid; grid-template-columns: repeat(${_showNeg ? 5 : 4}, 1fr); gap: 10px; text-align: center; margin-bottom: 20px; }
                         .stat-box { padding: 12px 8px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #f8fafc; }
                         .stat-box .st-title { font-size: 11px; color: #64748b; font-weight: 600; display: block; margin-bottom: 4px; }
                         .stat-box .st-num { font-size: 19px; font-weight: 800; }
@@ -4172,10 +4215,11 @@ function toggleExamVisibility(examId) {
                                     <span class="st-title" style="color:#be123c;">ভুল উত্তর (Wrong)</span>
                                     <span class="st-num" style="color:#be123c;">${wrongAns}</span>
                                 </div>
-                                <div class="stat-box" style="background:#fffbeb;border-color:#fde68a;">
-                                    <span class="st-title" style="color:#b45309;">নেগেটিভ কর্তন (Neg)</span>
-                                    <span class="st-num" style="color:#b45309;">${negDed}</span>
+                                <div class="stat-box" style="background:#f1f5f9;border-color:#cbd5e1;">
+                                    <span class="st-title" style="color:#475569;">উত্তর দেননি (Unanswered)</span>
+                                    <span class="st-num" style="color:#334155;">${unansAns}</span>
                                 </div>
+                                ${_showNeg ? `<div class="stat-box" style="background:#fffbeb;border-color:#fde68a;"><span class="st-title" style="color:#b45309;">নেগেটিভ কর্তন (Neg)</span><span class="st-num" style="color:#b45309;">${negDed}</span></div>` : ''}
                             </div>
 
                             <div class="footer">
@@ -4246,9 +4290,10 @@ function toggleExamVisibility(examId) {
                     }
                     const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
                     const isCor = Number(item.correct) === oi;
-                    const state = isCor ? 'ok' : isSel ? 'bad' : '';
+                    const answered = item.student !== null && item.student !== undefined && item.student !== '';
+                    const state = !answered ? (isCor ? 'neutral' : '') : isCor ? 'ok' : isSel ? 'bad' : '';
                     const right = state
-                        ? `<span class="nh-a-mark ${state}">${isCor ? '✓' : '✗'}</span>` : '';
+                        ? `<span class="nh-a-mark ${state}">${state === 'bad' ? '✗' : '✓'}</span>` : '';
                     return `<div class="nh-a-row ${state}">${letterEl(letter)}<span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                 }).join('');
                 const _unans = isTF
@@ -4303,7 +4348,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 .nh-a-right { flex:none; margin-left:auto; display:inline-flex; align-items:center; gap:9px; white-space:nowrap; }
 .nh-a-tf { font-size:13.5px; font-weight:900; } .nh-a-tf.ok { color:#15803d; } .nh-a-tf.bad { color:#dc2626; }
 .nh-a-badge { background:#16a34a; color:#fff; border-radius:6px; padding:3px 9px; font-size:11.5px; font-weight:800; white-space:nowrap; line-height:1.5; }
-.nh-a-badge.bad { background:#dc2626; } .nh-a-row.neutral { background:transparent; color:#0f172a; } .nh-a-badge.neutral { background:#e2e8f0; color:#334155; } .nh-a-mark.neutral { color:#111827; }
+.nh-a-badge.bad { background:#dc2626; } .nh-a-row.neutral { background:transparent; color:#0f172a; } .nh-a-badge.neutral { background:transparent; color:#334155; } .nh-a-mark.neutral { color:#111827; }
 .nh-a-unans { display:block; margin:-4px 0 6px; color:#b45309; font-size:11.5px; font-weight:700; line-height:1.5; }
 .nh-a-exp { margin-top:13px; padding-left:12px; border-left:4px solid #0d9488; color:#52657a; font-size:13px; line-height:1.65; }
 .nh-a-exp b { display:block; color:#0f766e; margin-bottom:2px; }
@@ -4314,7 +4359,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 <div class="exam">${nhEsc(snap.examTitle || snap.title || '')}</div>
 <div class="meta">${nhEsc(snap.name || '')}${snap.session ? ' • ' + nhEsc(snap.session) : ''}${scoreLine ? ' • ' + nhEsc(scoreLine) : ''} • মোট ${snap.answers.length}টি প্রশ্ন</div>
 </div>
-<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">লাল ✗</span> = ভুল টিক</div>
+<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">লাল ✗</span> = ভুল উত্তর &nbsp;·&nbsp; Background ✓/T/F = উত্তর দেননি, সঠিক উত্তর দেখানো হয়েছে</div>
 ${qsHtml}
 <p class="foot">মোট ${snap.answers.length}টি প্রশ্নের সম্পূর্ণ উত্তরপত্র • NurseHub BD • Learn • Share • Grow</p>
 <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
@@ -4504,13 +4549,17 @@ function updateAdminUI() {
         return;
     }
 
+    const _badge = document.getElementById('total-exams-badge');
+    if (_badge) _badge.innerText = `Saved Exams: ${publishedExams.length}`;
+    const _openCats = new Set(Array.from(listEl.querySelectorAll('.nh-folder.open .nh-folder-name')).map(el => el.textContent.trim()));
     const _catOrder = ['Academic','Licensing','BPSC','Admission Test'];
     const _cats = [...new Set(publishedExams.map(e => e.cat || 'Other'))]
         .sort((a,b) => ((_catOrder.indexOf(a)<0?99:_catOrder.indexOf(a)) - (_catOrder.indexOf(b)<0?99:_catOrder.indexOf(b))));
     let _html = '';
-    _cats.forEach((cat) => {
+    _cats.forEach((cat, _ci) => {
         const _inCat = publishedExams.filter(e => (e.cat || 'Other') === cat);
-        _html += `<div class="nh-folder"><button type="button" class="nh-folder-head" aria-expanded="false" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">📁</span><span class="nh-folder-name">${nhEscSaved(cat)}</span><span class="nh-folder-count">${_inCat.length} exam${_inCat.length===1?'':'s'}</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">`;
+        const _open = _openCats.size ? _openCats.has(cat) : _ci === 0;
+        _html += `<div class="nh-folder${_open ? ' open' : ''}"><button type="button" class="nh-folder-head" aria-expanded="${_open}" onclick="nhToggleExamFolder(this)"><span class="nh-folder-icon">${_open ? '📂' : '📁'}</span><span class="nh-folder-name">${nhEscSaved(cat)}</span><span class="nh-folder-count">${_inCat.length} exam${_inCat.length===1?'':'s'}</span><span class="nh-folder-chev">▶</span></button><div class="nh-folder-body">`;
         _inCat.forEach((ex) => {
         const negVal = parseFloat(ex.negMark) || 0;
         const isEditingThis = editingExamId === ex.id;
@@ -4946,7 +4995,10 @@ function toggleAdmissionFields() {
             }
 
             if (sortMode === 'merit') {
+                const _pct = (it) => { const p = String(it.score || '').split('/'); const t = parseFloat(p[1]) || 0; return t > 0 ? (parseFloat(p[0]) || 0) / t : 0; };
                 indexedList.sort((a, b) => {
+                    const pDiff = _pct(b.item) - _pct(a.item);
+                    if (Math.abs(pDiff) > 1e-9) return pDiff;
                     const sDiff = parseNumericScore(b.item.score) - parseNumericScore(a.item.score);
                     if (sDiff !== 0) return sDiff;
                     return parseSecondsFromTime(a.item.timeTaken) - parseSecondsFromTime(b.item.timeTaken);
