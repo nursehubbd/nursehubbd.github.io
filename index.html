@@ -166,28 +166,6 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
             }
-            /* Result-sheet download = main card only, tightly cropped:
-               everything else hidden, no container padding/margin. The
-               exact @page size is injected at print time from the measured
-               card (see downloadOnePageExamResultCard). */
-            body.print-single-card-only { padding: 0 !important; margin: 0 !important; }
-            body.print-single-card-only > div { padding: 0 !important; margin: 0 !important; max-width: none !important; }
-            body.print-single-card-only footer,
-            body.print-single-card-only .tab-content:not(#exam),
-            body.print-single-card-only #exam-registration,
-            body.print-single-card-only #exam-zone-list-wrap,
-            body.print-single-card-only #live-exam-paper-wrapper,
-            body.print-single-card-only #result-box > div:not(.nh-res-frame) {
-                display: none !important;
-            }
-            body.print-single-card-only #exam,
-            body.print-single-card-only #active-exam-area {
-                display: block !important; margin: 0 !important; padding: 0 !important;
-            }
-            body.print-single-card-only #result-box {
-                margin: 0 !important; border: 0 !important; border-radius: 0 !important;
-            }
-            body.print-single-card-only .nh-res-frame { width: 100% !important; }
             /* Leaderboard is on-page only: never in PDF/print/download. */
             .nh-res-lb { display: none !important; }
             #result-box, .ncm-result-card {
@@ -4401,190 +4379,346 @@ async function nhLoadExamVisibility() {
             window.scrollTo(0, 0);
         }
 
-        // ================= 1-PAGE OFFICIAL MARKSHEET / RESULT CARD DOWNLOADER FOR STUDENTS =================
-        function downloadOnePageExamResultCard() {
-            const name = sanitizeInput(document.getElementById('res-std-name')?.innerText || candidateInfo.name || '-');
-            const session = sanitizeInput((document.getElementById('res-std-session')?.textContent || '').trim() || candidateInfo.session || '-');
-            const course = sanitizeInput((document.getElementById('res-std-course')?.textContent || '').trim() || candidateInfo.course || '-');
-            const examBanner = sanitizeInput(document.getElementById('res-exam-title-banner')?.dataset.full || document.getElementById('res-exam-title-banner')?.innerText || activeExamTitle || 'Online Model Test');
-            const _scoreOnly = sanitizeInput(document.getElementById('score-text')?.innerText || '');
-            const timeTaken = sanitizeInput(document.getElementById('res-time-taken')?.innerText || '-');
-            const statusText = sanitizeInput(String(document.getElementById('res-status')?.innerText || '-').replace(/^Status:\s*/, ''));
-            const totalQs = sanitizeInput(document.getElementById('res-total')?.innerText || '0');
-            const correctPts = sanitizeInput(document.getElementById('res-correct')?.innerText || '0');
-            const wrongAns = sanitizeInput(document.getElementById('res-wrong')?.innerText || '0');
-            const unansAns = sanitizeInput(document.getElementById('res-unans')?.innerText || '0');
-            const _showNeg = document.getElementById('res-neg-box')?.style.display !== 'none';
-            const negDed = sanitizeInput(document.getElementById('res-neg')?.innerText || '0');
-            const issueDate = new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+        // ================= RESULT SHEET = HIGH-QUALITY PHOTO (PNG) =================
+        // Main card only: header, seal %, info, stat tiles, position bar,
+        // footer. No Leaderboard, no buttons, no review, no blank page.
+        // Drawn on canvas at 3240px wide so the photo stays sharp.
+        async function downloadOnePageExamResultCard() {
+            if (window._nhResultPngBusy) return;
+            window._nhResultPngBusy = true;
+            const _btn = document.querySelector('button[onclick="downloadOnePageExamResultCard()"]');
+            const _btnHtml = _btn ? _btn.innerHTML : '';
+            if (_btn) { _btn.disabled = true; _btn.innerHTML = '<span>তৈরি হচ্ছে…</span>'; }
+            try {
+                const _txt = (id) => String(document.getElementById(id)?.innerText || '').replace(/\s+/g, ' ').trim();
+                const name = _txt('res-std-name') || candidateInfo.name || '-';
+                const collegeLbl = _txt('res-college-label') || 'কলেজ';
+                const collegeVal = _txt('res-college-name') || '-';
+                const examBanner = String(document.getElementById('res-exam-title-banner')?.dataset.full || _txt('res-exam-title-banner') || activeExamTitle || 'Online Model Test').replace(/\s+/g, ' ').trim();
+                const timeTaken = _txt('res-time-taken') || '-';
+                const statusText = (_txt('res-status') || '-').replace(/^Status:\s*/, '');
+                const totalQs = _txt('res-total') || '0';
+                const correctPts = _txt('res-correct') || '0';
+                const wrongAns = _txt('res-wrong') || '0';
+                const unansAns = _txt('res-unans') || '0';
+                const _negBox = document.getElementById('res-neg-box');
+                const _showNeg = !!_negBox && getComputedStyle(_negBox).display !== 'none';
+                const negDed = _txt('res-neg') || '0';
+                const issueDate = _txt('res-date') || new Date().toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+                const _scoreLine = _txt('res-score-line') || (correctPts + ' / ' + totalQs);
+                const _pctTxt = _txt('res-grade-line') || '0%';
+                const _pctNum = Math.max(0, Math.min(100, parseFloat(_pctTxt) || 0));
+                const _statusColor = /need review/i.test(statusText) ? '#dc2626' : /fair/i.test(statusText) ? '#b45309' : '#0f766e';
+                const infoRows = [
+                    ['নাম', name, '#0f172a'],
+                    [collegeLbl, collegeVal, '#0f172a'],
+                    ['সময়', timeTaken, '#0f172a'],
+                    ['প্রাপ্ত নম্বর', _scoreLine, '#0d9488'],
+                    ['Status', statusText, _statusColor],
+                    ['তারিখ', issueDate, '#0f172a']
+                ];
+                const _posTxt = _txt('nh-rt-position');
+                const _posM = _posTxt.match(/(\d+)তম[\s\S]*?(\d+)\s*জন/);
 
-            // textContent, not innerText: innerText returns the CSS-uppercased
-            // label ('COLLEGE') and '' for the hidden Course field, which broke
-            // the old nameCollegeOnly check and printed College again as Course.
-            const _resSlbl = String(document.getElementById('res-session-label')?.textContent || '').trim() || 'সেশন';
-            const _resClbl = String(document.getElementById('res-course-label')?.textContent || '').trim() || 'কোর্স';
-            const _snap = window._nhCurrentSnapshot || {};
-            const _resExamId = _snap.examId || (typeof activeExamId !== 'undefined' ? activeExamId : null);
-            const _resExam = (typeof publishedExams !== 'undefined' && _resExamId) ? publishedExams.find(e => e.id === _resExamId) : null;
-            const _courseWrap = document.getElementById('res-course-label')?.parentElement;
-            const _normVal = s => String(s || '').trim().toLowerCase();
-            const _resNc = !!((_resExam && _resExam.nameCollegeOnly)
-                || (_courseWrap && _courseWrap.style.display === 'none')
-                || ((_resSlbl === 'কলেজ' || _resSlbl === 'College') && session !== '-' && _normVal(session) === _normVal(course)));
-            const _statusColor = /need review/i.test(statusText) ? '#dc2626' : /fair/i.test(statusText) ? '#b45309' : '#0f766e';
-            const _row = (lbl, val, color) => '<div class="irow"><span class="ilbl">' + lbl + '</span><span class="ival"' + (color ? ' style="color:' + color + '"' : '') + '>' + val + '</span></div>';
-            const _scoreParts = String(_scoreOnly || '').split('/').map(x => x.trim());
-            const _scoreNum = _scoreParts[0] || correctPts;
-            const _scoreTot = _scoreParts[1] || totalQs;
-            const _pctTxt = sanitizeInput(document.getElementById('res-grade-line')?.innerText || '');
-            const _pctNum = Math.max(0, Math.min(100, parseFloat(_pctTxt) || 0));
-            const _segAngle = (typeof nhSegmentAngle === 'function') ? nhSegmentAngle(_pctNum) : _pctNum * 3.6;
-            const infoRows = _resNc
-                ? _row('নাম', name) + _row('কলেজ', session) + _row('সময়', timeTaken) + _row('প্রাপ্ত নম্বর', _scoreNum + ' / ' + _scoreTot, '#0d9488') + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate)
-                : _row('নাম', name) + _row(_resSlbl, session) + _row(_resClbl, course) + _row('সময়', timeTaken) + _row('প্রাপ্ত নম্বর', _scoreNum + ' / ' + _scoreTot, '#0d9488') + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate);
-            const _posTxt = String(document.getElementById('nh-rt-position')?.innerText || '');
-            const _posM = _posTxt.match(/(\d+)তম[\s\S]*?(\d+)\s*জন/);
-            const positionBar = _posM
-                ? '<div class="posbar"><span class="posdot"></span><span>আপনার পজিশন: ' + _posM[1] + 'তম</span><span class="postotal">মোট পরীক্ষার্থী ' + _posM[2] + ' জন</span></div>'
-                : '';
-            const printWin = window.open('', '_blank');
-            if (!printWin) {
-                // Fallback if popup blocked (e.g. Facebook in-app browser):
-                // print only the main result card, page sized exactly to it
-                // so there is no blank area below. Leaderboard is excluded
-                // from the measurement because print CSS hides it.
-                const _frame = document.querySelector('#result-box .nh-res-frame');
-                const _lb = document.getElementById('nh-top5-box');
-                const _lbDisp = _lb ? _lb.style.display : '';
-                if (_lb) _lb.style.display = 'none';
-                const _r = _frame ? _frame.getBoundingClientRect() : null;
-                if (_lb) _lb.style.display = _lbDisp;
-                let _pageStyle = null;
-                if (_r && _r.width > 0 && _r.height > 0) {
-                    _pageStyle = document.createElement('style');
-                    _pageStyle.id = 'nh-result-crop-page';
-                    _pageStyle.textContent = '@page { size: ' + Math.ceil(_r.width) + 'px ' + Math.ceil(_r.height + 2) + 'px; margin: 0; }';
-                    document.head.appendChild(_pageStyle);
+                // Wait briefly for the page fonts so Bengali renders crisply;
+                // never hang the download if fonts are slow.
+                if (document.fonts && document.fonts.ready) {
+                    await Promise.race([
+                        document.fonts.ready,
+                        new Promise(r => setTimeout(r, 1200))
+                    ]);
                 }
-                document.body.classList.add('print-single-card-only');
-                window.print();
-                setTimeout(() => {
-                    document.body.classList.remove('print-single-card-only');
-                    if (_pageStyle) _pageStyle.remove();
-                }, 1000);
-                return;
-            }
 
-            printWin.document.write(`
-                <!DOCTYPE html>
-                <html lang="bn">
-                <head>
-                    <meta charset="UTF-8">
-                    <title>Result Card - ${name} - NurseHub BD</title>
-                    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&display=optional" rel="stylesheet">
-                    <style>
-                        @page { size: 190mm 165mm; margin: 0; }
-                        * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-                        body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #ffffff; color: #0f172a; margin: 0; padding: 0; }
-                        .card { border: 0; overflow: hidden; width: 190mm; max-width: 100%; margin: 0; page-break-inside: avoid; display: flex; flex-direction: column; }
-                        .header { background: linear-gradient(90deg, #06263d, #084a5f); color: #ffffff; padding: 20px 26px 16px; position: relative; }
-                        .header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #0d9488, #2dd4bf); }
-                        .hrow { display: flex; align-items: center; gap: 14px; }
-                        .logo { flex: none; width: 46px; height: 46px; background: #fff; border-radius: 12px; position: relative; }
-                        .logo::before { content: ""; position: absolute; left: 19px; top: 10px; width: 8px; height: 26px; border-radius: 3px; background: #0d9488; }
-                        .logo::after { content: ""; position: absolute; left: 10px; top: 19px; width: 26px; height: 8px; border-radius: 3px; background: #0d9488; }
-                        .brand { font-size: 27px; font-weight: 800; line-height: 1.15; }
-                        .brand .hub { color: #5eead4; }
-                        .brand .bd { color: #5eead4; font-size: 15px; vertical-align: 6px; margin-left: 4px; }
-                        .sub { font-size: 12px; color: #bfdbfe; margin: 1px 0 0; }
-                        .badge { margin-left: auto; flex: none; background: #0d9488; color: #fff; padding: 6px 18px; border-radius: 999px; font-size: 14px; font-weight: 800; }
-                        .exam-name { font-size: 15.5px; font-weight: 700; color: #e0f2fe; margin-top: 14px; line-height: 1.4; }
-                        .body { padding: 26px 30px 22px; display: flex; flex-direction: column; }
-                        .top { display: flex; align-items: center; gap: 34px; }
-                        .seal { flex: none; position: relative; width: 176px; height: 176px; border-radius: 50%; display: flex; align-items: center; justify-content: center; text-align: center; }
-                        .seal::before { content: ""; position: absolute; inset: 24px; border: 1.5px solid #99f6e4; border-radius: 50%; background: #f0fdfa; }
-                        .seal-ring { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from -90deg, #0d9488 calc(var(--a,0)*1deg), #e2e8f0 0); -webkit-mask-image: radial-gradient(farthest-side, transparent calc(100% - 19px), #000 calc(100% - 18px)), repeating-conic-gradient(from -90deg, #000 0deg 10deg, transparent 10deg 15deg); -webkit-mask-composite: source-in; mask-image: radial-gradient(farthest-side, transparent calc(100% - 19px), #000 calc(100% - 18px)), repeating-conic-gradient(from -90deg, #000 0deg 10deg, transparent 10deg 15deg); mask-composite: intersect; }
-                        .seal .sp { position: relative; z-index: 1; font-size: 42px; font-weight: 800; color: #06263d; line-height: 1.1; letter-spacing: -1px; white-space: nowrap; }
-                        .info { flex: 1; min-width: 0; }
-                        .irow { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
-                        .ilbl { flex: none; width: 74px; font-size: 14px; font-weight: 700; color: #64748b; }
-                        .ival { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 800; color: #0f172a; overflow-wrap: anywhere; }
-                        .stats-grid { display: grid; grid-template-columns: repeat(${_showNeg ? 5 : 4}, 1fr); gap: 12px; margin-top: 28px; }
-                        .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px 12px; }
-                        .stat-box::before { content: ""; display: block; width: 26px; height: 5px; border-radius: 3px; background: #06263d; margin-bottom: 8px; }
-                        .stat-box:nth-child(2)::before { background: #0d9488; }
-                        .stat-box:nth-child(3)::before { background: #dc2626; }
-                        .stat-box:nth-child(4)::before { background: #64748b; }
-                        .stat-box:nth-child(5)::before { background: #d97706; }
-                        .st-title { font-size: 13px; color: #64748b; font-weight: 700; display: block; }
-                        .st-num { font-size: 30px; font-weight: 800; color: #06263d; line-height: 1.25; }
-                        .posbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, #06263d, #084a5f); color: #fff; border-radius: 14px; padding: 16px 22px; margin-top: 22px; font-size: 18px; font-weight: 800; }
-                        .posdot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
-                        .postotal { margin-left: auto; color: #bfdbfe; font-size: 15.5px; font-weight: 700; }
-                        .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 22px; font-size: 14px; }
-                        .footer .fb { font-weight: 800; color: #06263d; }
-                        .footer .ft { font-weight: 800; color: #0d9488; }
-                    </style>
-                </head>
-                <body>
-                    <div class="card">
-                        <div class="header">
-                            <div class="hrow">
-                                <div class="logo"></div>
-                                <div>
-                                    <div class="brand">Nurse<span class="hub">Hub</span><span class="bd">BD</span></div>
-                                    <p class="sub">Admission \u2022 Academic \u2022 Licensing \u2022 BPSC</p>
-                                </div>
-                                <span class="badge">রেজাল্ট শিট</span>
-                            </div>
-                            <div class="exam-name">${examBanner}</div>
-                        </div>
-                        <div class="body">
-                            <div class="top">
-                                <div class="seal"><span class="seal-ring" style="--a:${_segAngle}"></span><span class="sp">${_pctTxt}</span></div>
-                                <div class="info">${infoRows}</div>
-                            </div>
-                            <div class="stats-grid">
-                                <div class="stat-box"><span class="st-title">সব প্রশ্ন</span><span class="st-num">${totalQs}</span></div>
-                                <div class="stat-box"><span class="st-title">প্রাপ্ত নম্বর</span><span class="st-num" style="color:#0d9488;">${correctPts}</span></div>
-                                <div class="stat-box"><span class="st-title">ভুল উত্তর</span><span class="st-num" style="color:#dc2626;">${wrongAns}</span></div>
-                                <div class="stat-box"><span class="st-title">উত্তর দেননি</span><span class="st-num" style="color:#64748b;">${unansAns}</span></div>
-                                ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#d97706;">${negDed}</span></div>` : ''}
-                            </div>
-                            ${positionBar}
-                            <div class="footer"><span class="fb">NurseHub BD</span><span class="ft">Learn \u2022 Share \u2022 Grow</span></div>
-                        </div>
-                    </div>
-                    <script>
-                        // Size the PDF page exactly to the card: no blank area.
-                        window.onload = function() {
-                            var done = false;
-                            var go = function() {
-                                if (done) return; done = true;
-                                var c = document.querySelector('.card');
-                                if (c && c.offsetWidth > 0 && c.offsetHeight > 0) {
-                                    var st = document.createElement('style');
-                                    st.textContent = '@page { size: ' + (c.offsetWidth * 25.4 / 96).toFixed(2) + 'mm ' + ((c.offsetHeight + 2) * 25.4 / 96).toFixed(2) + 'mm; margin: 0; }';
-                                    document.head.appendChild(st);
-                                }
-                                setTimeout(function() { window.print(); }, 60);
-                            };
-                            if (document.fonts && document.fonts.ready) {
-                                document.fonts.ready.then(function() { setTimeout(go, 120); });
-                                setTimeout(go, 1500);
-                            } else {
-                                setTimeout(go, 300);
-                            }
-                        };
-                    <\/script>
-                </body>
-                </html>
-            `);
-            printWin.document.close();
+                const W = 1080, SCALE = 3, PAD = 54;
+                const FONT = "'Inter', 'Hind Siliguri', sans-serif";
+                const measure = document.createElement('canvas').getContext('2d');
+                const wrap = (text, font, maxW, maxLines) => {
+                    measure.font = font;
+                    const words = String(text == null ? '-' : text).replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+                    if (!words.length) return ['-'];
+                    const lines = [];
+                    let line = '';
+                    const pushWord = (word) => {
+                        let rest = word;
+                        while (measure.measureText(rest).width > maxW && rest.length > 1) {
+                            let cut = rest.length - 1;
+                            while (cut > 1 && measure.measureText(rest.slice(0, cut)).width > maxW) cut--;
+                            if (line) { lines.push(line); line = ''; }
+                            lines.push(rest.slice(0, cut));
+                            rest = rest.slice(cut);
+                        }
+                        if (!line) line = rest;
+                        else if (measure.measureText(line + ' ' + rest).width <= maxW) line += ' ' + rest;
+                        else { lines.push(line); line = rest; }
+                    };
+                    words.forEach(pushWord);
+                    if (line) lines.push(line);
+                    if (lines.length > maxLines) {
+                        const kept = lines.slice(0, maxLines);
+                        let last = kept[maxLines - 1];
+                        while (last.length > 1 && measure.measureText(last + '…').width > maxW) last = last.slice(0, -1);
+                        kept[maxLines - 1] = last + '…';
+                        return kept;
+                    }
+                    return lines;
+                };
+                const fitSize = (text, weight, size, maxW, minSize) => {
+                    let s = size;
+                    measure.font = weight + ' ' + s + 'px ' + FONT;
+                    while (s > minSize && measure.measureText(text).width > maxW) {
+                        s -= 2;
+                        measure.font = weight + ' ' + s + 'px ' + FONT;
+                    }
+                    return s;
+                };
+
+                // ---- Layout (logical px, rendered at SCALE) ----
+                const titleLines = wrap(examBanner, '700 34px ' + FONT, W - PAD * 2, 3);
+                const headerH = 42 + 92 + 26 + titleLines.length * 48 + 34;
+                const sealD = 340, sealGap = 48;
+                const infoX = PAD + sealD + sealGap;
+                const labelW = 158;
+                const valueW = W - PAD - infoX - labelW;
+                const rowData = infoRows.map(([lbl, val, color]) => {
+                    const lines = wrap(val, '800 34px ' + FONT, valueW, 2);
+                    return { lbl, lines, color, h: Math.max(58, lines.length * 44 + 18) };
+                });
+                const infoH = rowData.reduce((a, r) => a + r.h, 0);
+                const topH = Math.max(sealD, infoH);
+                const statsH = 154;
+                const posH = _posM ? 92 : 0;
+                const H = headerH + 10 + 48 + topH + 44 + statsH
+                    + (_posM ? 36 + posH : 0) + 36 + 64 + 42;
+
+                const canvas = document.createElement('canvas');
+                canvas.width = W * SCALE;
+                canvas.height = Math.ceil(H * SCALE);
+                const ctx = canvas.getContext('2d');
+                ctx.scale(SCALE, SCALE);
+                const rr = (x, y, w, h, r) => {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.arcTo(x + w, y, x + w, y + h, r);
+                    ctx.arcTo(x + w, y + h, x, y + h, r);
+                    ctx.arcTo(x, y + h, x, y, r);
+                    ctx.arcTo(x, y, x + w, y, r);
+                    ctx.closePath();
+                };
+
+                // Card background
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, W, H);
+
+                // Header
+                const hGrad = ctx.createLinearGradient(0, 0, W, 0);
+                hGrad.addColorStop(0, '#06263d');
+                hGrad.addColorStop(1, '#084a5f');
+                ctx.fillStyle = hGrad;
+                ctx.fillRect(0, 0, W, headerH);
+                ctx.fillStyle = '#0d9488';
+                ctx.fillRect(0, headerH, W, 10);
+                // Logo tile + cross
+                ctx.fillStyle = '#ffffff';
+                rr(PAD, 42, 92, 92, 24); ctx.fill();
+                ctx.fillStyle = '#0d9488';
+                rr(PAD + 38, 62, 16, 52, 6); ctx.fill();
+                rr(PAD + 20, 80, 52, 16, 6); ctx.fill();
+                // Brand
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'alphabetic';
+                let bx = PAD + 92 + 26;
+                ctx.font = '800 56px ' + FONT;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText('Nurse', bx, 42 + 52);
+                bx += ctx.measureText('Nurse').width;
+                ctx.fillStyle = '#5eead4';
+                ctx.fillText('Hub', bx, 42 + 52);
+                bx += ctx.measureText('Hub').width + 8;
+                ctx.font = '800 30px ' + FONT;
+                ctx.fillText('BD', bx, 42 + 34);
+                ctx.font = '600 25px ' + FONT;
+                ctx.fillStyle = '#bfdbfe';
+                ctx.fillText('Admission • Academic • Licensing • BPSC', PAD + 92 + 26, 42 + 92 - 4);
+                // Badge
+                ctx.font = '700 29px ' + FONT;
+                const badgeTxt = 'রেজাল্ট শিট';
+                const badgeW = ctx.measureText(badgeTxt).width + 52;
+                ctx.fillStyle = '#0d9488';
+                rr(W - PAD - badgeW, 42 + 20, badgeW, 54, 27); ctx.fill();
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.fillText(badgeTxt, W - PAD - badgeW / 2, 42 + 20 + 38);
+                // Exam title
+                ctx.textAlign = 'left';
+                ctx.font = '700 34px ' + FONT;
+                ctx.fillStyle = '#e0f2fe';
+                titleLines.forEach((line, i) => {
+                    ctx.fillText(line, PAD, 42 + 92 + 26 + 36 + i * 48);
+                });
+
+                let y = headerH + 10 + 48;
+
+                // Seal: Option B segmented ring, accurate fill.
+                const cx = PAD + sealD / 2, cy = y + topH / 2;
+                const ringR = sealD / 2 - 20;
+                ctx.lineWidth = 38;
+                ctx.lineCap = 'butt';
+                const filledMat = _pctNum * 2.4; // degrees of segment material
+                for (let i = 0; i < 24; i++) {
+                    const start = (-90 + i * 15) * Math.PI / 180;
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, ringR, start, start + 10 * Math.PI / 180);
+                    ctx.stroke();
+                    const segFill = Math.max(0, Math.min(10, filledMat - i * 10));
+                    if (segFill > 0) {
+                        ctx.strokeStyle = '#0d9488';
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, ringR, start, start + segFill * Math.PI / 180);
+                        ctx.stroke();
+                    }
+                }
+                ctx.beginPath();
+                ctx.arc(cx, cy, ringR - 42, 0, Math.PI * 2);
+                ctx.fillStyle = '#f0fdfa';
+                ctx.fill();
+                ctx.lineWidth = 3;
+                ctx.strokeStyle = '#99f6e4';
+                ctx.stroke();
+                const pctSize = fitSize(_pctTxt, '800', 86, (ringR - 42) * 2 - 24, 40);
+                ctx.font = '800 ' + pctSize + 'px ' + FONT;
+                ctx.fillStyle = '#06263d';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(_pctTxt, cx, cy + 4);
+                ctx.textBaseline = 'alphabetic';
+
+                // Info rows
+                let iy = y + (topH - infoH) / 2;
+                rowData.forEach((row) => {
+                    ctx.textAlign = 'left';
+                    ctx.font = '700 29px ' + FONT;
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(row.lbl, infoX, iy + 40);
+                    ctx.font = '800 34px ' + FONT;
+                    ctx.fillStyle = row.color;
+                    row.lines.forEach((line, li) => {
+                        ctx.fillText(line, infoX + labelW, iy + 40 + li * 44);
+                    });
+                    iy += row.h;
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(infoX, iy - 6);
+                    ctx.lineTo(W - PAD, iy - 6);
+                    ctx.stroke();
+                });
+
+                y += topH + 44;
+
+                // Stat tiles
+                const stats = [
+                    ['সব প্রশ্ন', totalQs, '#06263d', '#06263d'],
+                    ['প্রাপ্ত নম্বর', correctPts, '#0d9488', '#0d9488'],
+                    ['ভুল উত্তর', wrongAns, '#dc2626', '#dc2626'],
+                    ['উত্তর দেননি', unansAns, '#64748b', '#06263d']
+                ];
+                if (_showNeg) stats.push(['নেগেটিভ কর্তন', negDed, '#d97706', '#d97706']);
+                const gap = 18;
+                const tileW = (W - PAD * 2 - gap * (stats.length - 1)) / stats.length;
+                stats.forEach(([lbl, val, bar, color], i) => {
+                    const tx = PAD + i * (tileW + gap);
+                    ctx.fillStyle = '#f8fafc';
+                    rr(tx, y, tileW, statsH, 26); ctx.fill();
+                    ctx.strokeStyle = '#e2e8f0';
+                    ctx.lineWidth = 2;
+                    rr(tx, y, tileW, statsH, 26); ctx.stroke();
+                    ctx.fillStyle = bar;
+                    rr(tx + 26, y + 26, 52, 10, 5); ctx.fill();
+                    ctx.textAlign = 'left';
+                    const lblSize = fitSize(lbl, '700', 27, tileW - 44, 20);
+                    ctx.font = '700 ' + lblSize + 'px ' + FONT;
+                    ctx.fillStyle = '#64748b';
+                    ctx.fillText(lbl, tx + 26, y + 80);
+                    const valSize = fitSize(val, '800', 58, tileW - 44, 30);
+                    ctx.font = '800 ' + valSize + 'px ' + FONT;
+                    ctx.fillStyle = color;
+                    ctx.fillText(val, tx + 26, y + 80 + valSize + 8);
+                });
+                y += statsH;
+
+                // Position bar (main card element; Leaderboard excluded)
+                if (_posM) {
+                    y += 36;
+                    const pGrad = ctx.createLinearGradient(PAD, 0, W - PAD, 0);
+                    pGrad.addColorStop(0, '#06263d');
+                    pGrad.addColorStop(1, '#084a5f');
+                    ctx.fillStyle = pGrad;
+                    rr(PAD, y, W - PAD * 2, posH, 26); ctx.fill();
+                    ctx.beginPath();
+                    ctx.arc(PAD + 44, y + posH / 2, 14, 0, Math.PI * 2);
+                    ctx.fillStyle = '#4ade80';
+                    ctx.fill();
+                    const leftTxt = 'আপনার পজিশন: ' + _posM[1] + 'তম';
+                    const rightTxt = 'মোট পরীক্ষার্থী ' + _posM[2] + ' জন';
+                    ctx.textAlign = 'left';
+                    ctx.font = '800 37px ' + FONT;
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fillText(leftTxt, PAD + 78, y + posH / 2 + 13);
+                    ctx.textAlign = 'right';
+                    ctx.font = '700 32px ' + FONT;
+                    ctx.fillStyle = '#bfdbfe';
+                    ctx.fillText(rightTxt, W - PAD - 36, y + posH / 2 + 12);
+                    y += posH;
+                }
+
+                // Footer
+                y += 36;
+                ctx.strokeStyle = '#e2e8f0';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(PAD, y);
+                ctx.lineTo(W - PAD, y);
+                ctx.stroke();
+                ctx.font = '800 29px ' + FONT;
+                ctx.textAlign = 'left';
+                ctx.fillStyle = '#06263d';
+                ctx.fillText('NurseHub BD', PAD, y + 46);
+                ctx.textAlign = 'right';
+                ctx.fillStyle = '#0d9488';
+                ctx.fillText('Learn • Share • Grow', W - PAD, y + 46);
+
+                const safeName = name.replace(/[^\p{L}\p{N}]+/gu, '_').replace(/^_+|_+$/g, '') || 'Result';
+                const fileName = 'NurseHub_Result_' + safeName + '.png';
+                const save = (href) => {
+                    const a = document.createElement('a');
+                    a.href = href;
+                    a.download = fileName;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                };
+                if (canvas.toBlob) {
+                    const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
+                    if (blob) {
+                        const url = URL.createObjectURL(blob);
+                        save(url);
+                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                    } else {
+                        save(canvas.toDataURL('image/png'));
+                    }
+                } else {
+                    save(canvas.toDataURL('image/png'));
+                }
+            } catch (e) {
+                alert('⚠️ ছবি তৈরি করা যায়নি। আবার চেষ্টা করুন।');
+            } finally {
+                window._nhResultPngBusy = false;
+                if (_btn) { _btn.disabled = false; _btn.innerHTML = _btnHtml; }
+            }
         }
 
         function printFullExamWithQuestions() {
-            document.body.classList.remove('print-single-card-only');
             // Build a dedicated complete answer sheet from the snapshot.
             // Printing the page itself clipped the sheet: the review box is
             // capped at 70vh with its own scrollbar, #result-box avoided page
