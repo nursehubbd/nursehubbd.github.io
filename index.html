@@ -2287,11 +2287,18 @@ function nhSaveSession(sess) {
 }
 function nhClearSession() { localStorage.removeItem('nh_supabase_session'); }
 
+var __nhTokenRefreshInFlight = null;
 async function nhValidAccessToken() {
     var sess = nhGetSession();
     if (!sess || !sess.access_token) return null;
     if (sess.expires_at && sess.expires_at > Math.floor(Date.now()/1000) + 60) return sess.access_token;
     if (!sess.refresh_token) { nhClearSession(); return null; }
+    if (__nhTokenRefreshInFlight) return __nhTokenRefreshInFlight;
+    __nhTokenRefreshInFlight = nhRefreshAccessToken(sess);
+    try { return await __nhTokenRefreshInFlight; }
+    finally { __nhTokenRefreshInFlight = null; }
+}
+async function nhRefreshAccessToken(sess) {
     try {
         var r = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
             method: 'POST',
@@ -2315,11 +2322,20 @@ async function nhRest(path, options) {
     };
     if (options.prefer) headers['Prefer'] = options.prefer;
     if (options.countOnly) { headers['Prefer'] = 'count=exact'; headers['Range'] = '0-0'; }
-    var r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
-        method: options.method || 'GET',
-        headers: headers,
-        body: options.body ? JSON.stringify(options.body) : undefined
-    });
+    var _ctrl = null, _timer = null;
+    if (options.timeoutMs && typeof AbortController !== 'undefined') {
+        _ctrl = new AbortController();
+        _timer = setTimeout(function() { _ctrl.abort(); }, options.timeoutMs);
+    }
+    var r;
+    try {
+        r = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+            method: options.method || 'GET',
+            headers: headers,
+            body: options.body ? JSON.stringify(options.body) : undefined,
+            signal: _ctrl ? _ctrl.signal : undefined
+        });
+    } finally { if (_timer) clearTimeout(_timer); }
     if (!r.ok && r.status !== 416) throw new Error('Backend request failed: ' + r.status);
     if (options.countOnly) {
         var cr = r.headers.get('content-range') || '';
@@ -2462,10 +2478,12 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
         syncBtn.innerText = "⏳ Syncing...";
         syncBtn.disabled = true;
     }
+    const _fbBefore = localStorage.getItem('nurseHubVisitorFeedback_v1') || '';
+    const _exBefore = localStorage.getItem('nurseHubAdminResults') || '';
     try {
         const _syncFetches = await Promise.allSettled([
-            nhRest('feedback_submissions?select=*&order=created_at.desc&limit=200', { admin: true }),
-            nhRest('exam_attempts?select=*&order=created_at.desc&limit=200', { admin: true })
+            nhRest('feedback_submissions?select=id,created_at,type,name,rating,message&order=created_at.desc&limit=200', { admin: true, timeoutMs: 15000 }),
+            nhRest('exam_attempts?select=id,created_at,exam_title,candidate_name,session,course,score,total,time_seconds&order=created_at.desc&limit=200', { admin: true, timeoutMs: 15000 })
         ]);
         const fbRows = _syncFetches[0].status === 'fulfilled' ? _syncFetches[0].value : null;
         if (Array.isArray(fbRows)) {
@@ -2514,8 +2532,8 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
             syncBtn.disabled = false;
         }
     }
-    renderAdminFeedback();
-    if (typeof renderAdminResults === 'function') renderAdminResults();
+    if (showAlertOnComplete || (localStorage.getItem('nurseHubVisitorFeedback_v1') || '') !== _fbBefore) renderAdminFeedback();
+    if (typeof renderAdminResults === 'function' && (showAlertOnComplete || (localStorage.getItem('nurseHubAdminResults') || '') !== _exBefore)) renderAdminResults();
     if (showAlertOnComplete) {
         const fbCount = (JSON.parse(localStorage.getItem('nurseHubVisitorFeedback_v1')) || []).length;
         const resCount = (JSON.parse(localStorage.getItem('nurseHubAdminResults')) || []).length;
@@ -2636,9 +2654,10 @@ function saveWebhookUrl() {
                 return;
             }
 
+            let _fbHtml = '';
             list.forEach((item, idx) => {
                 const isReview = item.type === 'Review';
-                container.innerHTML += `
+                _fbHtml += `
                     <div class="p-4 rounded-xl border ${isReview ? 'bg-teal-50/40 border-teal-200' : 'bg-rose-50/50 border-rose-200'} flex justify-between items-start gap-3">
                         <div class="space-y-1">
                             <div class="flex flex-wrap items-center gap-2">
@@ -2653,6 +2672,7 @@ function saveWebhookUrl() {
                     </div>
                 `;
             });
+            container.innerHTML = _fbHtml;
         }
 
         async function deleteFeedbackItem(index) {
