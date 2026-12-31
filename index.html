@@ -327,10 +327,22 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-stat:nth-child(4)::before{background:#64748b}
 .nh-res-stat:nth-child(5)::before{background:#d97706}
 .nh-res-stat p:first-child{font-size:10.5px;font-weight:750;color:#64748b;line-height:1.3;white-space:nowrap}
-.nh-res-stat p:last-child{font-family:'Inter',sans-serif;font-size:20px;font-weight:850;color:#06263d;line-height:1.3;align-self:flex-start;margin-top:2px}
-.nh-res-stat:nth-child(2) p:last-child{color:#0d9488}
-.nh-res-stat:nth-child(4) p:last-child{color:#64748b}
-.nh-res-stat:nth-child(5) p:last-child{color:#d97706}
+.nh-res-stat p:last-of-type{font-family:'Inter',sans-serif;font-size:20px;font-weight:850;color:#06263d;line-height:1.3;align-self:flex-start;margin-top:2px;white-space:nowrap}
+.nh-res-stat:nth-child(2) p:last-of-type{color:#0d9488}
+.nh-res-stat:nth-child(4) p:last-of-type{color:#64748b}
+.nh-res-stat:nth-child(5) p:last-of-type{color:#d97706}
+.nh-res-wrong-tile{border-color:#fecaca;background:#fffafa}
+.nh-res-wrong-tile p:last-of-type{font-size:17px}
+.nh-res-wrong-break{margin-top:5px}
+.nh-res-wrong-bar{height:5px;border-radius:3px;background:#fef3c7;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-wrong-bar span{display:block;height:100%;background:#dc2626;border-radius:3px}
+.nh-res-wrong-line{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:4px;font-family:'Inter',sans-serif;font-size:8px;font-weight:800;color:#06263d;line-height:1.25;white-space:nowrap}
+.nh-res-wrong-line .wl{display:inline-flex;align-items:center;gap:3px;min-width:0}
+.nh-res-wrong-line .dot{flex:none;width:5px;height:5px;border-radius:50%}
+.nh-res-wrong-line .dot.red{background:#dc2626}
+.nh-res-wrong-line .dot.amber{background:#d97706}
+.nh-res-wrong-line .cnt.red,.nh-res-wrong-line .amt.red{color:#dc2626}
+.nh-res-wrong-line .cnt.amber,.nh-res-wrong-line .amt.amber{color:#d97706}
 .nh-res-posbar{margin-top:13px}
 .nh-res-lb{margin-top:13px;border:1px solid #ccfbf1;background:linear-gradient(180deg,#f0fdfa,#fff);border-radius:14px;padding:11px 13px 7px;text-align:left;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-lb-head{display:flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-size:15px;font-weight:850;color:#06263d;margin-bottom:5px}
@@ -350,7 +362,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-lb-empty{font-size:12px;font-weight:700;color:#64748b;padding:4px 2px 7px}
 .nh-res-foot{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #e2e8f0;margin-top:14px;padding-top:10px;font-size:11.5px;font-weight:850;color:#06263d;text-align:left}
 .nh-res-foot span:last-child{font-family:'Inter',sans-serif;color:#0d9488;white-space:nowrap}
-@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::before{inset:14px}.nh-res-pct{font-size:23px}.nh-res-lab{width:60px;font-size:11px}.nh-res-score-line{font-size:12.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:17px}}
+@media(max-width:420px){.nh-res-head{padding:13px 13px 11px}.nh-res-logo{width:36px;height:36px}.nh-res-logo::before{left:15px;top:7px;height:22px}.nh-res-logo::after{left:7px;top:15px;width:22px}.nh-res-brand{font-size:20px}.nh-res-sub{font-size:9.5px}.nh-res-badge{padding:4px 11px;font-size:11.5px}.nh-res-title{font-size:12.5px;margin-top:9px}.nh-res-frame-in{padding:14px 13px 11px}.nh-res-top{gap:12px}.nh-res-seal{width:108px;height:108px}.nh-res-seal::before{inset:14px}.nh-res-pct{font-size:23px}.nh-res-lab{width:60px;font-size:11px}.nh-res-score-line{font-size:12.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-date,.nh-res-status{font-size:12.5px}.nh-res-row{padding:4px 0}.nh-res-stat{padding:8px 8px 6px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-of-type{font-size:17px}.nh-res-wrong-tile p:last-of-type{font-size:15px}.nh-res-wrong-line{font-size:7.5px;gap:2px}}
 .nh-rt-pos-total b{display:inline}
 </style>
 <script>window.nhSafeParse=function(k,f){try{var v=JSON.parse(localStorage.getItem(k));return v==null?f:v;}catch(e){return f;}};window.isAdminLoggedIn=false;</script>
@@ -764,7 +776,7 @@ Start Exam ➡️
 <div class="nh-res-stats" id="res-stat-grid">
 <div class="nh-res-stat"><p>সব প্রশ্ন</p><p id="res-total">0</p></div>
 <div class="nh-res-stat"><p>প্রাপ্ত নম্বর</p><p id="res-correct">0</p></div>
-<div class="nh-res-stat"><p>ভুল উত্তর</p><p style="color:#dc2626" id="res-wrong">0</p></div>
+<div class="nh-res-stat nh-res-wrong-tile" id="res-wrong-tile"><p>ভুল উত্তর</p><p style="color:#dc2626" id="res-wrong">0</p><div class="nh-res-wrong-break" id="res-wrong-break" hidden><div class="nh-res-wrong-bar"><span id="res-wrong-bar-best" style="width:0%"></span></div><div class="nh-res-wrong-line"><span class="wl"><span class="dot red"></span>Best Ans&nbsp;<span class="cnt red" id="res-wrong-best-count">0</span></span><span class="amt red" id="res-wrong-best-amt">-0.00</span></div><div class="nh-res-wrong-line"><span class="wl"><span class="dot amber"></span>True/False&nbsp;<span class="cnt amber" id="res-wrong-tf-count">0</span></span><span class="amt amber" id="res-wrong-tf-amt">-0.00</span></div></div></div>
 <div class="nh-res-stat"><p>উত্তর দেননি</p><p id="res-unans">0</p></div>
 <div class="nh-res-stat" id="res-neg-box"><p>নেগেটিভ কর্তন</p><p id="res-neg">0</p></div>
 </div>
@@ -3584,6 +3596,7 @@ async function nhLoadExamVisibility() {
         function nhFmtPercent(v) { const n = Number(v) || 0; return (Math.round(n * 10) / 10).toString().replace(/\.0$/, ''); }
         function nhResultStats(answers) {
             let correctPts = 0, wrong = 0, unans = 0, ok = 0, partial = 0;
+            let bestWrong = 0, tfWrongStems = 0, tfWrongMarks = 0;
             (answers || []).forEach(item => {
                 const isTF = item.type === 'tf' || Array.isArray(item.correct);
                 const f = nhQuestionFlags(item);
@@ -3598,10 +3611,49 @@ async function nhLoadExamVisibility() {
                         const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                         const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                         if (sTxt !== null && sTxt === cTxt) correctPts += 1 / n;
+                        else if (sTxt !== null) { tfWrongStems++; tfWrongMarks += 1 / n; }
                     });
                 } else if (item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === Number(item.correct)) correctPts += 1;
+                else if (item.student !== null && item.student !== undefined && item.student !== '') bestWrong++;
             });
-            return { correctPts, wrong, unans, ok, partial };
+            return { correctPts, wrong, unans, ok, partial, bestWrong, tfWrongStems, tfWrongMarks, wrongMarks: bestWrong + tfWrongMarks };
+        }
+        // Demo4 wrong tile: big "-14.40" (marks lost to wrong answers),
+        // split bar, Best Ans count/-marks, True/False wrong-stem
+        // count/-marks (1/stems per stem, e.g. 0.20). No "নম্বর" word.
+        // Pass nulls when the breakdown is unknown (old snapshot without
+        // answers): tile falls back to the plain wrong-question count.
+        function nhSetWrongTile(bestWrong, tfWrongStems, tfWrongMarks, fallbackCount) {
+            const tile = document.getElementById('res-wrong-tile');
+            const val = document.getElementById('res-wrong');
+            const brk = document.getElementById('res-wrong-break');
+            if (!val) return;
+            if (bestWrong == null || tfWrongStems == null || tfWrongMarks == null) {
+                val.innerText = fallbackCount != null ? fallbackCount : '-';
+                if (brk) brk.hidden = true;
+                if (tile) { delete tile.dataset.bestCount; delete tile.dataset.bestMarks; delete tile.dataset.tfStems; delete tile.dataset.tfMarks; delete tile.dataset.lost; }
+                return;
+            }
+            const bestMarks = Number(bestWrong) || 0;
+            const tfMarks = Number(tfWrongMarks) || 0;
+            const lost = bestMarks + tfMarks;
+            const fmt = (v) => (v > 0.0005 ? '-' : '') + v.toFixed(2);
+            val.innerText = fmt(lost);
+            const set = (id, txt) => { const el = document.getElementById(id); if (el) el.innerText = txt; };
+            set('res-wrong-best-count', bestWrong);
+            set('res-wrong-best-amt', fmt(bestMarks));
+            set('res-wrong-tf-count', tfWrongStems);
+            set('res-wrong-tf-amt', fmt(tfMarks));
+            const bar = document.getElementById('res-wrong-bar-best');
+            if (bar) bar.style.width = (lost > 0 ? (bestMarks / lost * 100) : 0) + '%';
+            if (brk) brk.hidden = false;
+            if (tile) {
+                tile.dataset.bestCount = bestWrong;
+                tile.dataset.bestMarks = bestMarks.toFixed(2);
+                tile.dataset.tfStems = tfWrongStems;
+                tile.dataset.tfMarks = tfMarks.toFixed(2);
+                tile.dataset.lost = lost.toFixed(2);
+            }
         }
         function nhReviewItems() {
             const review = document.getElementById('nh-answer-review');
@@ -3830,6 +3882,10 @@ async function nhLoadExamVisibility() {
                 _stats = nhResultStats(snapshot.answers);
                 snapshot.correct = Number(_stats.correctPts.toFixed(2));
                 snapshot.wrong = _stats.wrong;
+                snapshot.wrongBest = _stats.bestWrong;
+                snapshot.wrongTfStems = _stats.tfWrongStems;
+                snapshot.wrongTfMarks = Number(_stats.tfWrongMarks.toFixed(2));
+                snapshot.wrongMarks = Number(_stats.wrongMarks.toFixed(2));
                 snapshot.unanswered = _stats.unans;
                 score = Math.max(0, _stats.correctPts - (Number(snapshot.negative) || 0));
                 snapshot.score = Number(score.toFixed(2));
@@ -3856,7 +3912,7 @@ async function nhLoadExamVisibility() {
             nhSetResultDate(snapshot.date);
             document.getElementById('res-total').innerText = total;
             document.getElementById('res-correct').innerText = snapshot.correct != null ? Number(snapshot.correct).toFixed(2) : score.toFixed(2);
-            document.getElementById('res-wrong').innerText = snapshot.wrong != null ? snapshot.wrong : '-';
+            nhSetWrongTile(snapshot.wrongBest, snapshot.wrongTfStems, snapshot.wrongTfMarks, snapshot.wrong);
             document.getElementById('res-unans').innerText = snapshot.unanswered != null ? snapshot.unanswered : '-';
             document.getElementById('res-neg').innerText = snapshot.negative != null ? (Number(snapshot.negative) > 0 ? '-' + Number(snapshot.negative).toFixed(2) : '0.00') : '-';
             { const _ex=(typeof publishedExams!=='undefined'&&publishedExams.find(function(e){return e.id===snapshot.examId;})); nhToggleNegBox((_ex&&parseFloat(_ex.negMark)>0)||Number(snapshot.negative)>0); }
@@ -4168,6 +4224,9 @@ async function nhLoadExamVisibility() {
 
             let rawEarnedPoints = 0;
             let wrongCountDisplay = 0;
+            let bestWrongDisplay = 0;
+            let tfWrongStemsDisplay = 0;
+            let tfWrongMarksDisplay = 0;
             let unansweredCountDisplay = 0;
             let okCountDisplay = 0;
             let partialCountDisplay = 0;
@@ -4243,6 +4302,8 @@ async function nhLoadExamVisibility() {
                         if (_qt) _qt.after(_u); else qBlock.prepend(_u);
                     }
                     if (qWrongStems > 0) wrongCountDisplay++;
+                    tfWrongStemsDisplay += qWrongStems;
+                    tfWrongMarksDisplay += qWrongStems * pointPerStem;
                     if (qAnsweredStems === 0) unansweredCountDisplay++;
                     else if (qWrongStems === 0 && qHasUnanswered) partialCountDisplay++;
                     else if (qWrongStems === 0) okCountDisplay++;
@@ -4286,6 +4347,7 @@ async function nhLoadExamVisibility() {
                             expBox.className = item.exp ? "nh-a-exp" : "hidden";
                         } else {
                             wrongCountDisplay++;
+                            bestWrongDisplay++;
                             totalNegDeduction += activeExamNegMark;
                             expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
                             expBox.className = item.exp ? "nh-a-exp" : "hidden";
@@ -4321,7 +4383,7 @@ async function nhLoadExamVisibility() {
 
             document.getElementById('res-total').innerText = activeQuestions.length;
             document.getElementById('res-correct').innerText = rawEarnedPoints.toFixed(2);
-            document.getElementById('res-wrong').innerText = wrongCountDisplay;
+            nhSetWrongTile(bestWrongDisplay, tfWrongStemsDisplay, tfWrongMarksDisplay, wrongCountDisplay);
             document.getElementById('res-unans').innerText = unansweredCountDisplay;
             document.getElementById('res-neg').innerText = totalNegDeduction > 0 ? `-${totalNegDeduction.toFixed(2)}` : '0.00';
             nhToggleNegBox(activeExamNegMark > 0);
@@ -4341,7 +4403,7 @@ async function nhLoadExamVisibility() {
                 examTitle: `${activeExamTitle} (${activeExamCat})`,
                 name: candidateInfo.name, session: candidateInfo.session, course: candidateInfo.course,
                 score: Number(finalScore.toFixed(2)), total: activeQuestions.length,
-                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay, unanswered: unansweredCountDisplay, okCount: okCountDisplay, partialCount: partialCountDisplay,
+                correct: Number(rawEarnedPoints.toFixed(2)), wrong: wrongCountDisplay, wrongBest: bestWrongDisplay, wrongTfStems: tfWrongStemsDisplay, wrongTfMarks: Number(tfWrongMarksDisplay.toFixed(2)), wrongMarks: Number((bestWrongDisplay + tfWrongMarksDisplay).toFixed(2)), unanswered: unansweredCountDisplay, okCount: okCountDisplay, partialCount: partialCountDisplay,
                 negative: Number(totalNegDeduction.toFixed(2)), percent: Number(percentage.toFixed(1)),
                 timeTaken: formattedTimeTaken, date: new Date().toLocaleString('en-BD'),
                 answers: activeQuestions.map((item, qIndex) => {
@@ -4400,6 +4462,11 @@ async function nhLoadExamVisibility() {
                 const totalQs = _txt('res-total') || '0';
                 const correctPts = _txt('res-correct') || '0';
                 const wrongAns = _txt('res-wrong') || '0';
+                const _wt = document.getElementById('res-wrong-tile');
+                const _wrongBreak = (_wt && _wt.dataset.bestCount != null) ? {
+                    bestCount: _wt.dataset.bestCount, bestMarks: _wt.dataset.bestMarks,
+                    tfStems: _wt.dataset.tfStems, tfMarks: _wt.dataset.tfMarks, lost: _wt.dataset.lost
+                } : null;
                 const unansAns = _txt('res-unans') || '0';
                 const _negBox = document.getElementById('res-neg-box');
                 const _showNeg = !!_negBox && getComputedStyle(_negBox).display !== 'none';
@@ -4485,7 +4552,7 @@ async function nhLoadExamVisibility() {
                 });
                 const infoH = rowData.reduce((a, r) => a + r.h, 0);
                 const topH = Math.max(sealD, infoH);
-                const statsH = 154;
+                const statsH = 222;
                 const posH = _posM ? 92 : 0;
                 const H = headerH + 10 + 48 + topH + 44 + statsH
                     + (_posM ? 36 + posH : 0) + 36 + 64 + 42;
@@ -4628,6 +4695,63 @@ async function nhLoadExamVisibility() {
                 const tileW = (W - PAD * 2 - gap * (stats.length - 1)) / stats.length;
                 stats.forEach(([lbl, val, bar, color], i) => {
                     const tx = PAD + i * (tileW + gap);
+                    if (i === 2 && _wrongBreak) {
+                        // Demo4 wrong tile: -lost, split bar, Best Ans /
+                        // True/False lines. No "নম্বর" word.
+                        ctx.fillStyle = '#fffafa';
+                        rr(tx, y, tileW, statsH, 26); ctx.fill();
+                        ctx.strokeStyle = '#fecaca';
+                        ctx.lineWidth = 2;
+                        rr(tx, y, tileW, statsH, 26); ctx.stroke();
+                        ctx.fillStyle = '#dc2626';
+                        rr(tx + 26, y + 26, 52, 10, 5); ctx.fill();
+                        ctx.textAlign = 'left';
+                        const wLblSize = fitSize(lbl, '700', 27, tileW - 44, 20);
+                        ctx.font = '700 ' + wLblSize + 'px ' + FONT;
+                        ctx.fillStyle = '#64748b';
+                        ctx.fillText(lbl, tx + 26, y + 72);
+                        const lostTxt = (parseFloat(_wrongBreak.lost) > 0 ? '-' : '') + _wrongBreak.lost;
+                        const lostSize = fitSize(lostTxt, '800', 48, tileW - 44, 30);
+                        ctx.font = '800 ' + lostSize + 'px ' + FONT;
+                        ctx.fillStyle = '#dc2626';
+                        ctx.fillText(lostTxt, tx + 26, y + 72 + lostSize + 4);
+                        const barY = y + 72 + lostSize + 20;
+                        ctx.fillStyle = '#fef3c7';
+                        rr(tx + 22, barY, tileW - 44, 11, 5); ctx.fill();
+                        const _lostN = parseFloat(_wrongBreak.lost) || 0;
+                        const _bestN = parseFloat(_wrongBreak.bestMarks) || 0;
+                        if (_lostN > 0 && _bestN > 0) {
+                            ctx.fillStyle = '#dc2626';
+                            rr(tx + 22, barY, Math.max(11, (tileW - 44) * _bestN / _lostN), 11, 5); ctx.fill();
+                        }
+                        const wLine = (dotColor, label, count, countColor, amt, amtColor, ly) => {
+                            const amtTxt = (parseFloat(amt) > 0 ? '-' : '') + amt;
+                            let fs = 22;
+                            const need = () => {
+                                ctx.font = '800 ' + fs + 'px ' + FONT;
+                                return 16 + ctx.measureText(label + ' ').width + ctx.measureText(count).width + 10 + ctx.measureText(amtTxt).width;
+                            };
+                            while (fs > 12 && need() > tileW - 40) fs -= 1;
+                            ctx.font = '800 ' + fs + 'px ' + FONT;
+                            ctx.beginPath();
+                            ctx.arc(tx + 27, ly - fs * 0.34, 6, 0, Math.PI * 2);
+                            ctx.fillStyle = dotColor;
+                            ctx.fill();
+                            ctx.textAlign = 'left';
+                            ctx.fillStyle = '#06263d';
+                            ctx.fillText(label + ' ', tx + 42, ly);
+                            const lw = ctx.measureText(label + ' ').width;
+                            ctx.fillStyle = countColor;
+                            ctx.fillText(count, tx + 42 + lw, ly);
+                            ctx.textAlign = 'right';
+                            ctx.fillStyle = amtColor;
+                            ctx.fillText(amtTxt, tx + tileW - 20, ly);
+                            ctx.textAlign = 'left';
+                        };
+                        wLine('#dc2626', 'Best Ans', _wrongBreak.bestCount, '#dc2626', _wrongBreak.bestMarks, '#dc2626', barY + 38);
+                        wLine('#d97706', 'True/False', _wrongBreak.tfStems, '#d97706', _wrongBreak.tfMarks, '#d97706', barY + 70);
+                        return;
+                    }
                     ctx.fillStyle = '#f8fafc';
                     rr(tx, y, tileW, statsH, 26); ctx.fill();
                     ctx.strokeStyle = '#e2e8f0';
