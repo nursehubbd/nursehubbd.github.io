@@ -5258,20 +5258,39 @@ function updateAdminUI() {
 
             if (filterSelect) {
                 const examCounts = {};
+                const examLatestTs = {};
                 allResults.forEach(r => {
                     const exTitle = (r.examTitle || 'General Exam').trim();
                     examCounts[exTitle] = (examCounts[exTitle] || 0) + 1;
+                    const _ts = Number(r.ts) || Date.parse(r.date) || 0;
+                    if (_ts > (examLatestTs[exTitle] || 0)) examLatestTs[exTitle] = _ts;
                 });
 
+                // Recent exams first: publishedExams is already sorted
+                // newest-added first, so its position is the recency rank.
+                // (Building the list from candidate results alone put exams
+                // in candidate order, with new zero-candidate exams last.)
+                const examRank = {};
                 if (Array.isArray(publishedExams)) {
-                    publishedExams.forEach(ex => {
+                    publishedExams.forEach((ex, idx) => {
                         const fullTitle = `${ex.title} (${ex.cat})`;
                         if (!(fullTitle in examCounts)) examCounts[fullTitle] = 0;
+                        if (!(fullTitle in examRank)) examRank[fullTitle] = idx;
                     });
                 }
 
                 const _deletedTitles = nhDeletedExamTitleSet();
-                const uniqueExams = Object.keys(examCounts).filter(exName => !_deletedTitles.has(exName));
+                const uniqueExams = Object.keys(examCounts)
+                    .filter(exName => !_deletedTitles.has(exName))
+                    .sort((a, b) => {
+                        const ra = a in examRank ? examRank[a] : Infinity;
+                        const rb = b in examRank ? examRank[b] : Infinity;
+                        if (ra !== rb) return ra - rb;
+                        // Exams no longer in the list (legacy titles with
+                        // candidates) go last, most recent candidate first.
+                        const tDiff = (examLatestTs[b] || 0) - (examLatestTs[a] || 0);
+                        return tDiff !== 0 ? tDiff : a.localeCompare(b);
+                    });
                 let optionsHtml = `<option value="ALL">🌐 All Exams - ${allResults.length}</option>`;
                 uniqueExams.forEach(exName => {
                     const isSel = exName === selectedExam ? 'selected' : '';
