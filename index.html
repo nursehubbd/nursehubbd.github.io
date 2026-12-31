@@ -274,44 +274,57 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-rt-chip:active{transform:scale(.96)}
 .nh-rt-chip.on,.nh-rt-chip.bad.on,.nh-rt-chip.unans.on{background:#062036;border-color:#062036;color:#fff}
 .nh-rt-map{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:11px}
-.nh-rt-num{width:34px;height:34px;border-radius:10px;border:0;font-family:'Inter',sans-serif;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:#16a34a;transition:transform .1s}
+.nh-rt-num{width:34px;height:34px;border-radius:10px;border:0;font-family:'Inter',sans-serif;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:#0d9488;transition:transform .1s}
 .nh-rt-num:active{transform:scale(.92)}
 .nh-rt-num.bad{background:#dc2626}
 .nh-rt-num.unans{background:#cbd5e1;color:#475569}
-.nh-rt-num.partial{background:#bbf7d0;color:#166534}
+.nh-rt-num.partial{background:#99f6e4;color:#115e59}
 @media print{.nh-rt{display:none!important}}
 #quiz-container>div,#nh-answer-review>div{scroll-margin-top:calc(var(--nh-nav-h,118px) + 64px)}
 #quiz-container.nh-all-rendered>div,#nh-answer-review.nh-all-rendered>div{content-visibility:visible;contain-intrinsic-size:none}
 .nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
 
-/* Result top Design F: certificate seal right, info rows left */
-.nh-res-frame{margin:8px 8px 0;border:1.5px solid #cbd5e1;border-radius:16px;padding:5px;background:#fff}
-.nh-res-frame-in{border:1.5px solid #e2e8f0;border-radius:12px;padding:10px 11px 7px}
-.nh-res-top{display:flex;gap:10px;align-items:center;text-align:left}
+/* Result smart design: accent card, code pill, seal right, tinted stat tiles */
+.nh-res-frame{position:relative;margin:10px 10px 0;border:1px solid #e2e8f0;border-radius:18px;background:#fff;overflow:hidden;box-shadow:0 6px 18px rgba(6,38,61,.08)}
+.nh-res-frame::before{content:"";position:absolute;top:0;left:14px;right:14px;height:4px;border-radius:0 0 4px 4px;background:linear-gradient(90deg,#0d9488,#2dd4bf);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-frame-in{padding:14px 14px 12px}
+.nh-res-top{display:flex;gap:12px;align-items:center;text-align:left}
 .nh-res-info{flex:1;min-width:0}
-.nh-res-chip{display:block;color:#0d9488;font-size:11.5px;font-weight:850;line-height:1.25}
-.nh-res-title{font-size:12.5px;font-weight:850;color:#0f172a;line-height:1.3;margin-top:3px;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.nh-res-meta{margin-top:6px}
-.nh-res-row{display:flex;align-items:baseline;gap:8px;min-width:0;padding:3px 0;border-bottom:1px solid #e2e8f0}
+.nh-res-code-row{display:flex;align-items:center;gap:8px;min-width:0}
+.nh-res-chip{flex:none;display:inline-block;background:#ecfdf5;color:#0d9488;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:850;line-height:1.25;padding:3px 10px;border-radius:999px}
+.nh-res-meta-txt{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:750;color:#64748b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nh-res-title{margin-top:7px;overflow-wrap:anywhere}
+.nh-res-title-main{display:block;font-size:17px;font-weight:850;color:#0f172a;line-height:1.25}
+.nh-res-title-sub{display:block;font-size:12.5px;font-weight:800;color:#334155;line-height:1.3;margin-top:1px}
+.nh-res-meta{margin-top:7px}
+.nh-res-row{display:flex;align-items:baseline;gap:8px;min-width:0;padding:3.5px 0;border-bottom:1px solid #e2e8f0}
 .nh-res-row:last-child{border-bottom:0}
-.nh-res-lab{flex:none;width:42px;font-size:10px;font-weight:750;color:#64748b;line-height:1.35}
+.nh-res-lab{flex:none;width:44px;font-size:11px;font-weight:750;color:#64748b;line-height:1.35}
 .nh-res-name,.nh-res-college,.nh-res-time{flex:1;min-width:0;font-size:13.5px;font-weight:850;color:#0f172a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.35}
 .nh-res-time b{font-family:'Inter',sans-serif;font-weight:850}
 .nh-res-status{flex:1;min-width:0;font-family:'Inter',sans-serif;font-size:12.5px;font-weight:850;color:#0f766e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.35}
 .nh-res-status.fair{color:#b45309}
 .nh-res-status.review{color:#dc2626}
-.nh-res-seal{flex:none;position:relative;width:108px;height:108px;border-radius:50%;background:#f0fdfa;border:3px solid #0d9488;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-.nh-res-seal::before{content:"";position:absolute;inset:5px;border:1.5px solid #072a42;border-radius:50%;pointer-events:none}
+.nh-res-seal{flex:none;position:relative;width:112px;height:112px;border-radius:50%;background:#f0fdfa;border:3px solid #0d9488;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-seal::before{content:"";position:absolute;inset:5px;border:1.5px solid #99f6e4;border-radius:50%;pointer-events:none}
 .nh-res-seal-ring{position:absolute;inset:11px;border-radius:50%;background:conic-gradient(from -90deg,#0d9488 calc(var(--p,0)*1%),#e2e8f0 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));pointer-events:none}
 .nh-res-score-label{position:relative;font-size:10px;font-weight:800;color:#64748b;line-height:1.3}
-.nh-res-score{position:relative;font-family:'Inter',sans-serif;font-size:24px;font-weight:850;color:#072a42;line-height:1.12;margin-top:2px}
-.nh-res-total{position:relative;font-family:'Inter',sans-serif;font-size:11px;font-weight:750;color:#334155;line-height:1.3}
+.nh-res-score{position:relative;font-family:'Inter',sans-serif;font-size:25px;font-weight:850;color:#06263d;line-height:1.12;margin-top:2px}
+.nh-res-total{position:relative;font-family:'Inter',sans-serif;font-size:11px;font-weight:750;color:#64748b;line-height:1.3}
 .nh-res-pct{position:relative;font-family:'Inter',sans-serif;font-size:11.5px;font-weight:850;color:#0d9488;line-height:1.3;margin-top:1px}
-.nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:7px;padding-top:6px;border-top:1px solid #e2e8f0;text-align:center}
-.nh-res-stat{padding:0 3px;min-width:0}
-.nh-res-stat p:first-child{font-size:11px;font-weight:750;color:#64748b;line-height:1.3;white-space:nowrap}
-.nh-res-stat p:last-child{font-family:'Inter',sans-serif;font-size:16px;font-weight:850;color:#0f172a;line-height:1.35}
-@media(max-width:380px){.nh-res-frame{margin:7px 7px 0}.nh-res-frame-in{padding:9px 10px 6px}.nh-res-top{gap:8px}.nh-res-seal{width:100px;height:100px}.nh-res-score{font-size:22px}.nh-res-title{font-size:13px}.nh-res-lab{width:40px;font-size:10.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-status{font-size:12px}.nh-res-stat p:first-child{font-size:9.5px}}
+.nh-res-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:11px;text-align:left}
+.nh-res-stat{position:relative;min-width:0;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:8px 9px 6px;display:flex;flex-direction:column}
+.nh-res-stat::before{content:"";width:16px;height:3px;border-radius:2px;background:#06263d;margin-bottom:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.nh-res-stat:nth-child(2)::before{background:#0d9488}
+.nh-res-stat:nth-child(3)::before{background:#dc2626}
+.nh-res-stat:nth-child(4)::before{background:#64748b}
+.nh-res-stat:nth-child(5)::before{background:#d97706}
+.nh-res-stat p:first-child{font-size:10.5px;font-weight:750;color:#64748b;line-height:1.3;white-space:nowrap}
+.nh-res-stat p:last-child{font-family:'Inter',sans-serif;font-size:17px;font-weight:850;color:#06263d;line-height:1.3;align-self:flex-end}
+.nh-res-stat:nth-child(2) p:last-child{color:#0d9488}
+.nh-res-stat:nth-child(4) p:last-child{color:#64748b}
+.nh-res-stat:nth-child(5) p:last-child{color:#d97706}
+@media(max-width:380px){.nh-res-frame{margin:8px 8px 0}.nh-res-frame-in{padding:12px 11px 10px}.nh-res-top{gap:9px}.nh-res-seal{width:102px;height:102px}.nh-res-score{font-size:23px}.nh-res-title-main{font-size:15.5px}.nh-res-lab{width:40px;font-size:10.5px}.nh-res-name,.nh-res-college,.nh-res-time,.nh-res-status{font-size:12px}.nh-res-stat{padding:7px 7px 5px}.nh-res-stat p:first-child{font-size:9.5px}.nh-res-stat p:last-child{font-size:15px}}
 .nh-rt-pos-total b{display:inline}
 </style>
 </head>
@@ -707,7 +720,7 @@ Start Exam ➡️
 <div class="nh-res-frame"><div class="nh-res-frame-in">
 <div class="nh-res-top">
 <div class="nh-res-info">
-<span class="nh-res-chip" id="res-exam-code">ফলাফল</span>
+<div class="nh-res-code-row"><span class="nh-res-chip" id="res-exam-code">ফলাফল</span><span class="nh-res-meta-txt" id="res-exam-meta"></span></div>
 <p class="nh-res-title font-en" id="res-exam-title-banner"></p>
 <div class="nh-res-meta">
 <div class="nh-res-row"><span class="nh-res-lab">নাম</span><span class="nh-res-name font-en" id="res-std-name"></span></div>
@@ -731,7 +744,7 @@ Start Exam ➡️
 <p id="res-breakdown" class="hidden text-center text-[11px] font-bold text-slate-500 mb-3"></p>
 <div id="nh-attempt-notice" class="hidden mb-3 text-slate-500 text-[12.5px] font-bold text-center"></div>
 <div class="grid grid-cols-2 gap-2 mb-1 no-print">
-<button type="button" onclick="downloadOnePageExamResultCard()" class="w-full text-white px-3 py-2.5 rounded-xl font-extrabold text-[13px] shadow transition" style="background:#0d9488"><span>রেজাল্ট শিট ডাউনলোড</span></button>
+<button type="button" onclick="downloadOnePageExamResultCard()" class="w-full text-white px-3 py-2.5 rounded-xl font-extrabold text-[13px] shadow transition" style="background:linear-gradient(90deg,#0d9488,#14b8a6)"><span>রেজাল্ট শিট ডাউনলোড</span></button>
 <button type="button" onclick="printFullExamWithQuestions()" class="w-full bg-white px-3 py-2.5 rounded-xl font-extrabold text-[13px] shadow transition" style="color:#062036;border:1.5px solid #062036"><span>উত্তরপত্র ডাউনলোড</span></button>
 </div>
 <div id="nh-review-tools" class="nh-rt hidden no-print"></div>
@@ -3417,7 +3430,35 @@ function toggleExamVisibility(examId) {
         }
         function nhSetResultCode(title) {
             const chip = document.getElementById('res-exam-code'); if (!chip) return;
-            chip.innerText = 'ফলাফল';
+            const banner = document.getElementById('res-exam-title-banner');
+            const full = String((banner && banner.innerText) || title || '').trim();
+            if (banner) banner.dataset.full = full;
+            const codeM = full.match(/\(([A-Z]{1,3}\d{3})\)/);
+            const catM = full.match(/\((Academic|Admission[^)]*|Licensing[^)]*|BPSC[^)]*)\)\s*$/i);
+            const typeM = full.match(/\b(Final|Supplementary)\b/i);
+            const yearM = full.match(/\b(20\d{2})\s*[-\u2013]\s*(20\d{2})\b/) || full.match(/\b(20\d{2})\b/);
+            chip.innerText = codeM ? codeM[1] : 'ফলাফল';
+            const meta = document.getElementById('res-exam-meta');
+            if (meta) {
+                const parts = [];
+                if (typeM) parts.push(typeM[1][0].toUpperCase() + typeM[1].slice(1).toLowerCase());
+                if (yearM) parts.push(yearM[2] ? yearM[1] + '\u2013' + yearM[2] : yearM[1]);
+                meta.innerText = parts.join(' \u2022 ');
+                meta.style.display = parts.length ? '' : 'none';
+            }
+            if (banner && full) {
+                let main = full, rest = '';
+                if (codeM) { main = full.slice(0, codeM.index).trim(); rest = full.slice(codeM.index + codeM[0].length).trim(); }
+                else if (typeM && typeM.index > 0) { main = full.slice(0, typeM.index).trim(); rest = full.slice(typeM.index).trim(); }
+                rest = rest.replace(/\b(Final|Supplementary)\b/i, '').replace(/\b20\d{2}\s*[-\u2013]\s*20\d{2}\b/, '').replace(/\b20\d{2}\b/, '');
+                if (catM) rest = rest.replace(catM[0], '');
+                rest = rest.replace(/^[\s\-\u2013\u2022]+|[\s\-\u2013\u2022]+$/g, '').replace(/\s+/g, ' ').trim();
+                main = main.replace(/[\s\-\u2013]+$/, '').trim() || full;
+                const sub = (rest && rest.toLowerCase() !== main.toLowerCase()) ? rest + (catM ? ' (' + catM[1] + ')' : '') : (catM && codeM ? '(' + catM[1] + ')' : '');
+                banner.textContent = '';
+                const mEl = document.createElement('span'); mEl.className = 'nh-res-title-main'; mEl.textContent = main; banner.appendChild(mEl);
+                if (sub) { const sEl = document.createElement('span'); sEl.className = 'nh-res-title-sub'; sEl.textContent = sub; banner.appendChild(sEl); }
+            }
         }
         function nhToggleNegBox(show) {
             const box = document.getElementById('res-neg-box');
@@ -3617,7 +3658,7 @@ function toggleExamVisibility(examId) {
                 '<div class="nh-rt-map">' + flags.map((f, i) =>
                     '<button type="button" class="nh-rt-num ' + f.status + '" onclick="nhReviewJump(' + i + ')">' + (i + 1) + '</button>').join('') + '</div>' +
                 '<div class="nh-a-legend"><span class="nh-a-legend-title">উত্তর পর্যালোচনা</span>' +
-                '<span class="nh-a-legend-item"><span class="nh-a-legend-dot" style="background:#16a34a"></span>সঠিক উত্তর</span>' +
+                '<span class="nh-a-legend-item"><span class="nh-a-legend-dot" style="background:#0d9488"></span>সঠিক উত্তর</span>' +
                 '<span class="nh-a-legend-item"><span class="nh-a-legend-dot" style="background:#dc2626"></span>ভুল টিক</span></div>';
             tools.classList.remove('hidden');
             nhStartLiveRank(snapshot, delayMs);
@@ -4239,9 +4280,8 @@ function toggleExamVisibility(examId) {
             const name = sanitizeInput(document.getElementById('res-std-name')?.innerText || candidateInfo.name || '-');
             const session = sanitizeInput((document.getElementById('res-std-session')?.textContent || '').trim() || candidateInfo.session || '-');
             const course = sanitizeInput((document.getElementById('res-std-course')?.textContent || '').trim() || candidateInfo.course || '-');
-            const examBanner = sanitizeInput(document.getElementById('res-exam-title-banner')?.innerText || activeExamTitle || 'Online Model Test');
+            const examBanner = sanitizeInput(document.getElementById('res-exam-title-banner')?.dataset.full || document.getElementById('res-exam-title-banner')?.innerText || activeExamTitle || 'Online Model Test');
             const _scoreOnly = sanitizeInput(document.getElementById('score-text')?.innerText || '');
-            const scoreHeadline = _scoreOnly ? ('প্রাপ্ত নম্বর: ' + _scoreOnly.replace(/^প্রাপ্ত নম্বর:\s*/, '')) : '';
             const timeTaken = sanitizeInput(document.getElementById('res-time-taken')?.innerText || '-');
             const statusText = sanitizeInput(String(document.getElementById('res-status')?.innerText || '-').replace(/^Status:\s*/, ''));
             const totalQs = sanitizeInput(document.getElementById('res-total')?.innerText || '0');
@@ -4265,14 +4305,21 @@ function toggleExamVisibility(examId) {
             const _resNc = !!((_resExam && _resExam.nameCollegeOnly)
                 || (_courseWrap && _courseWrap.style.display === 'none')
                 || ((_resSlbl === 'কলেজ' || _resSlbl === 'College') && session !== '-' && _normVal(session) === _normVal(course)));
+            const _statusColor = /need review/i.test(statusText) ? '#dc2626' : /fair/i.test(statusText) ? '#b45309' : '#0f766e';
+            const _row = (lbl, val, color) => '<div class="irow"><span class="ilbl">' + lbl + '</span><span class="ival"' + (color ? ' style="color:' + color + '"' : '') + '>' + val + '</span></div>';
             const infoRows = _resNc
-                ? '<tr><td class="lbl">নাম</td><td class="val">' + name + '</td><td class="lbl">কলেজ</td><td class="val">' + session + '</td></tr>'
-                + '<tr><td class="lbl">সময়</td><td class="val">' + timeTaken + '</td><td class="lbl">Status</td><td class="val">' + statusText + '</td></tr>'
-                + '<tr><td class="lbl">তারিখ</td><td class="val" colspan="3">' + issueDate + '</td></tr>'
-                : '<tr><td class="lbl">নাম</td><td class="val">' + name + '</td><td class="lbl">' + _resSlbl + '</td><td class="val">' + session + '</td></tr>'
-                + '<tr><td class="lbl">' + _resClbl + '</td><td class="val">' + course + '</td><td class="lbl">সময়</td><td class="val">' + timeTaken + '</td></tr>'
-                + '<tr><td class="lbl">Status</td><td class="val">' + statusText + '</td><td class="lbl">তারিখ</td><td class="val">' + issueDate + '</td></tr>';
-            const qrData = encodeURIComponent('https://nursehubbd.github.io/');
+                ? _row('নাম', name) + _row('কলেজ', session) + _row('সময়', timeTaken) + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate)
+                : _row('নাম', name) + _row(_resSlbl, session) + _row(_resClbl, course) + _row('সময়', timeTaken) + _row('Status', statusText, _statusColor) + _row('তারিখ', issueDate);
+            const _scoreParts = String(_scoreOnly || '').split('/').map(x => x.trim());
+            const _scoreNum = _scoreParts[0] || correctPts;
+            const _scoreTot = _scoreParts[1] || totalQs;
+            const _pctTxt = sanitizeInput(document.getElementById('res-grade-line')?.innerText || '');
+            const _pctNum = Math.max(0, Math.min(100, parseFloat(_pctTxt) || 0));
+            const _posTxt = String(document.getElementById('nh-rt-position')?.innerText || '');
+            const _posM = _posTxt.match(/(\d+)তম[\s\S]*?(\d+)\s*জন/);
+            const positionBar = _posM
+                ? '<div class="posbar"><span class="posdot"></span><span>আপনার পজিশন: ' + _posM[1] + 'তম</span><span class="postotal">মোট পরীক্ষার্থী ' + _posM[2] + ' জন</span></div>'
+                : '';
 
             const printWin = window.open('', '_blank');
             if (!printWin) {
@@ -4294,71 +4341,87 @@ function toggleExamVisibility(examId) {
                         @page { size: A4 portrait; margin: 10mm; }
                         * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
                         body { font-family: 'Inter', 'Hind Siliguri', sans-serif; background: #ffffff; color: #0f172a; margin: 0; padding: 0; }
-                        .card { border: 2px solid #e2e8f0; border-radius: 18px; overflow: hidden; max-width: 720px; margin: 0 auto; page-break-inside: avoid; }
-                        .header { background: linear-gradient(90deg, #062036, #083a4a); color: #ffffff; padding: 24px 20px; text-align: center; }
-                        .badge { display: inline-block; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); padding: 4px 14px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-                        .brand { font-size: 26px; font-weight: 800; margin: 8px 0 2px; }
-                        .sub { font-size: 12px; color: #94c5d2; margin: 0; }
-                        .exam-name { font-size: 16px; font-weight: 700; color: #cbe1eb; margin-top: 10px; }
-                        .score-banner { background: #fff; border-bottom: 1px solid #e2e8f0; padding: 16px; text-align: center; }
-                        .score-banner h2 { margin: 0; font-size: 24px; font-weight: 800; color: #0f172a; }
-                        .body { padding: 22px 24px; }
-                        .info-table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 13px; }
-                        .info-table td { padding: 9px 12px; border: 1px solid #cbd5e1; }
-                        .info-table td.lbl { background: #f8fafc; color: #475569; font-weight: 600; width: 32%; }
-                        .info-table td.val { font-weight: 700; color: #0f172a; }
-                        .stats-grid { display: grid; grid-template-columns: repeat(${_showNeg ? 5 : 4}, 1fr); gap: 10px; text-align: center; margin-bottom: 20px; }
-                        .stat-box { padding: 12px 8px; border-radius: 12px; border: 1px solid #e2e8f0; background: #fff; }
-                        .stat-box .st-title { font-size: 11px; color: #64748b; font-weight: 600; display: block; margin-bottom: 4px; }
-                        .stat-box .st-num { font-size: 19px; font-weight: 800; }
-                        .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1.5px dashed #cbd5e1; padding-top: 16px; margin-top: 8px; font-size: 11px; color: #64748b; }
+                        .card { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; max-width: 720px; margin: 0 auto; page-break-inside: avoid; display: flex; flex-direction: column; min-height: 250mm; }
+                        .header { background: linear-gradient(90deg, #06263d, #084a5f); color: #ffffff; padding: 20px 26px 16px; position: relative; }
+                        .header::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: linear-gradient(90deg, #0d9488, #2dd4bf); }
+                        .hrow { display: flex; align-items: center; gap: 14px; }
+                        .logo { flex: none; width: 46px; height: 46px; background: #fff; border-radius: 12px; position: relative; }
+                        .logo::before { content: ""; position: absolute; left: 19px; top: 10px; width: 8px; height: 26px; border-radius: 3px; background: #0d9488; }
+                        .logo::after { content: ""; position: absolute; left: 10px; top: 19px; width: 26px; height: 8px; border-radius: 3px; background: #0d9488; }
+                        .brand { font-size: 27px; font-weight: 800; line-height: 1.15; }
+                        .brand .hub { color: #5eead4; }
+                        .brand .bd { color: #5eead4; font-size: 15px; vertical-align: 6px; margin-left: 4px; }
+                        .sub { font-size: 12px; color: #bfdbfe; margin: 1px 0 0; }
+                        .badge { margin-left: auto; flex: none; background: #0d9488; color: #fff; padding: 6px 18px; border-radius: 999px; font-size: 14px; font-weight: 800; }
+                        .exam-name { font-size: 15.5px; font-weight: 700; color: #e0f2fe; margin-top: 14px; line-height: 1.4; }
+                        .body { padding: 26px 30px 22px; display: flex; flex-direction: column; flex: 1; }
+                        .top { display: flex; align-items: center; gap: 34px; }
+                        .seal { flex: none; position: relative; width: 176px; height: 176px; border-radius: 50%; background: #f0fdfa; border: 3px solid #0d9488; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+                        .seal::before { content: ""; position: absolute; inset: 7px; border: 1.5px solid #99f6e4; border-radius: 50%; }
+                        .seal-ring { position: absolute; inset: 15px; border-radius: 50%; background: conic-gradient(from -90deg, #0d9488 calc(var(--p,0)*1%), #e2e8f0 0); -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px)); }
+                        .seal .sl { position: relative; font-size: 13px; font-weight: 700; color: #64748b; }
+                        .seal .sn { position: relative; font-size: 44px; font-weight: 800; color: #06263d; line-height: 1.1; }
+                        .seal .st { position: relative; font-size: 17px; font-weight: 700; color: #64748b; }
+                        .seal .sp { position: relative; font-size: 17px; font-weight: 800; color: #0d9488; }
+                        .info { flex: 1; min-width: 0; }
+                        .irow { display: flex; align-items: baseline; gap: 16px; padding: 8px 0; border-bottom: 1px solid #e2e8f0; }
+                        .ilbl { flex: none; width: 74px; font-size: 14px; font-weight: 700; color: #64748b; }
+                        .ival { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 800; color: #0f172a; overflow-wrap: anywhere; }
+                        .stats-grid { display: grid; grid-template-columns: repeat(${_showNeg ? 5 : 4}, 1fr); gap: 12px; margin-top: 28px; }
+                        .stat-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px 12px; }
+                        .stat-box::before { content: ""; display: block; width: 26px; height: 5px; border-radius: 3px; background: #06263d; margin-bottom: 8px; }
+                        .stat-box:nth-child(2)::before { background: #0d9488; }
+                        .stat-box:nth-child(3)::before { background: #dc2626; }
+                        .stat-box:nth-child(4)::before { background: #64748b; }
+                        .stat-box:nth-child(5)::before { background: #d97706; }
+                        .st-title { font-size: 13px; color: #64748b; font-weight: 700; display: block; }
+                        .st-num { font-size: 30px; font-weight: 800; color: #06263d; line-height: 1.25; }
+                        .posbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, #06263d, #084a5f); color: #fff; border-radius: 14px; padding: 16px 22px; margin-top: 22px; font-size: 18px; font-weight: 800; }
+                        .posdot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
+                        .postotal { margin-left: auto; color: #bfdbfe; font-size: 15.5px; font-weight: 700; }
+                        .note { background: #f0fdfa; border: 1.5px solid #99f6e4; border-radius: 14px; padding: 18px 22px; margin-top: 22px; }
+                        .note b { display: block; font-size: 16px; color: #06263d; margin-bottom: 6px; }
+                        .note .url { color: #0d9488; font-weight: 800; font-size: 15px; }
+                        .note .disc { display: block; color: #64748b; font-size: 13px; margin-top: 5px; }
+                        .spacer { flex: 1; }
+                        .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 26px; font-size: 14px; }
+                        .footer .fb { font-weight: 800; color: #06263d; }
+                        .footer .ft { font-weight: 800; color: #0d9488; }
                     </style>
                 </head>
                 <body>
                     <div class="card">
                         <div class="header">
-                            <span class="badge">রেজাল্ট শিট</span>
-                            <div class="brand">NurseHub BD</div>
-                            <p class="sub">Admission • Academic • Licensing • BPSC</p>
+                            <div class="hrow">
+                                <div class="logo"></div>
+                                <div>
+                                    <div class="brand">Nurse<span class="hub">Hub</span><span class="bd">BD</span></div>
+                                    <p class="sub">Admission \u2022 Academic \u2022 Licensing \u2022 BPSC</p>
+                                </div>
+                                <span class="badge">রেজাল্ট শিট</span>
+                            </div>
                             <div class="exam-name">${examBanner}</div>
                         </div>
-                        <div class="score-banner">
-                            <h2>${scoreHeadline}</h2>
-                        </div>
                         <div class="body">
-                            <table class="info-table">${infoRows}</table>
-
+                            <div class="top">
+                                <div class="seal"><span class="seal-ring" style="--p:${Math.max(_pctNum, _pctNum > 0 ? 4 : 0)}"></span><span class="sl">প্রাপ্ত নম্বর</span><span class="sn">${_scoreNum}</span><span class="st">/ ${_scoreTot}</span><span class="sp">${_pctTxt}</span></div>
+                                <div class="info">${infoRows}</div>
+                            </div>
                             <div class="stats-grid">
-                                <div class="stat-box">
-                                    <span class="st-title">সব প্রশ্ন</span>
-                                    <span class="st-num" style="color:#0f172a;">${totalQs}</span>
-                                </div>
-                                <div class="stat-box">
-                                    <span class="st-title">প্রাপ্ত নম্বর</span>
-                                    <span class="st-num" style="color:#0f172a;">${correctPts}</span>
-                                </div>
-                                <div class="stat-box">
-                                    <span class="st-title">ভুল উত্তর</span>
-                                    <span class="st-num" style="color:#dc2626;">${wrongAns}</span>
-                                </div>
-                                <div class="stat-box">
-                                    <span class="st-title">উত্তর দেননি</span>
-                                    <span class="st-num" style="color:#0f172a;">${unansAns}</span>
-                                </div>
-                                ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#0f172a;">${negDed}</span></div>` : ''}
+                                <div class="stat-box"><span class="st-title">সব প্রশ্ন</span><span class="st-num">${totalQs}</span></div>
+                                <div class="stat-box"><span class="st-title">প্রাপ্ত নম্বর</span><span class="st-num" style="color:#0d9488;">${correctPts}</span></div>
+                                <div class="stat-box"><span class="st-title">ভুল উত্তর</span><span class="st-num" style="color:#dc2626;">${wrongAns}</span></div>
+                                <div class="stat-box"><span class="st-title">উত্তর দেননি</span><span class="st-num" style="color:#64748b;">${unansAns}</span></div>
+                                ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#d97706;">${negDed}</span></div>` : ''}
                             </div>
-                            ${document.getElementById('res-breakdown')?.textContent ? `<p style="text-align:center;font-size:12px;font-weight:700;color:#475569;margin:-8px 0 18px;">${sanitizeInput(document.getElementById('res-breakdown').textContent)}</p>` : ''}
-
-                            <div class="footer">
-                                <div>
-                                    <b style="color:#0f172a;display:block;font-size:12px;margin-bottom:3px;">অনলাইন রেজাল্ট শিট</b>
-                                    <span>https://nursehubbd.github.io/</span><br>
-                                    <span>এটি অনলাইন মডেল টেস্টের ফলাফল, প্রতিষ্ঠানের অফিসিয়াল ট্রান্সক্রিপ্ট নয়।</span>
-                                </div>
-                                <div style="border:1px solid #e2e8f0;padding:4px;border-radius:8px;background:#fff;">
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=90x90&data=${qrData}" width="78" height="78" alt="QR" loading="lazy" decoding="async">
-                                </div>
+                            ${positionBar}
+                            <div class="note">
+                                <b>অনলাইন রেজাল্ট শিট</b>
+                                <span class="url">https://nursehubbd.github.io/</span>
+                                <span class="disc">এটি অনলাইন মডেল টেস্টের ফলাফল, প্রতিষ্ঠানের অফিসিয়াল ট্রান্সক্রিপ্ট নয়।</span>
                             </div>
+                            <div class="spacer"></div>
+                            <div class="footer"><span class="fb">NurseHub BD</span><span class="ft">Learn \u2022 Share \u2022 Grow</span></div>
                         </div>
                     </div>
                     <script>
