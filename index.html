@@ -3494,8 +3494,15 @@ function toggleExamVisibility(examId) {
             try {
                 const rows = await nhRest('rpc/exam_rank', { method: 'POST', timeoutMs: 10000, body: { p_exam_title: examTitle, p_score: Number(snapshot.score) || 0 } });
                 const row = Array.isArray(rows) ? rows[0] : rows;
-                if (row && Number(row.total) > 0) {
-                    el.innerHTML = 'আপনার পজিশন: <b>' + Number(row.rank) + ' / ' + Number(row.total) + '</b>';
+                if (row) {
+                    // Rank can exceed the backend total when this candidate's
+                    // own attempt is not in exam_attempts (e.g. local-only
+                    // previous result): everyone counted scored higher, so
+                    // including this candidate the total is at least the rank.
+                    // Never display an impossible position like 11 / 10.
+                    const rank = Math.max(1, Math.round(Number(row.rank) || 1));
+                    const total = Math.max(rank, Math.round(Number(row.total) || 0));
+                    el.innerHTML = 'আপনার পজিশন: <b>' + rank + 'তম</b> · মোট পরীক্ষার্থী <b>' + total + ' জন</b>';
                 }
             } catch (e) { /* rank RPC not installed yet: keep placeholder */ }
         }
@@ -3517,7 +3524,7 @@ function toggleExamVisibility(examId) {
             const unansN = flags.filter(f => f.unans).length;
             tools.innerHTML =
                 '<div class="nh-rt-pos"><span class="nh-rt-dot"></span><span class="nh-rt-live">LIVE</span>' +
-                '<span class="nh-rt-pos-txt" id="nh-rt-position">আপনার পজিশন: <b>— / —</b></span></div>' +
+                '<span class="nh-rt-pos-txt" id="nh-rt-position">আপনার পজিশন: <b>—তম</b> · মোট পরীক্ষার্থী <b>— জন</b></span></div>' +
                 '<div class="nh-rt-chips">' +
                 '<button type="button" class="nh-rt-chip on" onclick="nhReviewFilter(\'all\',this)">সব (' + flags.length + ')</button>' +
                 '<button type="button" class="nh-rt-chip bad" onclick="nhReviewFilter(\'bad\',this)">ভুল আছে (' + wrongN + ')</button>' +
