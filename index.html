@@ -3432,7 +3432,12 @@ async function nhLoadExamVisibility() {
             });
         }
 
-        // ===== One-attempt lock: same student + same exam = result only =====
+        // ===== One-attempt lock: ONE attempt per device per exam =====
+        // Owner's rule (2027-01-01): from one phone, the same exam can be
+        // taken only once — changing the name/college does not allow a
+        // second attempt. So the device lock is keyed by examId ONLY.
+        // The backend identity check below still catches the same
+        // name+college on a different device.
         function nhNormIdentity(v) { return String(v || '').normalize('NFC').trim().toLowerCase().replace(/[.'\u2019\-_]+/g, ' ').replace(/[^\p{L}\p{M}\p{N} ]+/gu, ' ').replace(/\s+/g, ' ').trim(); }
         function nhIdentityKey(examId, examTitle, name, session, course) {
             return [examId, examTitle, name, session, course].map(nhNormIdentity).join('|');
@@ -3445,26 +3450,39 @@ async function nhLoadExamVisibility() {
             try { const a = nhSafeParse('nh_attempted_exams_v1', null); return Array.isArray(a) ? a : []; }
             catch (e) { return []; }
         }
+        function nhDeviceIndexEntry(examId) {
+            // Earliest recorded attempt of this exam on THIS device,
+            // whoever took it.
+            const hits = nhReadAttemptIndex().filter(x => x && x.examId === examId);
+            if (!hits.length) return null;
+            hits.sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0));
+            return hits[0];
+        }
         function nhSaveAttemptIndex(snapshot) {
             try {
                 if (!snapshot || !snapshot.examId || !snapshot.name) return;
-                const key = snapshot.examId + '|' + nhNormIdentity(snapshot.name);
-                let idx = nhReadAttemptIndex().filter(x => x && (x.examId + '|' + nhNormIdentity(x.name)) !== key);
+                // One entry per exam per device: keep the FIRST attempt,
+                // never overwrite it with a later name.
+                if (nhDeviceIndexEntry(snapshot.examId)) return;
+                let idx = nhReadAttemptIndex().filter(x => x && x.examId);
                 idx.push({ examId: snapshot.examId, name: snapshot.name, session: snapshot.session || '', course: snapshot.course || '', ts: Date.now() });
                 while (idx.length > 200) idx.shift();
                 localStorage.setItem('nh_attempted_exams_v1', JSON.stringify(idx));
             } catch (e) {}
         }
-        function nhLocalPreviousAttempt(examId, name) {
-            // Same device + same exam + same name = same student, even if the
-            // college/session spelling changed between visits.
-            const n = nhNormIdentity(name);
+        function nhLocalPreviousAttempt(examId) {
+            // Same device + same exam = already attempted, REGARDLESS of
+            // the name/college entered this time. Prefer the snapshot of
+            // the earliest recorded attempt on this device.
             const locks = nhReadLocks();
-            for (const k of Object.keys(locks)) {
-                const s = locks[k];
-                if (s && s.examId === examId && nhNormIdentity(s.name) === n) return s;
+            const mine = Object.keys(locks).map(k => locks[k]).filter(s => s && s.examId === examId);
+            if (!mine.length) return null;
+            const idx = nhDeviceIndexEntry(examId);
+            if (idx) {
+                const first = mine.find(s => nhNormIdentity(s.name) === nhNormIdentity(idx.name));
+                if (first) return first;
             }
-            return null;
+            return mine[0];
         }
         function nhSaveLock(snapshot) {
             nhSaveAttemptIndex(snapshot);
@@ -3974,9 +3992,18 @@ async function nhLoadExamVisibility() {
         }
         async function nhCheckPreviousAttempt(chosenExam, name, session, course) {
             const identity = nhIdentityKey(chosenExam.id, chosenExam.title, name, session, course);
-            const local = nhReadLocks()[identity] || nhLocalPreviousAttempt(chosenExam.id, name);
-            if (local) return local;
             const examTitle = `${chosenExam.title} (${chosenExam.cat})`;
+            // Device rule first: this phone already took this exam (under
+            // ANY name) -> previous result, no second attempt. Checked
+            // before the backend, so it holds even offline.
+            const local = nhLocalPreviousAttempt(chosenExam.id) || nhReadLocks()[identity];
+            if (local) return local;
+            const devIdx = nhDeviceIndexEntry(chosenExam.id);
+            if (devIdx) {
+                // Snapshot evicted (20-lock cap) but the device index
+                // remains: still one attempt only on this phone.
+                return { identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat, examTitle, name: devIdx.name || name, session: devIdx.session || session, course: devIdx.course || course, score: 0, total: 0, correct: null, wrong: null, negative: null, percent: null, timeTaken: '', date: devIdx.ts ? new Date(devIdx.ts).toLocaleString('en-BD') : '', answers: [], _indexOnly: true };
+            }
             let lastErr = null;
             for (let attempt = 0; attempt < 2; attempt++) {
                 try {
@@ -3995,14 +4022,7 @@ async function nhLoadExamVisibility() {
                         if (r0 && r0.course && nhNormIdentity(r0.course) !== nhNormIdentity(course)) res = [];
                     }
                     const row = Array.isArray(res) ? res[0] : res;
-                    if (!row) {
-                        // Snapshot may have been evicted (20-lock cap) or the
-                        // backend insert may have failed after a real attempt
-                        // on this device: the lightweight index still blocks.
-                        const idx = nhReadAttemptIndex().find(x => x && x.examId === chosenExam.id && nhNormIdentity(x.name) === nhNormIdentity(name));
-                        if (idx) return { identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat, examTitle, name, session: idx.session || session, course: idx.course || course, score: 0, total: 0, correct: null, wrong: null, negative: null, percent: null, timeTaken: '', date: idx.ts ? new Date(idx.ts).toLocaleString('en-BD') : '', answers: [], _indexOnly: true };
-                        return null;
-                    }
+                    if (!row) return null; // device index already checked above
                     let snapshot;
                     if (row.details && typeof row.details === 'object' && Array.isArray(row.details.answers)) {
                         snapshot = row.details;
