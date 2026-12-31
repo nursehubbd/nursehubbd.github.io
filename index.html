@@ -191,6 +191,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
             }
             body.print-answer-sheet #nh-answer-review > div,
             body.print-answer-sheet #quiz-container > div {
+                display: block !important;
                 content-visibility: visible !important;
                 contain-intrinsic-size: none !important;
                 page-break-inside: avoid !important;
@@ -257,6 +258,26 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-a-mark.neutral{color:#111827}
 .nh-a-unans{display:block;margin:4px 0 0;color:#b45309;font-size:12px;font-weight:700;line-height:1.5}
 .nh-a-exp{margin-top:14px;padding-left:12px;border-left:4px solid #0d9488;color:#52657a;font-size:13.5px;line-height:1.65;text-align:left}
+/* Live review tools: position strip, filter chips, question map */
+.nh-rt{margin-top:12px;text-align:left}
+.nh-rt-pos{display:flex;align-items:center;gap:9px;background:linear-gradient(135deg,#0b2a4a,#0f4c5c);color:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 4px 14px rgba(11,42,74,.25)}
+.nh-rt-dot{flex:none;width:9px;height:9px;border-radius:999px;background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.55);animation:nhRtPulse 1.8s ease-out infinite}
+@keyframes nhRtPulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 8px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.nh-rt-live{flex:none;font-family:'Inter',sans-serif;font-size:9.5px;font-weight:900;letter-spacing:.14em;color:#04211d;background:#2dd4bf;border-radius:999px;padding:2px 8px}
+.nh-rt-pos-txt{font-size:15.5px;font-weight:800;line-height:1.3}
+.nh-rt-pos-txt b{font-family:'Inter',sans-serif}
+.nh-rt-chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:11px}
+.nh-rt-chip{border:1.5px solid #cbd5e1;background:#fff;color:#334155;border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:800;cursor:pointer;transition:background .12s,color .12s,border-color .12s}
+.nh-rt-chip:active{transform:scale(.96)}
+.nh-rt-chip.on{background:#0f766e;border-color:#0f766e;color:#fff}
+.nh-rt-chip.bad.on{background:#dc2626;border-color:#dc2626}
+.nh-rt-chip.unans.on{background:#d97706;border-color:#d97706}
+.nh-rt-map{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;padding:11px}
+.nh-rt-num{width:34px;height:34px;border-radius:10px;border:0;font-family:'Inter',sans-serif;font-size:12px;font-weight:800;cursor:pointer;color:#fff;background:#16a34a;transition:transform .1s}
+.nh-rt-num:active{transform:scale(.92)}
+.nh-rt-num.bad{background:#dc2626}
+.nh-rt-num.unans{background:#cbd5e1;color:#475569}
+@media print{.nh-rt{display:none!important}}
 .nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
 </style>
 </head>
@@ -675,6 +696,7 @@ Start Exam ➡️
 <button type="button" onclick="downloadOnePageExamResultCard()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-lg font-extrabold text-xs shadow-md transition"><span>📄 Download Result Sheet</span></button>
 <button type="button" onclick="printFullExamWithQuestions()" class="bg-slate-800 hover:bg-slate-900 text-white px-3 py-2 rounded-lg font-bold text-xs shadow transition"><span>🖨️ উত্তরপত্র সংগ্রহ করুন</span></button>
 </div>
+<div id="nh-review-tools" class="nh-rt hidden no-print"></div>
 <div id="nh-answer-review" class="hidden mt-3 space-y-3 max-h-[70vh] overflow-y-auto pr-1"></div>
 <p class="text-center text-[10px] text-slate-400 mt-2">NurseHub BD • Learn • Share • Grow</p>
 </div>
@@ -3307,12 +3329,94 @@ function toggleExamVisibility(examId) {
             if (box) box.style.display = show ? '' : 'none';
             if (grid) { grid.classList.toggle('grid-cols-4', !!show); grid.classList.toggle('grid-cols-3', !show); }
         }
+
+        function nhQuestionFlags(item) {
+            const isTF = item.type === 'tf' || Array.isArray(item.correct);
+            if (isTF) {
+                let wrong = false, unans = false;
+                (item.options || []).forEach((_, oi) => {
+                    const sv = Array.isArray(item.student) ? item.student[oi] : null;
+                    const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
+                    const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
+                    if (sTxt === null) unans = true;
+                    else if (sTxt !== cTxt) wrong = true;
+                });
+                return { wrong, unans, status: wrong ? 'bad' : unans ? 'unans' : 'ok' };
+            }
+            const unans = item.student === null || item.student === undefined || item.student === '';
+            const wrong = !unans && Number(item.student) !== Number(item.correct);
+            return { wrong, unans, status: wrong ? 'bad' : unans ? 'unans' : 'ok' };
+        }
+        function nhReviewItems() {
+            const review = document.getElementById('nh-answer-review');
+            if (review && !review.classList.contains('hidden') && review.children.length) return Array.from(review.children);
+            const quiz = document.getElementById('quiz-container');
+            return quiz ? Array.from(quiz.children) : [];
+        }
+        window.nhReviewFilter = function (mode, btn) {
+            document.querySelectorAll('.nh-rt-chip').forEach(c => c.classList.toggle('on', c === btn));
+            nhReviewItems().forEach(el => {
+                const show = mode === 'all' || (mode === 'bad' && el.dataset.nhWrong === '1') || (mode === 'unans' && el.dataset.nhUnans === '1');
+                el.style.display = show ? '' : 'none';
+            });
+        };
+        window.nhReviewJump = function (i) {
+            const chip = document.querySelector('.nh-rt-chip');
+            if (chip) nhReviewFilter('all', chip);
+            const el = nhReviewItems()[i];
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        };
+        var __nhRankTimer = null;
+        function nhStopLiveRank() { if (__nhRankTimer) { clearInterval(__nhRankTimer); __nhRankTimer = null; } }
+        async function nhFetchLiveRank(snapshot) {
+            const el = document.getElementById('nh-rt-position');
+            if (!el || typeof nhRest !== 'function') return;
+            const examTitle = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
+            if (!examTitle) return;
+            try {
+                const rows = await nhRest('rpc/exam_rank', { method: 'POST', timeoutMs: 10000, body: { p_exam_title: examTitle, p_score: Number(snapshot.score) || 0 } });
+                const row = Array.isArray(rows) ? rows[0] : rows;
+                if (row && Number(row.total) > 0) {
+                    el.innerHTML = 'আপনার পজিশন: <b>' + Number(row.rank) + ' / ' + Number(row.total) + '</b>';
+                }
+            } catch (e) { /* rank RPC not installed yet: keep placeholder */ }
+        }
+        function nhStartLiveRank(snapshot, delayMs) {
+            nhStopLiveRank();
+            const run = () => {
+                const box = document.getElementById('result-box');
+                if (!box || box.classList.contains('hidden')) { nhStopLiveRank(); return; }
+                if (!document.hidden) nhFetchLiveRank(snapshot);
+            };
+            setTimeout(run, delayMs || 0);
+            __nhRankTimer = setInterval(run, 30000);
+        }
+        function nhRenderReviewTools(snapshot, delayMs) {
+            const tools = document.getElementById('nh-review-tools');
+            if (!tools || !snapshot.answers || !snapshot.answers.length) { if (tools) tools.classList.add('hidden'); return; }
+            const flags = snapshot.answers.map(nhQuestionFlags);
+            const wrongN = flags.filter(f => f.wrong).length;
+            const unansN = flags.filter(f => f.unans).length;
+            tools.innerHTML =
+                '<div class="nh-rt-pos"><span class="nh-rt-dot"></span><span class="nh-rt-live">LIVE</span>' +
+                '<span class="nh-rt-pos-txt" id="nh-rt-position">আপনার পজিশন: <b>— / —</b></span></div>' +
+                '<div class="nh-rt-chips">' +
+                '<button type="button" class="nh-rt-chip on" onclick="nhReviewFilter(\'all\',this)">সব (' + flags.length + ')</button>' +
+                '<button type="button" class="nh-rt-chip bad" onclick="nhReviewFilter(\'bad\',this)">শুধু ভুল (' + wrongN + ')</button>' +
+                '<button type="button" class="nh-rt-chip unans" onclick="nhReviewFilter(\'unans\',this)">উত্তর দেননি (' + unansN + ')</button></div>' +
+                '<div class="nh-rt-map">' + flags.map((f, i) =>
+                    '<button type="button" class="nh-rt-num ' + f.status + '" onclick="nhReviewJump(' + i + ')">' + (i + 1) + '</button>').join('') + '</div>';
+            tools.classList.remove('hidden');
+            nhStartLiveRank(snapshot, delayMs);
+        }
         function nhRenderAnswerReview(snapshot) {
             const box = document.getElementById('nh-answer-review');
             if (!box) return;
             if (!snapshot.answers || !snapshot.answers.length) {
                 box.innerHTML = '<p class="text-sm text-slate-600">এই পুরনো result-এর সম্পূর্ণ উত্তর সংরক্ষিত নেই; শুধু score দেখানো হচ্ছে।</p>';
                 box.classList.remove('hidden');
+                const _t = document.getElementById('nh-review-tools'); if (_t) _t.classList.add('hidden');
+                nhStopLiveRank();
                 return;
             }
             // Design A marking: minimal accent bar. MCQ correct green, wrong tick red.
@@ -3345,8 +3449,9 @@ function toggleExamVisibility(examId) {
                     ? (item.options || []).some((_, oi) => { const sv = Array.isArray(item.student) ? item.student[oi] : null; return !(sv === true || sv === false || sv === 'T' || sv === 'F'); })
                     : (item.student === null || item.student === undefined || item.student === '');
                 const unansHtml = _unans ? '<span class="nh-a-unans">\u0989\u09a4\u09cd\u09a4\u09b0 \u09a6\u09c7\u09a8\u09a8\u09bf</span>' : '';
+                const _f = nhQuestionFlags(item);
                 return `
-                <div style="padding:16px;background:#ffffff;border-radius:18px;border:1px solid #e6edf3;text-align:left;box-shadow:0 1px 3px rgba(15,42,67,.05);">
+                <div data-nh-wrong="${_f.wrong ? 1 : 0}" data-nh-unans="${_f.unans ? 1 : 0}" style="padding:16px;background:#ffffff;border-radius:18px;border:1px solid #e6edf3;text-align:left;box-shadow:0 1px 3px rgba(15,42,67,.05);">
                     <p style="font-weight:800;font-size:15px;color:#12263a;line-height:1.45;margin:0;">${i + 1}. ${nhEsc(item.q)}</p>
                     ${unansHtml}
                     ${optsHtml}
@@ -3354,6 +3459,7 @@ function toggleExamVisibility(examId) {
                 </div>`;
             }).join('');
             box.classList.remove('hidden');
+            nhRenderReviewTools(snapshot);
         }
         function nhShowSavedResult(snapshot) {
             window.__nhOrigin='exam'; showTab('exam');
@@ -3508,6 +3614,8 @@ function toggleExamVisibility(examId) {
             document.getElementById('live-exam-paper-wrapper').classList.remove('hidden');var _sb=document.getElementById('nh-sticky-exam-bar');if(_sb)_sb.classList.add('nh-show');
             document.getElementById('nh-attempt-notice').classList.add('hidden');
             document.getElementById('nh-answer-review').classList.add('hidden');
+            { const _t = document.getElementById('nh-review-tools'); if (_t) _t.classList.add('hidden'); }
+            nhStopLiveRank();
             window._nhCurrentSnapshot = null;
             document.getElementById('top-submit-btn').classList.remove('hidden');
             document.getElementById('bottom-submit-area').classList.remove('hidden');
@@ -3865,6 +3973,8 @@ function toggleExamVisibility(examId) {
             };
             window._nhCurrentSnapshot = snapshot;
             nhSaveLock(snapshot);
+            snapshot.answers.forEach((item, qi) => { const b = document.getElementById('q-block-' + qi); if (b) { const f = nhQuestionFlags(item); b.dataset.nhWrong = f.wrong ? '1' : '0'; b.dataset.nhUnans = f.unans ? '1' : '0'; } });
+            nhRenderReviewTools(snapshot, 3000);
 
             const nowTs = Date.now();
             if (typeof saveStudentResultToAdmin === 'function') {
