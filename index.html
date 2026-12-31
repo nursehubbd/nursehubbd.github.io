@@ -234,6 +234,27 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-exam-start{flex:0 0 auto;background:#0f766e;color:#fff;border:0;border-radius:9px;padding:7px 12px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit}
 .nh-exam-start:hover{background:#115e59}
 @media(max-width:480px){.nh-exam-start{padding:7px 10px}}
+
+/* Design A answer marking: minimal accent bar. Correct always green, wrong tick red. */
+.nh-a-opts{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.nh-a-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:14px;line-height:1.35;color:#0f172a;background:transparent;position:relative;margin-left:6px;text-align:left}
+.nh-a-row.ok{background:#eafaf1;color:#15803d;font-weight:700}
+.nh-a-row.bad{background:#fef2f2;color:#b91c1c;font-weight:700}
+.nh-a-row.ok::before,.nh-a-row.bad::before{content:"";position:absolute;left:-6px;top:2px;bottom:2px;width:5px;border-radius:3px}
+.nh-a-row.ok::before{background:#16a34a}
+.nh-a-row.bad::before{background:#dc2626}
+.nh-a-letter{flex:none;min-width:20px;font-weight:700;color:#64748b}
+.nh-a-row.ok .nh-a-letter{color:#15803d}
+.nh-a-row.bad .nh-a-letter{color:#b91c1c}
+.nh-a-txt{flex:1;min-width:0}
+.nh-a-mark{flex:none;margin-left:auto;font-size:16px;font-weight:900;line-height:1;white-space:nowrap}
+.nh-a-mark.ok{color:#16a34a}.nh-a-mark.bad{color:#dc2626}
+.nh-a-right{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:9px;white-space:nowrap}
+.nh-a-tf{font-size:14px;font-weight:900}
+.nh-a-tf.ok{color:#15803d}.nh-a-tf.bad{color:#dc2626}
+.nh-a-badge{background:#16a34a;color:#fff;border-radius:6px;padding:3px 9px;font-size:12px;font-weight:800;white-space:nowrap;line-height:1.5}
+.nh-a-exp{margin-top:14px;padding-left:12px;border-left:4px solid #0d9488;color:#52657a;font-size:13.5px;line-height:1.65;text-align:left}
+.nh-a-exp b{display:block;color:#0f766e;margin-bottom:2px}
 </style>
 </head>
 <body class="text-slate-800 pb-16" oncontextmenu="return isAdminLoggedIn;">
@@ -3291,46 +3312,40 @@ function toggleExamVisibility(examId) {
                 box.classList.remove('hidden');
                 return;
             }
+            // Design A marking: minimal accent bar. Correct is always green
+            // (ticked, wrong-ticked or unanswered); a wrong tick is red.
+            const mark = (state) => state
+                ? `<span class="nh-a-mark ${state}">${state === 'ok' ? '\u2713' : '\u2717'}</span>` : '';
             box.innerHTML = snapshot.answers.map((item, i) => {
                 const isTF = item.type === 'tf' || Array.isArray(item.correct);
-                const chip = (txt, bg, fg) => `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:${bg};color:${fg};white-space:nowrap;">${txt}</span>`;
                 let optsHtml = '';
                 if (item.options && item.options.length) {
-                    optsHtml = '<ol class="list-[lower-alpha] ml-5 mt-1.5 text-[13px] text-slate-600" style="display:flex;flex-direction:column;gap:4px;">' + item.options.map((o, oi) => {
+                    optsHtml = '<div class="nh-a-opts">' + item.options.map((o, oi) => {
+                        const letter = String.fromCharCode(97 + oi);
                         if (isTF) {
                             const sv = Array.isArray(item.student) ? item.student[oi] : null;
                             const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                             const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                             const ok = sTxt !== null && sTxt === cTxt;
-                            const rowStyle = sTxt === null ? '' : (ok
-                                ? 'background:#ecfdf5;border:1.5px solid #34d399;border-radius:9px;padding:4px 8px;font-weight:700;color:#065f46;'
-                                : 'background:#fff1f2;border:1.5px solid #fda4af;border-radius:9px;padding:4px 8px;font-weight:700;color:#9f1239;');
-                            return `<li style="${rowStyle}">${nhEsc(o)}`
-                                + (sTxt === null ? chip('আপনার টিক: —', '#fef3c7', '#92400e') : chip((ok ? '✓' : '✗') + ' আপনার টিক: ' + sTxt, ok ? '#059669' : '#e11d48', '#ffffff'))
-                                + chip('সঠিক: ' + cTxt, '#ccfbf1', '#115e59') + '</li>';
+                            const state = sTxt === null || ok ? 'ok' : 'bad';
+                            const right = sTxt === null
+                                ? `<span class="nh-a-right"><span class="nh-a-badge">\u09b8\u09a0\u09bf\u0995: ${cTxt}</span></span>`
+                                : ok
+                                    ? `<span class="nh-a-right"><span class="nh-a-tf ok">${sTxt}</span><span class="nh-a-mark ok">\u2713</span></span>`
+                                    : `<span class="nh-a-right"><span class="nh-a-tf bad">${sTxt}</span><span class="nh-a-mark bad">\u2717</span><span class="nh-a-badge">\u09b8\u09a0\u09bf\u0995: ${cTxt}</span></span>`;
+                            return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                         }
                         const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
                         const isCor = Number(item.correct) === oi;
-                        const rowStyle = isSel && isCor
-                            ? 'background:#ecfdf5;border:1.5px solid #34d399;border-radius:9px;padding:4px 8px;font-weight:800;color:#065f46;'
-                            : isSel
-                                ? 'background:#fff1f2;border:1.5px solid #fda4af;border-radius:9px;padding:4px 8px;font-weight:800;color:#9f1239;'
-                                : isCor
-                                    ? 'background:#f0fdfa;border:1.5px dashed #2dd4bf;border-radius:9px;padding:4px 8px;font-weight:700;color:#115e59;'
-                                    : 'padding:4px 8px;';
-                        return `<li style="${rowStyle}">${nhEsc(o)}`
-                            + (isSel ? chip(isCor ? '✓ আপনার টিক • সঠিক' : '✗ আপনার টিক', isCor ? '#059669' : '#e11d48', '#ffffff') : '')
-                            + (!isSel && isCor ? chip('✓ সঠিক উত্তর', '#ccfbf1', '#115e59') : '')
-                            + '</li>';
-                    }).join('') + '</ol>';
+                        const state = isCor ? 'ok' : isSel ? 'bad' : '';
+                        return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${mark(state)}</div>`;
+                    }).join('') + '</div>';
                 }
                 return `
-                <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-left">
-                    <p class="font-bold text-sm text-slate-800 leading-snug">${i + 1}. ${nhEsc(item.q)}</p>
+                <div style="padding:16px;background:#ffffff;border-radius:18px;border:1px solid #e6edf3;text-align:left;box-shadow:0 1px 3px rgba(15,42,67,.05);">
+                    <p style="font-weight:800;font-size:15px;color:#12263a;line-height:1.45;margin:0;">${i + 1}. ${nhEsc(item.q)}</p>
                     ${optsHtml}
-                    <p class="text-[13px] mt-2">আপনার উত্তর: <b>${nhEsc(nhAnswerText(item, item.student, false))}</b></p>
-                    <p class="text-[13px] text-emerald-800">সঠিক উত্তর: <b>${nhEsc(nhAnswerText(item, item.correct, true))}</b></p>
-                    ${item.exp ? `<p class="text-[13px] text-slate-600 mt-1">ব্যাখ্যা: ${nhEsc(item.exp)}</p>` : ''}
+                    ${item.exp ? `<div class="nh-a-exp"><b>\u09ac\u09cd\u09af\u09be\u0996\u09cd\u09af\u09be</b>${nhEsc(item.exp)}</div>` : ''}
                 </div>`;
             }).join('');
             box.classList.remove('hidden');
@@ -3673,6 +3688,8 @@ function toggleExamVisibility(examId) {
             let totalNegDeduction = 0;
 
             activeQuestions.forEach((item, qIndex) => {
+                const qBlock = document.getElementById(`q-block-${qIndex}`);
+                if (qBlock) { qBlock.style.background = '#ffffff'; qBlock.style.borderColor = '#e6edf3'; }
                 const expBox = document.getElementById(`exp-${qIndex}`);
                 expBox.classList.remove('hidden');
                 const isTF = item.type === 'tf' || Array.isArray(item.tfAns);
@@ -3692,46 +3709,66 @@ function toggleExamVisibility(examId) {
                         const row = document.getElementById(`tf-row-${qIndex}-${sIndex}`);
                         badge.classList.remove('hidden');
 
+                        // Design A: hide T/F bubbles, letter + accent-bar row.
+                        const bubbleWrap = row.querySelector('.tf-bubble-label')?.parentElement;
+                        if (bubbleWrap) bubbleWrap.style.display = 'none';
+                        if (!row.querySelector('.nh-a-letter')) {
+                            const lt = document.createElement('span');
+                            lt.className = 'nh-a-letter';
+                            lt.textContent = String.fromCharCode(97 + sIndex) + '.';
+                            row.insertBefore(lt, row.children[1] || null);
+                        }
+                        const txtEl = row.querySelector('span.text-sm');
+                        if (txtEl) { txtEl.className = 'nh-a-txt'; txtEl.style.cssText = ''; }
+                        badge.className = 'nh-a-right';
+                        badge.style.cssText = '';
                         if (selected) {
                             if (selected.value === correctVal) {
                                 qCorrectStems++;
                                 rawEarnedPoints += pointPerStem;
-                                badge.innerText = `✅ আপনার টিক: ${correctVal}`;
-                                badge.className = "text-[11px] font-en font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0";
-                                row.classList.add('border-emerald-300', 'bg-emerald-50/30');
+                                row.className = 'nh-a-row ok';
+                                badge.innerHTML = `<span class="nh-a-tf ok">${correctVal}</span><span class="nh-a-mark ok">✓</span>`;
                             } else {
                                 qWrongStems++;
                                 totalNegDeduction += negPerStem;
-                                badge.innerText = `✗ আপনার টিক: ${selected.value} • সঠিক: ${correctVal}`;
-                                badge.className = "text-[11px] font-en font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-800 shrink-0";
-                                row.classList.add('border-rose-300', 'bg-rose-50/30');
+                                row.className = 'nh-a-row bad';
+                                badge.innerHTML = `<span class="nh-a-tf bad">${selected.value}</span><span class="nh-a-mark bad">✗</span><span class="nh-a-badge">সঠিক: ${correctVal}</span>`;
                             }
                         } else {
-                            badge.innerText = `⚪ টিক দেননি • সঠিক: ${correctVal}`;
-                            badge.className = "text-[11px] font-en font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0";
+                            row.className = 'nh-a-row ok';
+                            badge.innerHTML = `<span class="nh-a-badge">সঠিক: ${correctVal}</span>`;
                         }
                     });
 
                     if (qWrongStems > 0) wrongCountDisplay++;
-                    const ansSummary = item.tfAns.map((v, i) => `${String.fromCharCode(97 + i)}-${v}`).join(', ');
-                    expBox.innerHTML = `📌 <b>সঠিক উত্তর: (${ansSummary})</b> • [সঠিক: ${qCorrectStems}/${numStems}]<br>${item.exp}`;
-                    expBox.className = "mt-3.5 text-xs md:text-sm p-3 rounded-xl bg-teal-50 text-teal-950 border border-teal-300";
+                    expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
+                    expBox.className = "nh-a-exp";
                 } else {
                     const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
-                    document.querySelectorAll(`input[name="q${qIndex}"]`).forEach(inp => {
+                    document.querySelectorAll(`input[name="q${qIndex}"]`).forEach((inp, oIndex) => {
                         inp.disabled = true;
-                        // Mark visibly which option the student ticked vs correct.
+                        // Design A: accent-bar row, letter, plain check/cross.
                         const lbl = inp.closest('label');
                         if (!lbl) return;
                         const isSel = selected && inp === selected;
                         const isCor = parseInt(inp.value) === item.ans;
-                        if (isSel && isCor) lbl.style.cssText += ';background:#ecfdf5!important;border:2px solid #059669!important;font-weight:800;';
-                        else if (isSel) lbl.style.cssText += ';background:#fff1f2!important;border:2px solid #e11d48!important;font-weight:800;';
-                        else if (isCor) lbl.style.cssText += ';background:#f0fdfa!important;border:2px dashed #14b8a6!important;font-weight:700;';
-                        if (isSel || isCor) {
+                        const state = isCor ? 'ok' : isSel ? 'bad' : '';
+                        if (lbl.parentElement) lbl.parentElement.className = 'nh-a-opts';
+                        lbl.className = 'nh-a-row ' + state;
+                        lbl.style.cssText = '';
+                        inp.style.display = 'none';
+                        if (!lbl.querySelector('.nh-a-letter')) {
+                            const lt = document.createElement('span');
+                            lt.className = 'nh-a-letter';
+                            lt.textContent = String.fromCharCode(97 + oIndex) + '.';
+                            lbl.insertBefore(lt, inp.nextSibling);
+                        }
+                        const txtEl = lbl.querySelector('span.text-sm') || lbl.querySelectorAll('span')[1];
+                        if (txtEl && !txtEl.classList.contains('nh-a-letter')) { txtEl.className = 'nh-a-txt'; txtEl.style.cssText = ''; }
+                        if (state && !lbl.querySelector('.nh-a-mark')) {
                             const tag = document.createElement('span');
-                            tag.textContent = isSel ? (isCor ? '✓ আপনার টিক • সঠিক' : '✗ আপনার টিক') : '✓ সঠিক উত্তর';
-                            tag.style.cssText = 'margin-left:auto;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;color:#fff;background:' + (isSel ? (isCor ? '#059669' : '#e11d48') : '#0f766e') + ';';
+                            tag.className = 'nh-a-mark ' + state;
+                            tag.textContent = isCor ? '✓' : '✗';
                             lbl.appendChild(tag);
                         }
                     });
@@ -3739,17 +3776,17 @@ function toggleExamVisibility(examId) {
                     if (selected) {
                         if (parseInt(selected.value) === item.ans) {
                             rawEarnedPoints += 1;
-                            expBox.innerHTML = `✅ <b>সঠিক উত্তর!</b><br>${item.exp}`;
-                            expBox.className = "mt-3.5 text-xs md:text-sm p-3 rounded-xl bg-emerald-50 text-emerald-950 border border-emerald-300";
+                            expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
+                            expBox.className = "nh-a-exp";
                         } else {
                             wrongCountDisplay++;
                             totalNegDeduction += activeExamNegMark;
-                            expBox.innerHTML = `❌ <b>ভুল উত্তর।</b> সঠিক উত্তর: <b>${item.options[item.ans]}</b><br>${item.exp}`;
-                            expBox.className = "mt-3.5 text-xs md:text-sm p-3 rounded-xl bg-rose-50 text-rose-950 border border-rose-300";
+                            expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
+                            expBox.className = "nh-a-exp";
                         }
                     } else {
-                        expBox.innerHTML = `⚪ <b>উত্তর দেননি।</b> সঠিক উত্তর: <b>${item.options[item.ans]}</b><br>${item.exp}`;
-                        expBox.className = "mt-3.5 text-xs md:text-sm p-3 rounded-xl bg-amber-50 text-amber-950 border border-amber-300";
+                        expBox.innerHTML = item.exp ? `<b>ব্যাখ্যা</b>${nhEsc(item.exp)}` : '';
+                        expBox.className = "nh-a-exp";
                     }
                 }
             });
@@ -3994,34 +4031,35 @@ function toggleExamVisibility(examId) {
                 alert('⚠️ এই পুরনো result-এর সম্পূর্ণ উত্তরপত্র সংরক্ষিত নেই, তাই সম্পূর্ণ শিট ডাউনলোড করা যাচ্ছে না।');
                 return;
             }
-            const chip = (txt, bg, fg) => `<span class="chip" style="background:${bg};color:${fg};">${txt}</span>`;
+            const letterEl = (letter) => `<span class="nh-a-letter">${letter}.</span>`;
             const qsHtml = snap.answers.map((item, i) => {
                 const isTF = item.type === 'tf' || Array.isArray(item.correct);
                 const opts = (item.options || []).map((o, oi) => {
+                    const letter = String.fromCharCode(97 + oi);
                     if (isTF) {
                         const sv = Array.isArray(item.student) ? item.student[oi] : null;
                         const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                         const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                         const ok = sTxt !== null && sTxt === cTxt;
-                        const cls = sTxt === null ? 'opt' : (ok ? 'opt sel-ok' : 'opt sel-bad');
-                        return `<li class="${cls}">${nhEsc(o)}`
-                            + (sTxt === null ? chip('আপনার টিক: —', '#fef3c7', '#92400e') : chip((ok ? '✓' : '✗') + ' আপনার টিক: ' + sTxt, ok ? '#059669' : '#e11d48', '#ffffff'))
-                            + chip('সঠিক: ' + cTxt, '#ccfbf1', '#115e59') + '</li>';
+                        const state = sTxt === null || ok ? 'ok' : 'bad';
+                        const right = sTxt === null
+                            ? `<span class="nh-a-right"><span class="nh-a-badge">সঠিক: ${cTxt}</span></span>`
+                            : ok
+                                ? `<span class="nh-a-right"><span class="nh-a-tf ok">${sTxt}</span><span class="nh-a-mark ok">✓</span></span>`
+                                : `<span class="nh-a-right"><span class="nh-a-tf bad">${sTxt}</span><span class="nh-a-mark bad">✗</span><span class="nh-a-badge">সঠিক: ${cTxt}</span></span>`;
+                        return `<div class="nh-a-row ${state}">${letterEl(letter)}<span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                     }
                     const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
                     const isCor = Number(item.correct) === oi;
-                    const cls = isSel && isCor ? 'opt sel-ok' : isSel ? 'opt sel-bad' : isCor ? 'opt cor' : 'opt';
-                    return `<li class="${cls}">${nhEsc(o)}`
-                        + (isSel ? chip(isCor ? '✓ আপনার টিক • সঠিক' : '✗ আপনার টিক', isCor ? '#059669' : '#e11d48', '#ffffff') : '')
-                        + (!isSel && isCor ? chip('✓ সঠিক উত্তর', '#ccfbf1', '#115e59') : '')
-                        + '</li>';
+                    const state = isCor ? 'ok' : isSel ? 'bad' : '';
+                    const right = state
+                        ? `<span class="nh-a-mark ${state}">${isCor ? '✓' : '✗'}</span>` : '';
+                    return `<div class="nh-a-row ${state}">${letterEl(letter)}<span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                 }).join('');
                 return `<div class="q">
                     <p class="qt">${i + 1}. ${nhEsc(item.q)}</p>
-                    ${opts ? `<ol class="opts">${opts}</ol>` : ''}
-                    <p class="ans">আপনার উত্তর: <b>${nhEsc(nhAnswerText(item, item.student, false))}</b>
-                    &nbsp;•&nbsp; <span class="cor-txt">সঠিক উত্তর: <b>${nhEsc(nhAnswerText(item, item.correct, true))}</b></span></p>
-                    ${item.exp ? `<p class="exp">ব্যাখ্যা: ${nhEsc(item.exp)}</p>` : ''}
+                    ${opts ? `<div class="nh-a-opts">${opts}</div>` : ''}
+                    ${item.exp ? `<div class="nh-a-exp"><b>ব্যাখ্যা</b>${nhEsc(item.exp)}</div>` : ''}
                 </div>`;
             }).join('');
             const scoreLine = (snap.score !== null && snap.score !== undefined)
@@ -4047,17 +4085,26 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 .head .brand { font-size:22px; font-weight:800; }
 .head .exam { font-size:15px; font-weight:700; color:#fde68a; margin-top:4px; }
 .head .meta { font-size:12.5px; color:#ccfbf1; margin-top:4px; }
-.legend { font-size:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; margin-bottom:12px; }
-.q { border:1px solid #cbd5e1; border-radius:12px; padding:10px 14px; margin-bottom:10px; page-break-inside: avoid; break-inside: avoid; }
-.qt { font-weight:800; margin:0 0 6px; }
-.opts { list-style: lower-alpha; margin:0 0 6px 20px; padding:0; display:flex; flex-direction:column; gap:4px; }
-.opt { padding:4px 8px; border-radius:9px; }
-.sel-ok { background:#ecfdf5; border:1.5px solid #34d399; font-weight:800; color:#065f46; }
-.sel-bad { background:#fff1f2; border:1.5px solid #fda4af; font-weight:800; color:#9f1239; }
-.cor { background:#f0fdfa; border:1.5px dashed #2dd4bf; font-weight:700; color:#115e59; }
-.chip { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap; }
-.ans { margin:6px 0 0; } .cor-txt { color:#065f46; }
-.exp { margin:4px 0 0; color:#475569; }
+.legend { font-size:12.5px; color:#475569; padding:2px 4px 10px; margin-bottom:4px; }
+.legend .lg-ok { color:#059669; font-weight:900; } .legend .lg-bad { color:#dc2626; font-weight:900; }
+.q { background:#fff; border:1px solid #e6edf3; border-radius:16px; padding:14px 16px; margin-bottom:10px; page-break-inside: avoid; break-inside: avoid; }
+.qt { font-weight:800; font-size:14.5px; color:#12263a; margin:0 0 10px; line-height:1.45; }
+.nh-a-opts { display:flex; flex-direction:column; gap:6px; }
+.nh-a-row { display:flex; align-items:center; gap:10px; padding:8px 12px; border-radius:10px; font-size:13.5px; line-height:1.35; color:#0f172a; position:relative; margin-left:6px; }
+.nh-a-row.ok { background:#eafaf1; color:#15803d; font-weight:700; }
+.nh-a-row.bad { background:#fef2f2; color:#b91c1c; font-weight:700; }
+.nh-a-row.ok::before, .nh-a-row.bad::before { content:""; position:absolute; left:-6px; top:2px; bottom:2px; width:5px; border-radius:3px; }
+.nh-a-row.ok::before { background:#16a34a; } .nh-a-row.bad::before { background:#dc2626; }
+.nh-a-letter { flex:none; min-width:20px; font-weight:700; color:#64748b; }
+.nh-a-row.ok .nh-a-letter { color:#15803d; } .nh-a-row.bad .nh-a-letter { color:#b91c1c; }
+.nh-a-txt { flex:1; min-width:0; }
+.nh-a-mark { flex:none; margin-left:auto; font-size:15px; font-weight:900; line-height:1; white-space:nowrap; }
+.nh-a-mark.ok { color:#16a34a; } .nh-a-mark.bad { color:#dc2626; }
+.nh-a-right { flex:none; margin-left:auto; display:inline-flex; align-items:center; gap:9px; white-space:nowrap; }
+.nh-a-tf { font-size:13.5px; font-weight:900; } .nh-a-tf.ok { color:#15803d; } .nh-a-tf.bad { color:#dc2626; }
+.nh-a-badge { background:#16a34a; color:#fff; border-radius:6px; padding:3px 9px; font-size:11.5px; font-weight:800; white-space:nowrap; line-height:1.5; }
+.nh-a-exp { margin-top:13px; padding-left:12px; border-left:4px solid #0d9488; color:#52657a; font-size:13px; line-height:1.65; }
+.nh-a-exp b { display:block; color:#0f766e; margin-bottom:2px; }
 .foot { text-align:center; color:#64748b; font-size:11.5px; margin-top:14px; }
 </style></head><body>
 <div class="head">
@@ -4065,7 +4112,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 <div class="exam">${nhEsc(snap.examTitle || snap.title || '')}</div>
 <div class="meta">${nhEsc(snap.name || '')}${snap.session ? ' • ' + nhEsc(snap.session) : ''}${scoreLine ? ' • ' + nhEsc(scoreLine) : ''} • মোট ${snap.answers.length}টি প্রশ্ন</div>
 </div>
-<div class="legend"><b>চিহ্ন:</b> <span class="chip" style="background:#059669;color:#fff;">✓ আপনার টিক • সঠিক</span> <span class="chip" style="background:#e11d48;color:#fff;">✗ আপনার টিক</span> <span class="chip" style="background:#ccfbf1;color:#115e59;">✓ সঠিক উত্তর</span></div>
+<div class="legend"><span class="lg-ok">✓ সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">✗ লাল</span> = ভুল উত্তর</div>
 ${qsHtml}
 <p class="foot">মোট ${snap.answers.length}টি প্রশ্নের সম্পূর্ণ উত্তরপত্র • NurseHub BD • Learn • Share • Grow</p>
 <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
