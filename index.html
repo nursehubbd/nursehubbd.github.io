@@ -336,7 +336,7 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 <div class="flex items-center justify-center gap-2">
 <div class="flex flex-wrap justify-center gap-1.5 font-en text-xs md:text-sm">
 <button id="nav-home" onclick="showTab('home')" class="nav-btn px-3 py-1.5 rounded-lg transition">Home</button>
-<button id="nav-exam" onclick="window.__nhOrigin='exam';document.documentElement.removeAttribute('data-nh-deeplink');showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';var _z=document.getElementById('exam-zone-list-wrap');if(_z)_z.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
+<button id="nav-exam" onclick="window.__nhOrigin='exam';if(typeof nhClearResultView==='function')nhClearResultView();document.documentElement.removeAttribute('data-nh-deeplink');showTab('exam');var _e=document.getElementById('exam-selectors');if(_e)_e.style.display='';var _z=document.getElementById('exam-zone-list-wrap');if(_z)_z.style.display='';" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Exam Zone</button>
 <button id="nav-clinical" onclick="showTab('clinical')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Smart Calculator</button>
 <button id="nav-notes" onclick="showTab('notes')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Pocket Guide</button>
 <button id="nav-results" onclick="showTab('results')" class="nav-btn hover:bg-white/10 px-3 py-1.5 rounded-lg transition">Results</button>
@@ -2275,6 +2275,7 @@ box.value = `100001, 100002, 100003`;
             const target = document.getElementById(tabId);
             if (target) target.classList.remove('hidden');
             if(!window.__nhInit)window.__nhManualNav=true;
+            if(!window.__nhInit&&tabId!=='exam'&&typeof nhClearResultView==='function')nhClearResultView();
             var _ae=document.activeElement;
             if(_ae&&_ae.blur&&_ae!==document.body&&target&&!target.contains(_ae))_ae.blur();
             
@@ -3187,6 +3188,7 @@ function toggleExamVisibility(examId) {
             if (first) openExamFromHome(first.id);
         }
         function openExamFromHome(examId) {
+            if(!window.__nhInit&&typeof nhClearResultView==='function')nhClearResultView();
             selectedExamIdForSession = examId; try{sessionStorage.setItem('nhExamId',examId);}catch(e){}
             const found = publishedExams.find(e => e.id === examId);
             const selEl = document.getElementById('exam-selector');
@@ -3346,6 +3348,28 @@ function toggleExamVisibility(examId) {
                     localStorage.setItem('nh_one_attempt_locks_v1', JSON.stringify(locks));
                 }
             } catch (e) { console.warn('One-attempt lock save failed', e); }
+        }
+        // Refresh-restore: remember (this tab session only) that a result is
+        // being viewed, so reloading the page reopens the same result
+        // instead of dropping back to the exam form. Only the identity key
+        // is stored; the snapshot itself stays in the one-attempt lock.
+        function nhMarkResultView(snapshot, fresh) {
+            try { if (snapshot && snapshot.identity) sessionStorage.setItem('nhResultView', JSON.stringify({ identity: snapshot.identity, fresh: fresh ? 1 : 0 })); } catch (e) {}
+        }
+        function nhClearResultView() {
+            try { sessionStorage.removeItem('nhResultView'); } catch (e) {}
+        }
+        function nhRestoreResultView() {
+            try {
+                if (new URLSearchParams(location.search).get('examId')) return false;
+                const raw = sessionStorage.getItem('nhResultView');
+                if (!raw) return false;
+                const mark = JSON.parse(raw);
+                const snapshot = mark && mark.identity ? nhReadLocks()[mark.identity] : null;
+                if (!snapshot) { nhClearResultView(); return false; }
+                nhShowSavedResult(snapshot, mark.fresh);
+                return true;
+            } catch (e) { return false; }
         }
         function nhEsc(v) {
             return String(v == null ? '' : v).replace(/[&<>'"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[c]));
@@ -3649,7 +3673,7 @@ function toggleExamVisibility(examId) {
             box.classList.remove('hidden');
             nhRenderReviewTools(snapshot);
         }
-        function nhShowSavedResult(snapshot) {
+        function nhShowSavedResult(snapshot, fresh) {
             window.__nhOrigin='exam'; showTab('exam');
             window._nhCurrentSnapshot = snapshot;
             candidateInfo = { name: snapshot.name || '', session: snapshot.session || '', course: snapshot.course || '' };
@@ -3678,7 +3702,8 @@ function toggleExamVisibility(examId) {
             document.getElementById('bottom-submit-area').classList.add('hidden');
             document.getElementById('result-box').classList.remove('hidden');
             const notice = document.getElementById('nh-attempt-notice');
-            if (notice) { notice.innerText = 'পূর্বের ফলাফল দেখানো হচ্ছে'; notice.classList.remove('hidden'); }
+            if (notice) { if (fresh) { notice.classList.add('hidden'); } else { notice.innerText = 'পূর্বের ফলাফল দেখানো হচ্ছে'; notice.classList.remove('hidden'); } }
+            nhMarkResultView(snapshot, fresh);
             document.getElementById('res-exam-title-banner').innerText = snapshot.examTitle || ((snapshot.title || '') + (snapshot.cat ? ' (' + snapshot.cat + ')' : ''));
             document.getElementById('res-std-name').innerText = snapshot.name || '-';
             document.getElementById('res-std-session').innerText = snapshot.session || '-';
@@ -4186,6 +4211,7 @@ function toggleExamVisibility(examId) {
             };
             window._nhCurrentSnapshot = snapshot;
             nhSaveLock(snapshot);
+            nhMarkResultView(snapshot, true);
             snapshot.answers.forEach((item, qi) => { const b = document.getElementById('q-block-' + qi); if (b) { const f = nhQuestionFlags(item); b.dataset.nhWrong = f.wrong ? '1' : '0'; b.dataset.nhUnans = f.unans ? '1' : '0'; } });
             nhRenderReviewTools(snapshot, 3000);
 
@@ -5931,6 +5957,7 @@ document.addEventListener('contextmenu', event => {
         if (!document.getElementById(_tab)) _tab='home';
         showTab(_tab,{noScroll:true});window.scrollTo(0,0);
         window.__nhInit=false;
+        if(_tab==='exam'&&typeof nhRestoreResultView==='function')nhRestoreResultView();
         checkUrlForDirectResult();
         (async function() {
             try {
