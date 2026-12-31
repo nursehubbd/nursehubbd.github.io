@@ -169,6 +169,8 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
             body.print-single-card-only #live-exam-paper-wrapper {
                 display: none !important;
             }
+            /* Leaderboard is on-page only: never in PDF/print/download. */
+            .nh-res-lb { display: none !important; }
             #result-box, .ncm-result-card {
                 page-break-inside: avoid !important;
                 break-inside: avoid !important;
@@ -4415,12 +4417,6 @@ async function nhLoadExamVisibility() {
             const positionBar = _posM
                 ? '<div class="posbar"><span class="posdot"></span><span>আপনার পজিশন: ' + _posM[1] + 'তম</span><span class="postotal">মোট পরীক্ষার্থী ' + _posM[2] + ' জন</span></div>'
                 : '';
-            const _top5 = Array.isArray(window._nhTop5) ? window._nhTop5.slice(0, 5) : [];
-            const leaderboard = _top5.length
-                ? '<div class="lb"><div class="lb-head"><span class="lb-bar"></span><span>Leaderboard</span><span class="lb-pill">Top 5</span></div>' +
-                  _top5.map((r, i) => '<div class="lb-row r' + (i + 1) + '"><span class="lb-rank">' + (i + 1) + '</span><span class="lb-name">' + sanitizeInput(r.candidate_name || '-') + '</span><span class="lb-score">' + (Number(r.score) || 0).toFixed(2) + '</span></div>').join('') + '</div>'
-                : '';
-
             const printWin = window.open('', '_blank');
             if (!printWin) {
                 // Fallback if popup blocked: hide questions via CSS class and print 1 page
@@ -4476,18 +4472,6 @@ async function nhLoadExamVisibility() {
                         .posbar { display: flex; align-items: center; gap: 12px; background: linear-gradient(90deg, #06263d, #084a5f); color: #fff; border-radius: 14px; padding: 16px 22px; margin-top: 22px; font-size: 18px; font-weight: 800; }
                         .posdot { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
                         .postotal { margin-left: auto; color: #bfdbfe; font-size: 15.5px; font-weight: 700; }
-                        .lb { margin-top: 22px; border: 1px solid #ccfbf1; background: linear-gradient(180deg, #f0fdfa, #ffffff); border-radius: 14px; padding: 16px 20px 10px; }
-                        .lb-head { display: flex; align-items: center; gap: 10px; font-size: 19px; font-weight: 800; color: #06263d; margin-bottom: 6px; }
-                        .lb-bar { flex: none; width: 5px; height: 24px; border-radius: 999px; background: #0d9488; }
-                        .lb-pill { flex: none; font-size: 12.5px; font-weight: 800; color: #0d9488; background: #f0fdfa; border: 1.5px solid #5eead4; border-radius: 999px; padding: 3px 11px; line-height: 1.35; }
-                        .lb-row { display: flex; align-items: center; gap: 14px; padding: 8px 2px; border-top: 1px solid #e2e8f0; }
-                        .lb-row:first-of-type { border-top: 0; }
-                        .lb-rank { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; font-weight: 800; background: #e2e8f0; color: #475569; }
-                        .lb-row.r1 .lb-rank { background: linear-gradient(145deg, #fde68a, #f59e0b); color: #78350f; }
-                        .lb-row.r2 .lb-rank { background: linear-gradient(145deg, #f1f5f9, #94a3b8); color: #334155; }
-                        .lb-row.r3 .lb-rank { background: linear-gradient(145deg, #fed7aa, #d97706); color: #7c2d12; }
-                        .lb-name { flex: 1; min-width: 0; font-size: 16.5px; font-weight: 800; color: #0f172a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-                        .lb-score { flex: none; font-size: 17px; font-weight: 800; color: #0d9488; }
                         .spacer { flex: 1; }
                         .footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid #e2e8f0; padding-top: 14px; margin-top: 26px; font-size: 14px; }
                         .footer .fb { font-weight: 800; color: #06263d; }
@@ -4520,7 +4504,6 @@ async function nhLoadExamVisibility() {
                                 ${_showNeg ? `<div class="stat-box"><span class="st-title">নেগেটিভ কর্তন</span><span class="st-num" style="color:#d97706;">${negDed}</span></div>` : ''}
                             </div>
                             ${positionBar}
-                            ${leaderboard}
                             <div class="spacer"></div>
                             <div class="footer"><span class="fb">NurseHub BD</span><span class="ft">Learn \u2022 Share \u2022 Grow</span></div>
                         </div>
