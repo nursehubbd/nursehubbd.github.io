@@ -174,6 +174,28 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
                 break-inside: avoid !important;
                 box-shadow: none !important;
             }
+            /* Answer-sheet fallback print (popup blocked): expand the capped,
+               scrollable review box so every question prints, not one screen. */
+            body.print-answer-sheet .tab-content { display: none !important; }
+            body.print-answer-sheet #exam { display: block !important; }
+            body.print-answer-sheet #live-exam-paper-wrapper,
+            body.print-answer-sheet #exam-registration,
+            body.print-answer-sheet #exam-zone-list-wrap { display: none !important; }
+            body.print-answer-sheet #result-box {
+                page-break-inside: auto !important;
+                break-inside: auto !important;
+            }
+            body.print-answer-sheet #nh-answer-review {
+                max-height: none !important;
+                overflow: visible !important;
+            }
+            body.print-answer-sheet #nh-answer-review > div,
+            body.print-answer-sheet #quiz-container > div {
+                content-visibility: visible !important;
+                contain-intrinsic-size: none !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+            }
         }
     body{background:#f2f6fa}.active-nav{background:#14b8a6!important;color:#04211d!important;font-weight:800}
     #home-exam-playlist-container{gap:10px}
@@ -3249,14 +3271,48 @@ function toggleExamVisibility(examId) {
                 box.classList.remove('hidden');
                 return;
             }
-            box.innerHTML = snapshot.answers.map((item, i) => `
+            box.innerHTML = snapshot.answers.map((item, i) => {
+                const isTF = item.type === 'tf' || Array.isArray(item.correct);
+                const chip = (txt, bg, fg) => `<span style="display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;font-size:11px;font-weight:800;background:${bg};color:${fg};white-space:nowrap;">${txt}</span>`;
+                let optsHtml = '';
+                if (item.options && item.options.length) {
+                    optsHtml = '<ol class="list-[lower-alpha] ml-5 mt-1.5 text-[13px] text-slate-600" style="display:flex;flex-direction:column;gap:4px;">' + item.options.map((o, oi) => {
+                        if (isTF) {
+                            const sv = Array.isArray(item.student) ? item.student[oi] : null;
+                            const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
+                            const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
+                            const ok = sTxt !== null && sTxt === cTxt;
+                            const rowStyle = sTxt === null ? '' : (ok
+                                ? 'background:#ecfdf5;border:1.5px solid #34d399;border-radius:9px;padding:4px 8px;font-weight:700;color:#065f46;'
+                                : 'background:#fff1f2;border:1.5px solid #fda4af;border-radius:9px;padding:4px 8px;font-weight:700;color:#9f1239;');
+                            return `<li style="${rowStyle}">${nhEsc(o)}`
+                                + (sTxt === null ? chip('আপনার টিক: —', '#fef3c7', '#92400e') : chip((ok ? '✓' : '✗') + ' আপনার টিক: ' + sTxt, ok ? '#059669' : '#e11d48', '#ffffff'))
+                                + chip('সঠিক: ' + cTxt, '#ccfbf1', '#115e59') + '</li>';
+                        }
+                        const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
+                        const isCor = Number(item.correct) === oi;
+                        const rowStyle = isSel && isCor
+                            ? 'background:#ecfdf5;border:1.5px solid #34d399;border-radius:9px;padding:4px 8px;font-weight:800;color:#065f46;'
+                            : isSel
+                                ? 'background:#fff1f2;border:1.5px solid #fda4af;border-radius:9px;padding:4px 8px;font-weight:800;color:#9f1239;'
+                                : isCor
+                                    ? 'background:#f0fdfa;border:1.5px dashed #2dd4bf;border-radius:9px;padding:4px 8px;font-weight:700;color:#115e59;'
+                                    : 'padding:4px 8px;';
+                        return `<li style="${rowStyle}">${nhEsc(o)}`
+                            + (isSel ? chip(isCor ? '✓ আপনার টিক • সঠিক' : '✗ আপনার টিক', isCor ? '#059669' : '#e11d48', '#ffffff') : '')
+                            + (!isSel && isCor ? chip('✓ সঠিক উত্তর', '#ccfbf1', '#115e59') : '')
+                            + '</li>';
+                    }).join('') + '</ol>';
+                }
+                return `
                 <div class="p-3.5 bg-slate-50 rounded-xl border border-slate-200 text-left">
                     <p class="font-bold text-sm text-slate-800 leading-snug">${i + 1}. ${nhEsc(item.q)}</p>
-                    ${item.options && item.options.length ? `<ol class="list-[lower-alpha] ml-5 mt-1.5 text-[13px] text-slate-600 space-y-0.5">${item.options.map(o => `<li>${nhEsc(o)}</li>`).join('')}</ol>` : ''}
+                    ${optsHtml}
                     <p class="text-[13px] mt-2">আপনার উত্তর: <b>${nhEsc(nhAnswerText(item, item.student, false))}</b></p>
                     <p class="text-[13px] text-emerald-800">সঠিক উত্তর: <b>${nhEsc(nhAnswerText(item, item.correct, true))}</b></p>
                     ${item.exp ? `<p class="text-[13px] text-slate-600 mt-1">ব্যাখ্যা: ${nhEsc(item.exp)}</p>` : ''}
-                </div>`).join('');
+                </div>`;
+            }).join('');
             box.classList.remove('hidden');
         }
         function nhShowSavedResult(snapshot) {
@@ -3620,18 +3676,18 @@ function toggleExamVisibility(examId) {
                             if (selected.value === correctVal) {
                                 qCorrectStems++;
                                 rawEarnedPoints += pointPerStem;
-                                badge.innerText = `✅ ${correctVal}`;
+                                badge.innerText = `✅ আপনার টিক: ${correctVal}`;
                                 badge.className = "text-[11px] font-en font-extrabold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0";
                                 row.classList.add('border-emerald-300', 'bg-emerald-50/30');
                             } else {
                                 qWrongStems++;
                                 totalNegDeduction += negPerStem;
-                                badge.innerText = `❌ Ans: ${correctVal}`;
+                                badge.innerText = `✗ আপনার টিক: ${selected.value} • সঠিক: ${correctVal}`;
                                 badge.className = "text-[11px] font-en font-extrabold px-2 py-0.5 rounded bg-rose-100 text-rose-800 shrink-0";
                                 row.classList.add('border-rose-300', 'bg-rose-50/30');
                             }
                         } else {
-                            badge.innerText = `⚪ Ans: ${correctVal}`;
+                            badge.innerText = `⚪ টিক দেননি • সঠিক: ${correctVal}`;
                             badge.className = "text-[11px] font-en font-extrabold px-2 py-0.5 rounded bg-amber-100 text-amber-800 shrink-0";
                         }
                     });
@@ -3642,7 +3698,23 @@ function toggleExamVisibility(examId) {
                     expBox.className = "mt-3.5 text-xs md:text-sm p-3 rounded-xl bg-teal-50 text-teal-950 border border-teal-300";
                 } else {
                     const selected = document.querySelector(`input[name="q${qIndex}"]:checked`);
-                    document.querySelectorAll(`input[name="q${qIndex}"]`).forEach(inp => inp.disabled = true);
+                    document.querySelectorAll(`input[name="q${qIndex}"]`).forEach(inp => {
+                        inp.disabled = true;
+                        // Mark visibly which option the student ticked vs correct.
+                        const lbl = inp.closest('label');
+                        if (!lbl) return;
+                        const isSel = selected && inp === selected;
+                        const isCor = parseInt(inp.value) === item.ans;
+                        if (isSel && isCor) lbl.style.cssText += ';background:#ecfdf5!important;border:2px solid #059669!important;font-weight:800;';
+                        else if (isSel) lbl.style.cssText += ';background:#fff1f2!important;border:2px solid #e11d48!important;font-weight:800;';
+                        else if (isCor) lbl.style.cssText += ';background:#f0fdfa!important;border:2px dashed #14b8a6!important;font-weight:700;';
+                        if (isSel || isCor) {
+                            const tag = document.createElement('span');
+                            tag.textContent = isSel ? (isCor ? '✓ আপনার টিক • সঠিক' : '✗ আপনার টিক') : '✓ সঠিক উত্তর';
+                            tag.style.cssText = 'margin-left:auto;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;white-space:nowrap;color:#fff;background:' + (isSel ? (isCor ? '#059669' : '#e11d48') : '#0f766e') + ';';
+                            lbl.appendChild(tag);
+                        }
+                    });
 
                     if (selected) {
                         if (parseInt(selected.value) === item.ans) {
@@ -3875,7 +3947,110 @@ function toggleExamVisibility(examId) {
 
         function printFullExamWithQuestions() {
             document.body.classList.remove('print-single-card-only');
-            window.print();
+            // Build a dedicated complete answer sheet from the snapshot.
+            // Printing the page itself clipped the sheet: the review box is
+            // capped at 70vh with its own scrollbar, #result-box avoided page
+            // breaks, and off-screen items use content-visibility:auto.
+            let snap = window._nhCurrentSnapshot || null;
+            if ((!snap || !Array.isArray(snap.answers) || !snap.answers.length)
+                && examSubmitted && Array.isArray(activeQuestions) && activeQuestions.length) {
+                const submitted = nhCollectSubmittedAnswers();
+                snap = {
+                    examTitle: `${activeExamTitle} (${activeExamCat})`,
+                    name: candidateInfo.name, session: candidateInfo.session, course: candidateInfo.course,
+                    score: null, total: activeQuestions.length,
+                    answers: activeQuestions.map((item, qIndex) => {
+                        const isTF = item.type === 'tf' || Array.isArray(item.tfAns);
+                        return {
+                            q: item.q, options: item.options || [], type: isTF ? 'tf' : 'mcq',
+                            student: isTF ? (submitted[qIndex] || []).map(v => v === null ? null : (v ? 'T' : 'F')) : submitted[qIndex],
+                            correct: isTF ? (item.tfAns || []) : item.ans,
+                            exp: item.exp || ''
+                        };
+                    })
+                };
+            }
+            if (!snap || !Array.isArray(snap.answers) || !snap.answers.length) {
+                alert('⚠️ এই পুরনো result-এর সম্পূর্ণ উত্তরপত্র সংরক্ষিত নেই, তাই সম্পূর্ণ শিট ডাউনলোড করা যাচ্ছে না।');
+                return;
+            }
+            const chip = (txt, bg, fg) => `<span class="chip" style="background:${bg};color:${fg};">${txt}</span>`;
+            const qsHtml = snap.answers.map((item, i) => {
+                const isTF = item.type === 'tf' || Array.isArray(item.correct);
+                const opts = (item.options || []).map((o, oi) => {
+                    if (isTF) {
+                        const sv = Array.isArray(item.student) ? item.student[oi] : null;
+                        const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
+                        const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
+                        const ok = sTxt !== null && sTxt === cTxt;
+                        const cls = sTxt === null ? 'opt' : (ok ? 'opt sel-ok' : 'opt sel-bad');
+                        return `<li class="${cls}">${nhEsc(o)}`
+                            + (sTxt === null ? chip('আপনার টিক: —', '#fef3c7', '#92400e') : chip((ok ? '✓' : '✗') + ' আপনার টিক: ' + sTxt, ok ? '#059669' : '#e11d48', '#ffffff'))
+                            + chip('সঠিক: ' + cTxt, '#ccfbf1', '#115e59') + '</li>';
+                    }
+                    const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
+                    const isCor = Number(item.correct) === oi;
+                    const cls = isSel && isCor ? 'opt sel-ok' : isSel ? 'opt sel-bad' : isCor ? 'opt cor' : 'opt';
+                    return `<li class="${cls}">${nhEsc(o)}`
+                        + (isSel ? chip(isCor ? '✓ আপনার টিক • সঠিক' : '✗ আপনার টিক', isCor ? '#059669' : '#e11d48', '#ffffff') : '')
+                        + (!isSel && isCor ? chip('✓ সঠিক উত্তর', '#ccfbf1', '#115e59') : '')
+                        + '</li>';
+                }).join('');
+                return `<div class="q">
+                    <p class="qt">${i + 1}. ${nhEsc(item.q)}</p>
+                    ${opts ? `<ol class="opts">${opts}</ol>` : ''}
+                    <p class="ans">আপনার উত্তর: <b>${nhEsc(nhAnswerText(item, item.student, false))}</b>
+                    &nbsp;•&nbsp; <span class="cor-txt">সঠিক উত্তর: <b>${nhEsc(nhAnswerText(item, item.correct, true))}</b></span></p>
+                    ${item.exp ? `<p class="exp">ব্যাখ্যা: ${nhEsc(item.exp)}</p>` : ''}
+                </div>`;
+            }).join('');
+            const scoreLine = (snap.score !== null && snap.score !== undefined)
+                ? `প্রাপ্ত নম্বর: ${Number(snap.score).toFixed(2)} / ${snap.total || snap.answers.length}` : '';
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                // Popup blocked: expand the on-screen review for print instead.
+                if (typeof nhRenderAnswerReview === 'function') nhRenderAnswerReview(snap);
+                document.body.classList.add('print-answer-sheet');
+                window.print();
+                setTimeout(() => document.body.classList.remove('print-answer-sheet'), 800);
+                return;
+            }
+            printWin.document.write(`<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<title>উত্তরপত্র - ${nhEsc(snap.name || '')} - NurseHub BD</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@500;600;700;800&display=optional" rel="stylesheet">
+<style>
+@page { size: A4 portrait; margin: 10mm; }
+* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin: 0; font-size: 13px; }
+.head { background: linear-gradient(135deg,#115e59,#065f46); color:#fff; border-radius:14px; padding:16px 18px; text-align:center; margin-bottom:12px; }
+.head .brand { font-size:22px; font-weight:800; }
+.head .exam { font-size:15px; font-weight:700; color:#fde68a; margin-top:4px; }
+.head .meta { font-size:12.5px; color:#ccfbf1; margin-top:4px; }
+.legend { font-size:12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px; margin-bottom:12px; }
+.q { border:1px solid #cbd5e1; border-radius:12px; padding:10px 14px; margin-bottom:10px; page-break-inside: avoid; break-inside: avoid; }
+.qt { font-weight:800; margin:0 0 6px; }
+.opts { list-style: lower-alpha; margin:0 0 6px 20px; padding:0; display:flex; flex-direction:column; gap:4px; }
+.opt { padding:4px 8px; border-radius:9px; }
+.sel-ok { background:#ecfdf5; border:1.5px solid #34d399; font-weight:800; color:#065f46; }
+.sel-bad { background:#fff1f2; border:1.5px solid #fda4af; font-weight:800; color:#9f1239; }
+.cor { background:#f0fdfa; border:1.5px dashed #2dd4bf; font-weight:700; color:#115e59; }
+.chip { display:inline-block; margin-left:6px; padding:1px 7px; border-radius:999px; font-size:11px; font-weight:800; white-space:nowrap; }
+.ans { margin:6px 0 0; } .cor-txt { color:#065f46; }
+.exp { margin:4px 0 0; color:#475569; }
+.foot { text-align:center; color:#64748b; font-size:11.5px; margin-top:14px; }
+</style></head><body>
+<div class="head">
+<div class="brand">🩺 NurseHub BD • উত্তরপত্র</div>
+<div class="exam">${nhEsc(snap.examTitle || snap.title || '')}</div>
+<div class="meta">${nhEsc(snap.name || '')}${snap.session ? ' • ' + nhEsc(snap.session) : ''}${scoreLine ? ' • ' + nhEsc(scoreLine) : ''} • মোট ${snap.answers.length}টি প্রশ্ন</div>
+</div>
+<div class="legend"><b>চিহ্ন:</b> <span class="chip" style="background:#059669;color:#fff;">✓ আপনার টিক • সঠিক</span> <span class="chip" style="background:#e11d48;color:#fff;">✗ আপনার টিক</span> <span class="chip" style="background:#ccfbf1;color:#115e59;">✓ সঠিক উত্তর</span></div>
+${qsHtml}
+<p class="foot">মোট ${snap.answers.length}টি প্রশ্নের সম্পূর্ণ উত্তরপত্র • NurseHub BD • Learn • Share • Grow</p>
+<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
+</body></html>`);
+            printWin.document.close();
         }
     </script>
 <script id="nh-engine-part3b">
