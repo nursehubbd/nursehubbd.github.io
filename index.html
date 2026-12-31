@@ -17,7 +17,7 @@ try{if(localStorage.getItem('nh_supabase_session'))de.dataset.nhAdmin='1';}catch
 window.__nhOrigin=_dl?'deeplink':(t==='home'?'home':'exam');
 })();</script>
 <style>html{background:#f2f6fa}.tab-content{display:none!important}html[data-nh-tab="home"] #home,html[data-nh-tab="exam"] #exam,html[data-nh-tab="clinical"] #clinical,html[data-nh-tab="notes"] #notes,html[data-nh-tab="results"] #results,html[data-nh-tab="admin"] #admin{display:block!important}html[data-nh-tab="home"] #nav-home,html[data-nh-tab="exam"] #nav-exam,html[data-nh-tab="clinical"] #nav-clinical,html[data-nh-tab="notes"] #nav-notes,html[data-nh-tab="results"] #nav-results,html[data-nh-tab="admin"] #nav-admin{background:#14b8a6!important;color:#04211d!important;font-weight:800}html[data-nh-admin="1"] #nav-admin,html[data-nh-tab="admin"] #nav-admin{display:inline-block!important}html[data-nh-admin="1"] #admin-login-box{display:none!important}html[data-nh-admin="1"] #admin-dashboard{display:block!important}html[data-nh-deeplink="1"] #exam-selectors,html[data-nh-deeplink="1"] #exam-zone-list-wrap{display:none!important}
-html{overflow-y:scroll;scrollbar-gutter:stable}body{min-height:100dvh}
+html{overflow-y:scroll;scrollbar-gutter:stable}html.nh-exam-running,html.nh-exam-running body{overscroll-behavior:none}body{min-height:100dvh}
 nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@media(min-width:768px){nav.sticky{min-height:64px}}
 .tab-content{min-height:calc(100dvh - 190px)}
 #home-exam-playlist-container{min-height:120px}#home-exam-list{min-height:120px}
@@ -336,8 +336,8 @@ nav.sticky{min-height:118px;box-shadow:0 2px 10px rgba(2,12,27,.22)!important}@m
 .nh-res-wrong-break{margin-top:5px}
 .nh-res-wrong-bar{height:5px;border-radius:3px;background:#fef3c7;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .nh-res-wrong-bar span{display:block;height:100%;background:#dc2626;border-radius:3px}
-.nh-res-wrong-line{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:4px;font-family:'Inter',sans-serif;font-size:8px;font-weight:800;color:#06263d;line-height:1.25;white-space:nowrap}
-.nh-res-wrong-line .wl{display:inline-flex;align-items:center;gap:3px;min-width:0}
+.nh-res-wrong-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:1px 3px;margin-top:4px;font-family:'Inter',sans-serif;font-size:8px;font-weight:800;color:#06263d;line-height:1.25;white-space:nowrap}
+.nh-res-wrong-line .wl{display:inline-flex;align-items:center;gap:3px;min-width:0;flex:1 1 auto}.nh-res-wrong-line .amt{flex:none;margin-left:auto}
 .nh-res-wrong-line .dot{flex:none;width:5px;height:5px;border-radius:50%}
 .nh-res-wrong-line .dot.red{background:#dc2626}
 .nh-res-wrong-line .dot.amber{background:#d97706}
@@ -2323,7 +2323,8 @@ box.value = `100001, 100002, 100003`;
         }
 
         // 1. Instant 0ms Navigation Controller (Super-Fast Tab Switching)
-        function showTab(tabId,opts) { if(tabId==='admin' && typeof renderAdminSavedExams==='function'){ renderAdminSavedExams();
+        window.addEventListener('beforeunload',function(e){if(window.__nhExamRunning&&typeof examSubmitted!=='undefined'&&!examSubmitted){e.preventDefault();e.returnValue='';}});
+        function showTab(tabId,opts) { if(tabId!=='exam'&&window.__nhExamRunning&&typeof examSubmitted!=='undefined'&&!examSubmitted){if(!confirm('⚠️ পরীক্ষা চলছে। এখন বের হলে উত্তরগুলো হারিয়ে যাবে। তবুও বের হবেন?'))return;window.__nhExamRunning=false;document.documentElement.classList.remove('nh-exam-running');} if(tabId==='admin' && typeof renderAdminSavedExams==='function'){ renderAdminSavedExams();
             }
             const tabs = document.querySelectorAll('.tab-content');
             for (let i = 0; i < tabs.length; i++) tabs[i].classList.add('hidden');
@@ -3934,6 +3935,7 @@ async function nhLoadExamVisibility() {
             nhRenderReviewTools(snapshot);
         }
         function nhShowSavedResult(snapshot, fresh) {
+            window.__nhExamRunning=false; document.documentElement.classList.remove('nh-exam-running');
             window.__nhOrigin='exam'; showTab('exam');
             window._nhCurrentSnapshot = snapshot;
             candidateInfo = { name: snapshot.name || '', session: snapshot.session || '', course: snapshot.course || '' };
@@ -4138,7 +4140,7 @@ async function nhLoadExamVisibility() {
             document.getElementById('live-candidate-banner').innerText = `👤 ${candidateInfo.name} (${candidateInfo.session})`;
             document.getElementById('live-neg-badge').innerText = activeExamNegMark > 0 ? `Neg: -${activeExamNegMark}` : `No Neg Marking`;
 
-            examSubmitted = false;
+            examSubmitted = false; window.__nhExamRunning=true; document.documentElement.classList.add('nh-exam-running');
             totalAllocatedTime = (window._nhActiveExamDuration || activeQuestions.length) * 60;
             timeLeft = totalAllocatedTime;
             examStartTime = Date.now();
@@ -4549,6 +4551,7 @@ async function nhLoadExamVisibility() {
                 });
             }
 
+            window.__nhExamRunning=false; document.documentElement.classList.remove('nh-exam-running');
             window.scrollTo(0, 0);
         }
 
