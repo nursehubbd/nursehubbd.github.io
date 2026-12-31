@@ -3374,38 +3374,59 @@ function toggleExamVisibility(examId) {
                 ? (review.querySelector('[data-nh-qindex="' + i + '"]') || review.children[i])
                 : (document.getElementById('q-block-' + i) || nhReviewItems()[i]);
             if (!el) return;
-            // Off-screen items use content-visibility with a 160px estimate that
-            // is far shorter than a real question card, so a plain scrollIntoView
-            // lands on the wrong question. Render all items at real height first.
+            // Off-screen items use content-visibility with a 160px estimate far
+            // shorter than a real card. A smooth scroll to a fixed pixel target
+            // lands on the wrong question (e.g. tap 64, land on 35) because
+            // cards expand to real height while scrolling. So: render every
+            // item at real height, force layout, jump INSTANTLY (no smooth),
+            // then keep re-aligning until the clicked question sits exactly
+            // under the header. Any manual scroll cancels the corrections.
             const container = useReview ? review : document.getElementById('quiz-container');
             if (container) container.classList.add('nh-all-rendered');
             const token = ++__nhJumpToken;
-            const align = function (behavior) {
-                if (token !== __nhJumpToken || !el.isConnected) return;
+            let cancelled = false;
+            const cancel = function () { cancelled = true; cleanup(); };
+            const cleanup = function () {
+                window.removeEventListener('touchstart', cancel, true);
+                window.removeEventListener('wheel', cancel, true);
+                window.removeEventListener('keydown', cancel, true);
+            };
+            window.addEventListener('touchstart', cancel, { capture: true, passive: true });
+            window.addEventListener('wheel', cancel, { capture: true, passive: true });
+            window.addEventListener('keydown', cancel, true);
+            const align = function () {
+                if (cancelled || token !== __nhJumpToken || !el.isConnected) return false;
                 const nav = document.querySelector('nav.sticky');
                 const navH = nav ? nav.offsetHeight : 0;
                 if (useReview) {
-                    // Saved review scrolls inside its own capped box, and the page
-                    // must also move so the item is not hidden under the header.
+                    // Saved review scrolls inside its own capped box; move the
+                    // box first, then the page so it clears the sticky header.
                     const rr = review.getBoundingClientRect();
-                    review.scrollTop += el.getBoundingClientRect().top - rr.top - 8;
-                    const er = el.getBoundingClientRect();
-                    const desired = navH + 12;
-                    if (Math.abs(er.top - desired) > 2) window.scrollBy({ top: er.top - desired, behavior: behavior || 'auto' });
-                } else {
-                    const bar = document.getElementById('nh-sticky-exam-bar');
-                    const barH = (bar && bar.classList.contains('nh-show') && getComputedStyle(bar).display !== 'none') ? bar.offsetHeight : 0;
-                    const desired = navH + barH + 12;
-                    const er = el.getBoundingClientRect();
-                    if (Math.abs(er.top - desired) > 2) window.scrollBy({ top: er.top - desired, behavior: behavior || 'auto' });
+                    const innerDelta = el.getBoundingClientRect().top - rr.top - 8;
+                    if (Math.abs(innerDelta) > 1) review.scrollTop += innerDelta;
                 }
+                const bar = document.getElementById('nh-sticky-exam-bar');
+                const barH = (!useReview && bar && bar.classList.contains('nh-show') && getComputedStyle(bar).display !== 'none') ? bar.offsetHeight : 0;
+                const desired = navH + barH + 12;
+                const delta = el.getBoundingClientRect().top - desired;
+                if (Math.abs(delta) > 1) window.scrollBy({ top: delta, behavior: 'instant' });
+                return Math.abs(el.getBoundingClientRect().top - desired) <= 2;
             };
-            requestAnimationFrame(() => requestAnimationFrame(() => {
-                align('smooth');
-                // Correct any late layout shift so the clicked number is exact.
-                setTimeout(() => align('auto'), 550);
-                setTimeout(() => align('auto'), 950);
-            }));
+            if (container) void container.offsetHeight; // force real-height layout now
+            align();
+            // Brief outline so the exact clicked question is unmistakable.
+            el.style.outline = '3px solid #0d9488';
+            el.style.outlineOffset = '2px';
+            setTimeout(function () { el.style.outline = ''; el.style.outlineOffset = ''; }, 1600);
+            // Re-align over the next ~1.5s until exact (late font/layout shifts),
+            // stopping early once stable or if the user scrolls manually.
+            let tries = 0, stable = 0;
+            const tick = function () {
+                if (cancelled || token !== __nhJumpToken || !el.isConnected) { cleanup(); return; }
+                if (align()) { if (++stable >= 3) { cleanup(); return; } } else stable = 0;
+                if (++tries < 30) setTimeout(tick, 50); else cleanup();
+            };
+            requestAnimationFrame(tick);
         };
         var __nhRankTimer = null;
         function nhStopLiveRank() { if (__nhRankTimer) { clearInterval(__nhRankTimer); __nhRankTimer = null; } }
@@ -3461,7 +3482,7 @@ function toggleExamVisibility(examId) {
                 return;
             }
             // Design A marking: minimal accent bar. MCQ correct green, wrong tick red.
-            // TF: T always green, F always red; black check/cross shows tick result.
+            // TF: correct answer (T/F) green; tick mark green/red by result.
             const mark = (state) => state
                 ? `<span class="nh-a-mark ${state}">${state === 'ok' ? '\u2713' : '\u2717'}</span>` : '';
             box.classList.remove('nh-all-rendered');
@@ -3476,9 +3497,10 @@ function toggleExamVisibility(examId) {
                             const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                             const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                             const ok = sTxt !== null && sTxt === cTxt;
-                            // Fix2: T is always green, F is always red (never green).
-                            const state = cTxt === 'F' ? 'bad' : 'ok';
-                            const right = `<span class="nh-a-right"><span class="nh-a-badge ${state}">${cTxt}</span>${sTxt === null ? '' : `<span class="nh-a-mark neutral">${ok ? '\u2713' : '\u2717'}</span>`}</span>`;
+                            // Correct answer is always green (T or F alike);
+                            // the tick mark is green if right, red ink if wrong.
+                            const state = 'ok';
+                            const right = `<span class="nh-a-right"><span class="nh-a-badge ok">${cTxt}</span>${sTxt === null ? '' : `<span class="nh-a-mark ${ok ? 'ok' : 'bad'}">${ok ? '\u2713' : '\u2717'}</span>`}</span>`;
                             return `<div class="nh-a-row ${state}"><span class="nh-a-letter">${letter}.</span><span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                         }
                         const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
@@ -3878,21 +3900,22 @@ function toggleExamVisibility(examId) {
                         if (txtEl) { txtEl.className = 'nh-a-txt'; txtEl.style.cssText = ''; }
                         badge.className = 'nh-a-right';
                         badge.style.cssText = '';
-                        // Fix2: T always green, F always red; black check/cross = tick result.
-                        const tfState = correctVal === 'F' ? 'bad' : 'ok';
-                        row.className = 'nh-a-row ' + tfState;
+                        // Correct answer always green (T or F); tick mark
+                        // green check if right, red cross if wrong.
+                        const tfState = 'ok';
+                        row.className = 'nh-a-row ok';
                         if (selected) {
                             if (selected.value === correctVal) {
                                 qCorrectStems++;
                                 rawEarnedPoints += pointPerStem;
-                                badge.innerHTML = `<span class="nh-a-badge ${tfState}">${correctVal}</span><span class="nh-a-mark neutral">✓</span>`;
+                                badge.innerHTML = `<span class="nh-a-badge ok">${correctVal}</span><span class="nh-a-mark ok">✓</span>`;
                             } else {
                                 qWrongStems++;
                                 totalNegDeduction += negPerStem;
-                                badge.innerHTML = `<span class="nh-a-badge ${tfState}">${correctVal}</span><span class="nh-a-mark neutral">✗</span>`;
+                                badge.innerHTML = `<span class="nh-a-badge ok">${correctVal}</span><span class="nh-a-mark bad">✗</span>`;
                             }
                         } else {
-                            badge.innerHTML = `<span class="nh-a-badge ${tfState}">${correctVal}</span>`;
+                            badge.innerHTML = `<span class="nh-a-badge ok">${correctVal}</span>`;
                             qHasUnanswered = true;
                         }
                     });
@@ -4214,8 +4237,8 @@ function toggleExamVisibility(examId) {
                         const sTxt = (sv === true || sv === 'T') ? 'T' : (sv === false || sv === 'F') ? 'F' : null;
                         const cTxt = String((Array.isArray(item.correct) ? item.correct[oi] : '') || '').toUpperCase();
                         const ok = sTxt !== null && sTxt === cTxt;
-                        const state = cTxt === 'F' ? 'bad' : 'ok';
-                        const right = `<span class="nh-a-right"><span class="nh-a-badge ${state}">${cTxt}</span>${sTxt === null ? '' : `<span class="nh-a-mark neutral">${ok ? '✓' : '✗'}</span>`}</span>`;
+                        const state = 'ok';
+                        const right = `<span class="nh-a-right"><span class="nh-a-badge ok">${cTxt}</span>${sTxt === null ? '' : `<span class="nh-a-mark ${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'}</span>`}</span>`;
                         return `<div class="nh-a-row ${state}">${letterEl(letter)}<span class="nh-a-txt">${nhEsc(o)}</span>${right}</div>`;
                     }
                     const isSel = item.student !== null && item.student !== undefined && item.student !== '' && Number(item.student) === oi;
@@ -4288,7 +4311,7 @@ body { font-family: 'Inter', 'Hind Siliguri', sans-serif; color: #0f172a; margin
 <div class="exam">${nhEsc(snap.examTitle || snap.title || '')}</div>
 <div class="meta">${nhEsc(snap.name || '')}${snap.session ? ' • ' + nhEsc(snap.session) : ''}${scoreLine ? ' • ' + nhEsc(scoreLine) : ''} • মোট ${snap.answers.length}টি প্রশ্ন</div>
 </div>
-<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর / T &nbsp;·&nbsp; <span class="lg-bad">লাল</span> = ভুল উত্তর / F</div>
+<div class="legend"><span class="lg-ok">সবুজ</span> = সঠিক উত্তর &nbsp;·&nbsp; <span class="lg-bad">লাল ✗</span> = ভুল টিক</div>
 ${qsHtml}
 <p class="foot">মোট ${snap.answers.length}টি প্রশ্নের সম্পূর্ণ উত্তরপত্র • NurseHub BD • Learn • Share • Grow</p>
 <script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>
