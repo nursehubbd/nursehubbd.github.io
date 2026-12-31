@@ -2603,6 +2603,7 @@ async function nhInsertExamAttempt(record) {
     try {
         let q = nhSafeParse('nh_pending_attempts_v1', null) || [];
         if (!Array.isArray(q)) q = [];
+        record._queuedAt = Date.now();
         q.push(record);
         while (q.length > 3) q.shift();
         localStorage.setItem('nh_pending_attempts_v1', JSON.stringify(q));
@@ -2680,6 +2681,43 @@ async function nhSyncAdminDataOnce(showAlertOnComplete) {
                     timeTaken: Math.floor(secs / 60) + ':' + String(secs % 60).padStart(2, '0'),
                     date: new Date(r.created_at).toLocaleString('en-BD') };
             });
+            // Reconcile crossed results: a result the owner deleted in
+            // Admin is tombstoned locally and never shows in the list
+            // again, but its backend row may still exist (older delete
+            // path). That row keeps the student's phone locked on the
+            // previous result with no way to cross it again, so delete
+            // tombstoned backend rows here during sync.
+            try {
+                const _tombs = getTombstones();
+                const _sig = function(i) { return String((i.name || '') + '_' + (i.session || '') + '_' + (i.score || '') + '_' + (i.timeTaken || '')).trim(); };
+                // Local copies store time as 00:09, backend rows as 0:09,
+                // so an exact sig match misses. Parse tombstone sigs and
+                // compare name/session/score/total/seconds canonically.
+                const _tombKeys = Object.keys(_tombs.deletedResIds || {});
+                const _tombMatch = function(it) {
+                    if (_tombs.deletedResIds && (_tombs.deletedResIds[it.id] || _tombs.deletedResIds[_sig(it)])) return true;
+                    const sp = String(it.score || '').split('/');
+                    const sc = parseFloat(sp[0]), tot = parseFloat(sp[1]);
+                    const tp = String(it.timeTaken || '').split(':');
+                    const secs = tp.length === 2 ? (parseInt(tp[0]) || 0) * 60 + (parseInt(tp[1]) || 0) : null;
+                    const prefix = String((it.name || '') + '_' + (it.session || '') + '_');
+                    return _tombKeys.some(function(k) {
+                        if (k.indexOf(prefix) !== 0) return false;
+                        const m = k.slice(prefix.length).match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)_0*(\d+):0*(\d+)$/);
+                        if (!m) return false;
+                        return parseFloat(m[1]) === sc && parseFloat(m[2]) === tot &&
+                            secs !== null && (parseInt(m[3]) * 60 + parseInt(m[4])) === secs;
+                    });
+                };
+                for (let _i = backendEx.length - 1; _i >= 0; _i--) {
+                    const _it = backendEx[_i];
+                    if (_tombMatch(_it) ||
+                        (_tombs.clearResBeforeTs > 0 && _it.ts > 0 && _it.ts <= _tombs.clearResBeforeTs)) {
+                        backendEx.splice(_i, 1);
+                        if (typeof nhBackendDelete === 'function') nhBackendDelete('exam_attempts', _it.id).catch(function() {});
+                    }
+                }
+            } catch (e) {}
             const localEx = nhSafeParse('nurseHubAdminResults',null) || [];
             const exKey = function(i) {
                 const tp = String(i.timeTaken || '').split(':');
@@ -3531,11 +3569,27 @@ async function nhLoadExamVisibility() {
             try {
                 const q = nhSafeParse('nh_pending_attempts_v1', null) || [];
                 if (!Array.isArray(q)) return false;
-                return q.some(r => r &&
+                return q.some(r => r && r._queuedAt && (Date.now() - Number(r._queuedAt) < 10 * 60 * 1000) &&
                     nhNormIdentity(r.name) === nhNormIdentity(snapshot.name) &&
                     nhNormIdentity(r.session) === nhNormIdentity(snapshot.session) &&
                     nhNormIdentity(r.course) === nhNormIdentity(snapshot.course) &&
                     nhNormIdentity(r.examTitle) === nhNormIdentity(snapshot.examTitle));
+            } catch (e) { return false; }
+        }
+        function nhSnapshotTombstoned(snapshot) {
+            // Owner crossed this result in Admin on THIS device: the
+            // tombstone is proof, even if the backend row deletion has
+            // not landed yet. Unlock immediately instead of showing the
+            // crossed result again.
+            try {
+                if (!snapshot || typeof getTombstones !== 'function') return false;
+                const tombs = getTombstones();
+                if (!tombs.deletedResIds) return false;
+                const score = Number(snapshot.score || 0).toFixed(2) + ' / ' + Number(snapshot.total || 0);
+                const times = [String(snapshot.timeTaken || '')];
+                const tp = times[0].split(':');
+                if (tp.length === 2) times.push((parseInt(tp[0]) || 0) + ':' + String(parseInt(tp[1]) || 0).padStart(2, '0'));
+                return times.some(t => tombs.deletedResIds[String((snapshot.name || '') + '_' + (snapshot.session || '') + '_' + score + '_' + t).trim()]);
             } catch (e) { return false; }
         }
         // Refresh-restore: remember (this tab session only) that a result is
@@ -3575,6 +3629,7 @@ async function nhLoadExamVisibility() {
                 const mark = JSON.parse(raw);
                 const snapshot = mark && mark.identity ? nhReadLocks()[mark.identity] : null;
                 if (!snapshot) { nhClearResultView(); return false; }
+                if (nhSnapshotTombstoned(snapshot)) { nhClearDeviceAttempt(snapshot.examId); nhResetExamToForm(); return false; }
                 nhShowSavedResult(snapshot, mark.fresh);
                 // Admin-delete check: if the owner crossed this result in
                 // Admin, its backend row is gone — the restored card must
@@ -4098,7 +4153,9 @@ async function nhLoadExamVisibility() {
             const local = nhLocalPreviousAttempt(chosenExam.id) || nhReadLocks()[identity];
             const devIdx = local ? null : nhDeviceIndexEntry(chosenExam.id);
             const devicePrev = local || (devIdx ? { identity, examId: chosenExam.id, title: chosenExam.title, cat: chosenExam.cat, examTitle, name: devIdx.name || name, session: devIdx.session || session, course: devIdx.course || course, score: 0, total: 0, correct: null, wrong: null, negative: null, percent: null, timeTaken: '', date: devIdx.ts ? new Date(devIdx.ts).toLocaleString('en-BD') : '', answers: [], _indexOnly: true } : null);
-            if (devicePrev) {
+            if (devicePrev && nhSnapshotTombstoned(devicePrev)) {
+                nhClearDeviceAttempt(chosenExam.id);
+            } else if (devicePrev) {
                 // Admin-delete retake: if the owner deleted this result in
                 // Admin, its backend row is gone and the student may sit
                 // the exam again from this phone. Only a definitively
@@ -5952,17 +6009,41 @@ function renderAdminResults() {
             const title = String(removed.examTitle || '').trim();
             const name = String(removed.name || '').trim();
             if (!title || !name) return 0;
-            const rows = await nhRest('exam_attempts?select=id,exam_title,candidate_name,session,course'
+            let rows = await nhRest('exam_attempts?select=id,exam_title,candidate_name,session,course,score,total,time_seconds'
                 + '&exam_title=eq.' + encodeURIComponent('"' + title.replace(/"/g, '') + '"')
                 + '&candidate_name=eq.' + encodeURIComponent('"' + name.replace(/"/g, '') + '"')
                 + '&limit=1000', { admin: true, timeoutMs: 15000 });
             if (!Array.isArray(rows)) return 0;
             const norm = (typeof nhNormIdentity === 'function') ? nhNormIdentity : (v => String(v || '').trim().toLowerCase());
-            const mine = rows.filter(r => r && nhIsUuid(r.id)
+            if (!rows.length) {
+                // Quoted eq. can miss on some titles; fall back to a
+                // name-only query and match the title locally.
+                rows = await nhRest('exam_attempts?select=id,exam_title,candidate_name,session,course,score,total,time_seconds'
+                    + '&candidate_name=eq.' + encodeURIComponent('"' + name.replace(/"/g, '') + '"')
+                    + '&limit=1000', { admin: true, timeoutMs: 15000 });
+                if (!Array.isArray(rows)) return 0;
+            }
+            let mine = rows.filter(r => r && nhIsUuid(r.id)
                 && norm(r.exam_title) === norm(title)
                 && norm(r.candidate_name) === norm(name)
                 && norm(r.session) === norm(removed.session)
                 && norm(r.course) === norm(removed.course));
+            if (!mine.length) {
+                // Session/course can differ between the local copy and
+                // the backend row (older form paths). Same exam + name +
+                // score + time is the same attempt; delete that too, or
+                // the student's phone stays locked forever.
+                const _sp = String(removed.score || '').split('/');
+                const _score = parseFloat(_sp[0]), _total = parseFloat(_sp[1]);
+                const _tp = String(removed.timeTaken || '').split(':');
+                const _secs = _tp.length === 2 ? (parseInt(_tp[0]) || 0) * 60 + (parseInt(_tp[1]) || 0) : null;
+                mine = rows.filter(r => r && nhIsUuid(r.id)
+                    && norm(r.exam_title) === norm(title)
+                    && norm(r.candidate_name) === norm(name)
+                    && !isNaN(_score) && Number(r.score) === _score
+                    && (isNaN(_total) || Number(r.total) === _total)
+                    && (_secs === null || Number(r.time_seconds) === _secs));
+            }
             for (const r of mine) await nhBackendDelete('exam_attempts', r.id);
             return mine.length;
         }
@@ -5979,6 +6060,32 @@ function renderAdminResults() {
             return n;
         }
 
+        function nhAdminDeleteUnlock(removed) {
+            // Crossing a result must let that student sit the exam again
+            // from the same phone. On this device that means: drop any
+            // queued backend insert for the attempt (it would resurrect
+            // the row on next load) and clear the device lock when the
+            // locked attempt on this phone is the crossed one.
+            try {
+                const norm = (typeof nhNormIdentity === 'function') ? nhNormIdentity : (v => String(v || '').trim().toLowerCase());
+                let q = nhSafeParse('nh_pending_attempts_v1', null) || [];
+                if (Array.isArray(q) && q.length) {
+                    q = q.filter(r => !(r && norm(r.name) === norm(removed.name) && norm(r.examTitle) === norm(removed.examTitle)));
+                    localStorage.setItem('nh_pending_attempts_v1', JSON.stringify(q));
+                }
+                if (typeof nhReadLocks === 'function' && typeof nhClearDeviceAttempt === 'function') {
+                    const locks = nhReadLocks();
+                    Object.keys(locks).forEach(k => {
+                        const snap = locks[k];
+                        if (snap && norm(snap.name) === norm(removed.name) &&
+                            norm(snap.examTitle || ((snap.title || '') + ' (' + (snap.cat || '') + ')')) === norm(removed.examTitle)) {
+                            nhClearDeviceAttempt(snap.examId);
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
         async function deleteAdminResultItem(index) {
             let results = nhSafeParse('nurseHubAdminResults',null) || [];
             const removed = results[index];
@@ -5993,6 +6100,7 @@ function renderAdminResults() {
 
             results.splice(index, 1);
             localStorage.setItem('nurseHubAdminResults', JSON.stringify(results));
+            nhAdminDeleteUnlock(removed);
             renderAdminResults();
 
             // The backend row must really go: its absence is what lets
@@ -6025,6 +6133,12 @@ function renderAdminResults() {
             saveTombstones(tombs);
 
             localStorage.removeItem('nurseHubAdminResults');
+            try {
+                localStorage.removeItem('nh_pending_attempts_v1');
+                localStorage.removeItem('nh_one_attempt_locks_v1');
+                localStorage.removeItem('nh_attempted_exams_v1');
+                sessionStorage.removeItem('nhResultView');
+            } catch (e) {}
             renderAdminResults();
             try { await nhBackendClear('exam_attempts'); }
             catch (e) { alert('⚠️ Backend থেকে সব রেজাল্ট মুছতে পারেনি। Internet check করে আবার চেষ্টা করুন — না হলে শিক্ষার্থীরা আবার পরীক্ষা দিতে পারবে না।'); }
@@ -6045,8 +6159,10 @@ function renderAdminResults() {
             const tombs = getTombstones();
 
             const remaining = [];
+            const removedItems = [];
             for (const item of results) {
                 if ((item.examTitle || 'General Exam').trim() === selectedExam) {
+                    removedItems.push(item);
                     const k = getExamResultKey(item);
                     const sig = String((item.name || '') + '_' + (item.session || '') + '_' + (item.score || '') + '_' + (item.timeTaken || '')).trim();
                     tombs.deletedResIds[k] = true;
@@ -6057,6 +6173,7 @@ function renderAdminResults() {
             }
 
             saveTombstones(tombs);
+            removedItems.forEach(nhAdminDeleteUnlock);
             localStorage.setItem('nurseHubAdminResults', JSON.stringify(remaining));
             filterSelect.value = 'ALL';
             renderAdminResults();
@@ -6836,6 +6953,6 @@ document.addEventListener('contextmenu', event => {
 })();
 </script>
 <script>(function(){function go(){if(window.__nhManualNav)return;var id=new URLSearchParams(location.search).get('examId');if(id&&typeof openExamFromHome==='function'){window.__nhOrigin='deeplink';openExamFromHome(id);var e=document.getElementById('exam-selectors');if(e)e.style.display='none';var z=document.getElementById('exam-zone-list-wrap');if(z)z.style.display='none';document.documentElement.dataset.nhDeeplink='1';try{var u=new URL(location.href);u.searchParams.delete('examId');history.replaceState(null,'',u.pathname+u.search+u.hash);}catch(err){}}}if(document.readyState==='complete')setTimeout(go,500);else window.addEventListener('load',function(){setTimeout(go,500);});})();</script>
-<script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);setTimeout(async function(){try{var q=JSON.parse(localStorage.getItem('nh_pending_attempts_v1')||'[]');if(!Array.isArray(q)||!q.length||typeof nhInsertExamAttempt!=='function')return;localStorage.setItem('nh_pending_attempts_v1','[]');for(var i=0;i<q.length;i++){try{await nhInsertExamAttempt(q[i]);}catch(e){}}}catch(e){}},2500);});</script>
+<script>window.addEventListener('load',function(){setTimeout(function(){if(typeof nhRecordPageView==='function')nhRecordPageView();},1200);setTimeout(async function(){try{var q=JSON.parse(localStorage.getItem('nh_pending_attempts_v1')||'[]');if(!Array.isArray(q)||!q.length||typeof nhInsertExamAttempt!=='function')return;localStorage.setItem('nh_pending_attempts_v1','[]');for(var i=0;i<q.length;i++){if(!q[i]||!q[i]._queuedAt||Date.now()-Number(q[i]._queuedAt)>24*60*60*1000)continue;try{await nhInsertExamAttempt(q[i]);}catch(e){}}}catch(e){}},2500);});</script>
 <script>window.nhDownloadIndexHtml=async function(btn){if(btn&&btn.disabled)return;var old=btn?btn.textContent:'';if(btn){btn.disabled=true;btn.textContent='Downloading…';}try{var url=(location.origin&&location.origin!=='null'?location.origin+location.pathname:'https://nursehubbd.github.io/');var r=await fetch(url,{cache:'no-store'});if(!r.ok)throw new Error(r.status);var blob=await r.blob();var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='index.html';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);}catch(e){alert('Download হয়নি। Internet connection check করে আবার চেষ্টা করুন।');}finally{if(btn){btn.disabled=false;btn.textContent=old;}}};</script>
 </body></html>
