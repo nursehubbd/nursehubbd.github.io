@@ -4745,6 +4745,65 @@ async function nhLoadExamVisibility() {
         // Main card only: header, seal %, info, stat tiles, position bar,
         // footer. No Leaderboard, no buttons, no review, no blank page.
         // Drawn on canvas at 3240px wide so the photo stays sharp.
+        // In-app browsers (Facebook/Instagram/…) silently ignore
+        // <a download> on blob URLs, so the tap looked like nothing
+        // happened. There, show the photo itself: long-press to save,
+        // or Share/Save via the system sheet (fresh tap = valid gesture).
+        function nhShowResultPhotoSave(url, blob, fileName) {
+            const old = document.getElementById('nh-result-photo-save');
+            if (old) old.remove();
+            const ov = document.createElement('div');
+            ov.id = 'nh-result-photo-save';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(2,20,32,.92);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;box-sizing:border-box';
+            const img = document.createElement('img');
+            img.src = url;
+            img.alt = 'Result Sheet';
+            img.style.cssText = 'max-width:100%;max-height:68vh;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);background:#fff';
+            const hint = document.createElement('p');
+            hint.textContent = 'ছবিটির ওপর চেপে ধরে “Save image / Download image” দিন, অথবা নিচের বাটন ব্যবহার করুন।';
+            hint.style.cssText = 'color:#e0f2fe;font-weight:700;font-size:14px;text-align:center;margin:0;line-height:1.5';
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center';
+            const mkBtn = (label, bg, color) => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = label;
+                b.style.cssText = 'border:0;border-radius:12px;padding:12px 20px;font-weight:800;font-size:14px;cursor:pointer;background:' + bg + ';color:' + color;
+                return b;
+            };
+            const close = () => { ov.remove(); if (url.indexOf('blob:') === 0) URL.revokeObjectURL(url); };
+            let file = null;
+            try { file = new File([blob], fileName, { type: 'image/png' }); } catch (e) { file = null; }
+            if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+                const shareBtn = mkBtn('📤 Share / Save', '#0d9488', '#ffffff');
+                shareBtn.onclick = async () => {
+                    try { await navigator.share({ files: [file], title: 'NurseHub Result Sheet' }); }
+                    catch (e) { if (!e || e.name !== 'AbortError') alert('⚠️ Share করা যায়নি। ছবিটির ওপর চেপে ধরে Save করুন।'); }
+                };
+                row.appendChild(shareBtn);
+            }
+            const dlBtn = mkBtn('⬇️ Download', '#ffffff', '#06263d');
+            dlBtn.onclick = () => {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = fileName;
+                a.target = '_blank';
+                a.rel = 'noopener';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            };
+            row.appendChild(dlBtn);
+            const closeBtn = mkBtn('✖ বন্ধ করুন', 'transparent', '#e0f2fe');
+            closeBtn.style.border = '1.5px solid #e0f2fe';
+            closeBtn.onclick = close;
+            row.appendChild(closeBtn);
+            ov.appendChild(img);
+            ov.appendChild(hint);
+            ov.appendChild(row);
+            document.body.appendChild(ov);
+        }
+
         async function downloadOnePageExamResultCard() {
             if (window._nhResultPngBusy) return;
             window._nhResultPngBusy = true;
@@ -5123,12 +5182,22 @@ async function nhLoadExamVisibility() {
                     a.click();
                     a.remove();
                 };
+                const _inApp = /FBAN|FBAV|FB_IAB|Instagram|Line\/|MicroMessenger|; wv\)/i.test(navigator.userAgent || '');
                 if (canvas.toBlob) {
                     const blob = await new Promise(r => canvas.toBlob(r, 'image/png'));
                     if (blob) {
                         const url = URL.createObjectURL(blob);
-                        save(url);
-                        setTimeout(() => URL.revokeObjectURL(url), 4000);
+                        if (_inApp) {
+                            // Blob download is silently blocked here;
+                            // show the photo to long-press / share-save.
+                            nhShowResultPhotoSave(url, blob, fileName);
+                        } else {
+                            save(url);
+                            // Keep the URL alive long enough for slow
+                            // download managers; revoking at 4s could
+                            // cancel the save on low-end phones.
+                            setTimeout(() => URL.revokeObjectURL(url), 60000);
+                        }
                     } else {
                         save(canvas.toDataURL('image/png'));
                     }
