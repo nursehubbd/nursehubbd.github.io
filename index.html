@@ -3068,6 +3068,19 @@ async function nhLoadExamVisibility() {
         });
         if (changed) {
             try { localStorage.setItem('nurseHubPublishedExams_v7', JSON.stringify(publishedExams)); } catch (e) {}
+            // If the prepared/selected exam is hidden, do not leave its form
+            // startable and do not silently swap the form under deeplink mode:
+            // exit deeplink (selectors/list return) and prepare first visible.
+            var _selH = publishedExams.find(function(e){ return e.id === selectedExamIdForSession; });
+            if (_selH && _selH.is_hidden === 1) {
+                var _visH = publishedExams.find(function(e){ return e.is_hidden !== 1; });
+                if (_visH) {
+                    if (window.__nhOrigin === 'deeplink') { window.__nhOrigin = 'exam'; document.documentElement.removeAttribute('data-nh-deeplink'); }
+                    var _wasInitH = window.__nhInit; window.__nhInit = true;
+                    openExamFromHome(_visH.id);
+                    window.__nhInit = _wasInitH;
+                }
+            }
             renderHomepageExams();
             if (window.isAdminLoggedIn && typeof renderAdminSavedExams === 'function') renderAdminSavedExams();
         }
@@ -3342,8 +3355,10 @@ async function nhLoadExamVisibility() {
         }
         function openExamFromHome(examId) {
             if(!window.__nhInit&&typeof nhClearResultView==='function')nhClearResultView();
+            const _reqExam = publishedExams.find(e => e.id === examId);
             const found = publishedExams.find(e => e.id === examId && e.is_hidden !== 1) || publishedExams.find(e => e.is_hidden !== 1) || publishedExams[0];
             if (!found) return;
+            if (_reqExam && _reqExam.is_hidden === 1 && window.__nhOrigin === 'deeplink') { window.__nhOrigin = 'exam'; document.documentElement.removeAttribute('data-nh-deeplink'); }
             examId = found.id;
             selectedExamIdForSession = examId; try{sessionStorage.setItem('nhExamId',examId);}catch(e){}
             const selEl = document.getElementById('exam-selector');
@@ -4245,6 +4260,7 @@ async function nhLoadExamVisibility() {
 
     // ... leave the rest of the function as it is ...
 
+            if (window.__nhVisibilityPromise) { try { await Promise.race([window.__nhVisibilityPromise, new Promise(function(r){ setTimeout(r, 3000); })]); } catch (e) {} }
             let chosenExam = null;
             if (selectedExamIdForSession) {
                 chosenExam = publishedExams.find(e => e.id === selectedExamIdForSession);
@@ -4254,6 +4270,12 @@ async function nhLoadExamVisibility() {
 
             if (!chosenExam || nhExamQCount(chosenExam) === 0) {
                 alert("⚠️ বর্তমানে কোনো পরীক্ষা সেভ করা নেই!");
+                return;
+            }
+            if (chosenExam.is_hidden === 1) {
+                alert("⚠️ এই পরীক্ষাটি এখন বন্ধ আছে।");
+                var _visS = publishedExams.find(function(e){ return e.is_hidden !== 1; });
+                if (_visS) { if (window.__nhOrigin === 'deeplink') { window.__nhOrigin = 'exam'; document.documentElement.removeAttribute('data-nh-deeplink'); } openExamFromHome(_visS.id); }
                 return;
             }
 
@@ -6884,7 +6906,7 @@ document.addEventListener('contextmenu', event => {
         // Initialize App on Load
         applyHomepageCoreVisibility();
         renderHomepageExams();
-        if (typeof nhLoadExamVisibility === 'function') nhLoadExamVisibility();
+        if (typeof nhLoadExamVisibility === 'function') window.__nhVisibilityPromise = nhLoadExamVisibility();
         var __nhIdle = window.requestIdleCallback ? function(fn){ requestIdleCallback(fn, { timeout: 1200 }); } : function(fn){ setTimeout(fn, 60); };
         __nhIdle(function(){
             renderCustomTools();
@@ -6894,7 +6916,7 @@ document.addEventListener('contextmenu', event => {
         var _tab=document.documentElement.dataset.nhTab||'home';
         window.__nhInit=true;
         checkUrlForCustomExam();
-        if (!selectedExamIdForSession && publishedExams.length) { var _prev=null; try{_prev=sessionStorage.getItem('nhExamId');}catch(e){} var _pick=publishedExams.find(function(e){return e.id===_prev;}) || publishedExams[0]; openExamFromHome(_pick.id); }
+        if (!selectedExamIdForSession && publishedExams.length) { var _prev=null; try{_prev=sessionStorage.getItem('nhExamId');}catch(e){} var _pick=publishedExams.find(function(e){return e.id===_prev && e.is_hidden!==1;}) || publishedExams.find(function(e){return e.is_hidden!==1;}) || publishedExams[0]; openExamFromHome(_pick.id); }
         if (!document.getElementById(_tab)) _tab='home';
         showTab(_tab,{noScroll:true});window.scrollTo(0,0);
         window.__nhInit=false;
